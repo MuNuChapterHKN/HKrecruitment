@@ -29,7 +29,7 @@ export const LANGUAGE_LEVELS = [
   'c2',
   'native',
 ] as const;
-export const STAGES = ['a', 'b', 'c', 'd', 'e', 'f', 'z', 's'] as const;
+export const STAGES = ['a', 'b', 'c', 'd', 'e', 'f', 'z', 's', 'r'] as const;
 export const EMAIL_STATUSES = ['pending', 'sent', 'failed'] as const;
 export const EMAIL_TYPES = [
   'application_receipt',
