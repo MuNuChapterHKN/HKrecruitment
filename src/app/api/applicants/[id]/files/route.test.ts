@@ -11,6 +11,7 @@ import {
   uploadFile,
 } from '@/lib/google/drive/files';
 import { db } from '@/db';
+import { MAX_PDF_SIZE_BYTES } from '@/lib/validation/pdf';
 
 vi.mock('next/headers', () => ({
   headers: vi.fn(async () => new Headers()),
@@ -54,9 +55,13 @@ describe('PATCH /api/applicants/[id]/files', () => {
     form.set('fileType', fileType);
     form.set(
       'file',
-      new File([new Uint8Array([0x25, 0x50, 0x44, 0x46])], 'document.pdf', {
-        type: 'application/pdf',
-      })
+      new File(
+        [new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d])],
+        'document.pdf',
+        {
+          type: 'application/pdf',
+        }
+      )
     );
     return form;
   };
@@ -168,6 +173,52 @@ describe('PATCH /api/applicants/[id]/files', () => {
     expect(response.status).toBe(422);
     await expect(response.json()).resolves.toEqual({
       error: 'fileType and file are required',
+    });
+    expect(getFileMetadata).not.toHaveBeenCalled();
+    expect(uploadFile).not.toHaveBeenCalled();
+  });
+
+  it('returns 422 before Drive calls when a .txt renamed to .pdf is uploaded', async () => {
+    vi.mocked(auth.api.getSession).mockResolvedValue(mockSession);
+    vi.mocked(getApplicantById).mockResolvedValue(mockApplicant);
+    vi.mocked(findUserRoleForSession).mockResolvedValue(AuthUserRole.Clerk);
+
+    const form = new FormData();
+    form.set('fileType', 'cv');
+    form.set(
+      'file',
+      new File(['not a real pdf'], 'fake.pdf', { type: 'application/pdf' })
+    );
+
+    const response = await PATCH(makeRequest(form), makeContext());
+
+    expect(response.status).toBe(422);
+    await expect(response.json()).resolves.toEqual({
+      error: 'The CV must be a valid PDF of at most 10 MB',
+    });
+    expect(getFileMetadata).not.toHaveBeenCalled();
+    expect(uploadFile).not.toHaveBeenCalled();
+  });
+
+  it('returns 422 before Drive calls when the uploaded PDF exceeds 10 MB', async () => {
+    vi.mocked(auth.api.getSession).mockResolvedValue(mockSession);
+    vi.mocked(getApplicantById).mockResolvedValue(mockApplicant);
+    vi.mocked(findUserRoleForSession).mockResolvedValue(AuthUserRole.Clerk);
+
+    const largeBytes = new Uint8Array(MAX_PDF_SIZE_BYTES + 1);
+    largeBytes.set([0x25, 0x50, 0x44, 0x46, 0x2d], 0);
+    const form = new FormData();
+    form.set('fileType', 'sp');
+    form.set(
+      'file',
+      new File([largeBytes], 'large-sp.pdf', { type: 'application/pdf' })
+    );
+
+    const response = await PATCH(makeRequest(form), makeContext());
+
+    expect(response.status).toBe(422);
+    await expect(response.json()).resolves.toEqual({
+      error: 'The study plan must be a PDF of at most 10 MB',
     });
     expect(getFileMetadata).not.toHaveBeenCalled();
     expect(uploadFile).not.toHaveBeenCalled();
