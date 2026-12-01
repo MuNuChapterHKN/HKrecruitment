@@ -6,6 +6,7 @@ import {
   AssignAreaModal,
   RejectModal,
   RemoveLimboModal,
+  UndoRejectionModal,
 } from '@/components/dashboard';
 import {
   acceptApplication,
@@ -123,6 +124,19 @@ export const stageButtons: Record<ApplicationStage, StageButton[]> = {
       callback: (applicant) =>
         openModal(
           <RemoveLimboModal
+            onClose={() => dismissModal()}
+            applicant={applicant}
+          />
+        ),
+    },
+  ],
+  r: [
+    {
+      text: 'Undo rejection',
+      className: 'bg-blue-600 hover:bg-blue-700',
+      callback: (applicant) =>
+        openModal(
+          <UndoRejectionModal
             onClose={() => dismissModal()}
             applicant={applicant}
           />

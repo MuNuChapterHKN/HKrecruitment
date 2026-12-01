@@ -3,7 +3,11 @@
 import { auth } from '@/lib/server/auth';
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
-import { INTERVIEW_BOOKING_STAGE, INTERVIEW_DONE_STAGE } from '@/lib/stages';
+import {
+  INTERVIEW_BOOKING_STAGE,
+  INTERVIEW_DONE_STAGE,
+  REJECTED_STAGE,
+} from '@/lib/stages';
 import { setApplicantArchived } from '@/lib/services/applicants';
 import { switchStage, switchToLimbo } from '@/lib/services/stages';
 import { getApplicantById } from '@/lib/services/applicants';
@@ -195,6 +199,107 @@ export async function assignArea(applicantId: string, area: string) {
   } catch (error) {
     console.error('Error assigning area:', error);
     return { success: false, error: 'Failed to assign area' };
+  }
+}
+
+export async function rejectCandidate(applicantId: string, reason: string) {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  if (!session) {
+    return { success: false, error: 'Unauthorized' };
+  }
+  const { user } = session;
+
+  try {
+    const applicant = await getApplicantById(applicantId);
+    if (!applicant) return { success: false, error: 'Applicant not found' };
+
+    const ability = await abilityForUserInSession(
+      user.id,
+      applicant.recruitingSessionId
+    );
+    if (!ability.can('manage', 'CandidatesActions')) {
+      return { success: false, error: 'Forbidden' };
+    }
+
+    const trimmedReason = typeof reason === 'string' ? reason.trim() : '';
+    if (!trimmedReason) {
+      return { success: false, error: 'Rejection reason is required' };
+    }
+
+    if (applicant.stage !== INTERVIEW_DONE_STAGE) {
+      return {
+        success: false,
+        error:
+          'Candidate can only be rejected from Choosing Area or Rejection stage',
+      };
+    }
+
+    await switchStage(
+      applicantId,
+      REJECTED_STAGE,
+      false,
+      user.id,
+      trimmedReason
+    );
+
+    revalidatePath(`/dashboard/${applicant.recruitingSessionId}`, 'layout');
+
+    return { success: true };
+  } catch (error) {
+    console.error('Error rejecting candidate:', error);
+    return { success: false, error: 'Failed to reject candidate' };
+  }
+}
+
+export async function undoRejection(applicantId: string, reason: string) {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  if (!session) {
+    return { success: false, error: 'Unauthorized' };
+  }
+  const { user } = session;
+
+  try {
+    const applicant = await getApplicantById(applicantId);
+    if (!applicant) return { success: false, error: 'Applicant not found' };
+
+    const ability = await abilityForUserInSession(
+      user.id,
+      applicant.recruitingSessionId
+    );
+    if (!ability.can('manage', 'CandidatesActions')) {
+      return { success: false, error: 'Forbidden' };
+    }
+
+    const trimmedReason = typeof reason === 'string' ? reason.trim() : '';
+    if (!trimmedReason) {
+      return { success: false, error: 'Reason is required' };
+    }
+
+    if (applicant.stage !== REJECTED_STAGE) {
+      return {
+        success: false,
+        error: 'Candidate is not in the Rejected stage',
+      };
+    }
+
+    await switchStage(
+      applicantId,
+      INTERVIEW_DONE_STAGE,
+      false,
+      user.id,
+      trimmedReason
+    );
+
+    revalidatePath(`/dashboard/${applicant.recruitingSessionId}`, 'layout');
+
+    return { success: true };
+  } catch (error) {
+    console.error('Error undoing rejection:', error);
+    return { success: false, error: 'Failed to undo rejection' };
   }
 }
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Dialog,
   DialogContent,
@@ -9,25 +10,46 @@ import {
   DialogFooter,
   Button,
 } from '@/components';
+import { rejectCandidate } from '@/lib/actions/applicants';
 import type { BaseModalProps } from './types';
 
 export interface RejectFormData {
   description: string;
 }
 
-export default function RejectModal({ onClose }: BaseModalProps) {
+export function RejectModal({ applicant, onClose }: BaseModalProps) {
+  const router = useRouter();
   const [formData, setFormData] = useState<RejectFormData>({
     description: '',
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // TODO: Implement API call to reject candidate
-    console.log('Rejecting candidate:', formData);
+    if (!applicant) return;
 
-    onClose();
-    setFormData({ description: '' });
+    setIsSubmitting(true);
+    setError(null);
+
+    try {
+      const result = await rejectCandidate(applicant.id, formData.description);
+
+      if (!result.success) {
+        setError(result.error || 'Failed to reject candidate');
+        return;
+      }
+
+      onClose();
+      setFormData({ description: '' });
+      router.refresh();
+    } catch (err) {
+      console.error('Error rejecting candidate:', err);
+      setError('Failed to reject candidate');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -56,12 +78,17 @@ export default function RejectModal({ onClose }: BaseModalProps) {
               rows={3}
             />
           </div>
+          {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" className="bg-red-600 hover:bg-red-700">
-              Reject
+            <Button
+              type="submit"
+              className="bg-red-600 hover:bg-red-700"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Rejecting...' : 'Reject'}
             </Button>
           </DialogFooter>
         </form>
