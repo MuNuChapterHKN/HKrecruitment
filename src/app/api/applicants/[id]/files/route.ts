@@ -11,6 +11,7 @@ import {
 import { abilityForUserInSession } from '@/lib/abilities/server';
 import { getApplicantById } from '@/lib/services/applicants';
 import { auth } from '@/lib/server/auth';
+import { validatePdf } from '@/lib/validation/pdf';
 
 export async function PATCH(
   req: Request,
@@ -43,9 +44,9 @@ export async function PATCH(
 
     const form = await req.formData();
     const fileType = form.get('fileType') as 'cv' | 'sp' | null;
-    const file = form.get('file') as File | null;
+    const file = form.get('file');
 
-    if (!fileType || !file) {
+    if (!fileType || !(file instanceof File)) {
       return NextResponse.json(
         { error: 'fileType and file are required' },
         { status: 422 }
@@ -59,9 +60,11 @@ export async function PATCH(
       );
     }
 
-    if (file.type !== 'application/pdf') {
+    const fileLabel = fileType === 'cv' ? 'The CV' : 'The study plan';
+    const pdfValidation = await validatePdf(file, fileLabel);
+    if (pdfValidation.isErr()) {
       return NextResponse.json(
-        { error: 'File must be a PDF document' },
+        { error: pdfValidation.error.message },
         { status: 422 }
       );
     }

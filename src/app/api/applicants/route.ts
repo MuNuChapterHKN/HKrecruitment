@@ -15,6 +15,7 @@ import { findLatest } from '@/lib/services/recruitmentSessions';
 import { nanoid } from 'nanoid';
 import { emitStageChangedEventForStageStatus } from '@/lib/automation/stageEvents';
 import { recordEmailDispatchFailure } from '@/lib/automation/email';
+import { validatePdf } from '@/lib/validation/pdf';
 
 export async function POST(req: Request) {
   try {
@@ -46,10 +47,10 @@ export async function POST(req: Request) {
         { status: 403 }
       );
 
-    const cvFile = form.get('cvFile') as File | null;
-    const spFile = form.get('spFile') as File | null;
+    const cvFile = form.get('cvFile');
+    const spFile = form.get('spFile');
 
-    if (!cvFile || !spFile) {
+    if (!(cvFile instanceof File) || !(spFile instanceof File)) {
       return NextResponse.json(
         { error: 'CV file and StudyPath file are required.' },
         { status: 422 }
@@ -86,12 +87,18 @@ export async function POST(req: Request) {
       token: nanoid(),
     };
 
-    if (
-      cvFile.type !== 'application/pdf' ||
-      spFile.type !== 'application/pdf'
-    ) {
+    const cvValidation = await validatePdf(cvFile, 'The CV');
+    if (cvValidation.isErr()) {
       return NextResponse.json(
-        { error: 'CV file and SP file must be PDF documents.' },
+        { error: cvValidation.error.message },
+        { status: 422 }
+      );
+    }
+
+    const spValidation = await validatePdf(spFile, 'The study plan');
+    if (spValidation.isErr()) {
+      return NextResponse.json(
+        { error: spValidation.error.message },
         { status: 422 }
       );
     }
