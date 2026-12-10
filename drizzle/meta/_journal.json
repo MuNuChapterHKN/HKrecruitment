@@ -15,6 +15,13 @@
       "when": 1790104585577,
       "tag": "0001_glorious_cloak",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796900886963,
+      "tag": "0002_fast_chimera",
+      "breakpoints": true
     }
   ]
 }

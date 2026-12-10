@@ -7,9 +7,11 @@ import {
   boolean,
   integer,
   uniqueIndex,
+  pgEnum,
+  check,
 } from 'drizzle-orm/pg-core';
 import { account, user, session, verification } from './auth-schema';
-import { relations } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
 
 const timestamps = {
   updatedAt: timestamp('updated_at')
@@ -44,6 +46,11 @@ export const AREAS = [
   'events',
 ] as const;
 
+export const degreeLevelEnum = pgEnum('degree_level', DEGREE_LEVELS);
+export const languageLevelEnum = pgEnum('language_level', LANGUAGE_LEVELS);
+export const applicantStageEnum = pgEnum('applicant_stage', STAGES);
+export const areaEnum = pgEnum('area', AREAS);
+
 export const recruitingSession = pgTable('recruitment_session', {
   id: text('id').primaryKey(),
   year: integer('year').notNull(),
@@ -61,37 +68,33 @@ export const recruitingSessionRelations = relations(
   })
 );
 
-export const applicant = pgTable('applicant', {
-  id: text('id').primaryKey(),
-  recruitingSessionId: text('recruiting_session_id')
-    .notNull()
-    .references(() => recruitingSession.id),
-  name: text('name').notNull(),
-  surname: text('surname').notNull(),
-  email: text('email').notNull(),
-  gpa: numeric('gpa').notNull(),
-  degreeLevel: text('degree', {
-    enum: DEGREE_LEVELS,
-  }).notNull(),
-  course: text('course').notNull(),
-  courseArea: text('course_area').notNull(),
-  italianLevel: text('italian_level', {
-    enum: LANGUAGE_LEVELS,
-  }).notNull(),
-  stage: text('stage', {
-    enum: STAGES,
-  }).notNull(),
-  cvFileId: text('cv_file_id').notNull(),
-  spFileId: text('sp_file_id').notNull(),
-  interviewId: text('interview_id').references(() => interview.id),
-  token: text('token'),
-  chosenArea: text('chosen_area', {
-    enum: AREAS,
-  }),
-  accepted: boolean('accepted'),
-  archived: boolean('archived').notNull().default(false),
-  ...timestamps,
-});
+export const applicant = pgTable(
+  'applicant',
+  {
+    id: text('id').primaryKey(),
+    recruitingSessionId: text('recruiting_session_id')
+      .notNull()
+      .references(() => recruitingSession.id),
+    name: text('name').notNull(),
+    surname: text('surname').notNull(),
+    email: text('email').notNull(),
+    gpa: numeric('gpa').notNull(),
+    degreeLevel: degreeLevelEnum('degree').notNull(),
+    course: text('course').notNull(),
+    courseArea: text('course_area').notNull(),
+    italianLevel: languageLevelEnum('italian_level').notNull(),
+    stage: applicantStageEnum('stage').notNull(),
+    cvFileId: text('cv_file_id').notNull(),
+    spFileId: text('sp_file_id').notNull(),
+    interviewId: text('interview_id').references(() => interview.id),
+    token: text('token'),
+    chosenArea: areaEnum('chosen_area'),
+    accepted: boolean('accepted'),
+    archived: boolean('archived').notNull().default(false),
+    ...timestamps,
+  },
+  (t) => [check('applicant_gpa_range', sql`${t.gpa} BETWEEN 0 AND 30`)]
+);
 
 export const applicantRelations = relations(applicant, ({ one }) => ({
   recruitingSession: one(recruitingSession, {
@@ -110,9 +113,7 @@ export const stageStatus = pgTable('stage_status', {
     .notNull()
     .references(() => applicant.id),
   assignedById: text('assigned_by_id').references(() => user.id),
-  stage: text('stage', {
-    enum: STAGES,
-  }).notNull(),
+  stage: applicantStageEnum('stage').notNull(),
   processed: boolean('processed').default(false).notNull(),
   deletedAt: timestamp('deleted_at'),
   notes: text('notes'),
@@ -255,7 +256,13 @@ export const usersToRecruitingSessions = pgTable(
     role: integer('role').notNull(),
     ...timestamps,
   },
-  (t) => [primaryKey({ columns: [t.recruitingSessionId, t.userId] })]
+  (t) => [
+    primaryKey({ columns: [t.recruitingSessionId, t.userId] }),
+    check(
+      'users_to_recruiting_sessions_role_range',
+      sql`${t.role} BETWEEN 0 AND 3`
+    ),
+  ]
 );
 
 export const usersToRecruitingSessionsRelations = relations(
