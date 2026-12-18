@@ -14,6 +14,7 @@ export const findAllMasked = async (rid: string) =>
       id: tsl.id,
       recruitingSessionId: tsl.recruitingSessionId,
       startingFrom: tsl.startingFrom,
+      adminBlocked: tsl.adminBlocked,
     })
     .from(tsl)
     .innerJoin(
@@ -271,7 +272,26 @@ const buildAggregatedAvailability = async (
     .innerJoin(
       schema.user,
       eq(schema.interviewerAvailability.userId, schema.user.id)
-    );
+    )
+    .innerJoin(
+      schema.timeslot,
+      eq(schema.interviewerAvailability.timeslotId, schema.timeslot.id)
+    )
+    .where(eq(schema.timeslot.recruitingSessionId, rid));
+
+  const allInterviewTimeslotIds = await db
+    .select({ timeslotId: schema.interview.timeslotId })
+    .from(schema.interview)
+    .innerJoin(
+      schema.timeslot,
+      eq(schema.interview.timeslotId, schema.timeslot.id)
+    )
+    .where(eq(schema.timeslot.recruitingSessionId, rid));
+
+  const conflictingTimeslotIds = new Set([
+    ...availabilityData.map((record) => record.timeslotId),
+    ...allInterviewTimeslotIds.map((record) => record.timeslotId),
+  ]);
 
   const timeslotAvailabilityMap = new Map<
     string,
@@ -327,6 +347,8 @@ const buildAggregatedAvailability = async (
     return {
       id: ts.id,
       startingFrom: ts.startingFrom,
+      adminBlocked: ts.adminBlocked,
+      adminBlockConflict: conflictingTimeslotIds.has(ts.id),
       totalUsers: availability.users.length,
       firstTimeUsers: availability.firstTimeUsers.length,
       userNames: availability.users,
@@ -443,6 +465,7 @@ export const findAvailableForBooking = async (
   const availableTimeslots: string[] = [];
 
   for (const timeslot of futureTimeslots) {
+    if (timeslot.adminBlocked) continue;
     const currentIndex = timeslotIndices.get(timeslot.id)!;
 
     if (hasInterviewWithinMargin(pendingTimeslotIndices, currentIndex)) {

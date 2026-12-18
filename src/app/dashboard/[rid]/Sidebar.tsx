@@ -37,13 +37,18 @@ import { LINKS } from './Sidebar.data';
 
 export type DashboardSidebarProps = {
   user: AuthUser;
+  canCreateRecruitment: boolean;
   recruitment: {
     selected: RecruitingSession;
     options: Pick<RecruitingSession, 'id' | 'year' | 'semester'>[];
   };
 };
 
-export function DashboardSidebar({ user, recruitment }: DashboardSidebarProps) {
+export function DashboardSidebar({
+  user,
+  recruitment,
+  canCreateRecruitment,
+}: DashboardSidebarProps) {
   const { state } = useSidebar();
   const initials = user.name
     .split(' ')
@@ -67,6 +72,7 @@ export function DashboardSidebar({ user, recruitment }: DashboardSidebarProps) {
         <RecruitmentSwitcher
           selected={recruitment.selected}
           options={recruitment.options}
+          canCreateRecruitment={canCreateRecruitment}
         />
       </SidebarHeader>
       <SidebarContent>

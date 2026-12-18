@@ -20,6 +20,7 @@ import { useRouter } from 'next/navigation';
 export type RecruitmentSwitcherProps = {
   selected: RecruitingSession;
   options: Pick<RecruitingSession, 'id' | 'year' | 'semester'>[];
+  canCreateRecruitment: boolean;
 };
 
 export const makeLogo = (rs: Pick<RecruitingSession, 'year'>) =>
@@ -28,6 +29,7 @@ export const makeLogo = (rs: Pick<RecruitingSession, 'year'>) =>
 export default function RecruitmentSwitcher({
   selected,
   options,
+  canCreateRecruitment,
 }: RecruitmentSwitcherProps) {
   const { isMobile } = useSidebar();
   const router = useRouter();
@@ -84,17 +86,21 @@ export default function RecruitmentSwitcher({
               </DropdownMenuItem>
             ))}
 
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="gap-2 p-2">
-              <Link href="/dashboard/recruitments/new" className="contents">
-                <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
-                  <Plus className="size-4" />
-                </div>
-                <div className="text-muted-foreground font-medium">
-                  Add recruitment
-                </div>
-              </Link>
-            </DropdownMenuItem>
+            {canCreateRecruitment && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="gap-2 p-2">
+                  <Link href="/dashboard/recruitments/new" className="contents">
+                    <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
+                      <Plus className="size-4" />
+                    </div>
+                    <div className="text-muted-foreground font-medium">
+                      Add recruitment
+                    </div>
+                  </Link>
+                </DropdownMenuItem>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

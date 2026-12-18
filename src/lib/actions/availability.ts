@@ -61,6 +61,31 @@ export async function submitAvailability(rid: string, timeslotIds: string[]) {
     const lockedError = await db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${rid}))`);
 
+      if (timeslotIds.length > 0) {
+        const blocked = await tx
+          .select({ id: schema.timeslot.id })
+          .from(schema.timeslot)
+          .where(
+            and(
+              inArray(schema.timeslot.id, timeslotIds),
+              eq(schema.timeslot.adminBlocked, true)
+            )
+          );
+        const existing = await tx
+          .select({ timeslotId: interviewerAvailability.timeslotId })
+          .from(interviewerAvailability)
+          .where(
+            and(
+              eq(interviewerAvailability.userId, user.id),
+              inArray(interviewerAvailability.timeslotId, timeslotIds)
+            )
+          );
+        const existingIds = new Set(existing.map((row) => row.timeslotId));
+        if (blocked.some((row) => !existingIds.has(row.id))) {
+          return 'Cannot add availability to an admin blocked timeslot';
+        }
+      }
+
       const lockedTimeslotIds = [
         ...(await findTimeslotsWithInterviewsForUser(user.id, tx)),
         ...(await findBlockedTimeslotsForUser(rid, user.id, tx)),

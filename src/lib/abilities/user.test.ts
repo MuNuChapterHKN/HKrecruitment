@@ -5,10 +5,12 @@ const allSubjects: AppSubject[] = [
   'DashboardOverviewPage',
   'MyAvailabilityPage',
   'AvailabilityOverviewPage',
+  'BlockedTimeslotsPage',
   'CandidatesPage',
   'CandidateDetailsPage',
   'MembersPage',
   'AvailabilityActions',
+  'BlockedTimeslotsActions',
   'CandidatesActions',
   'MembersActions',
   'RecruitmentActions',
@@ -29,6 +31,8 @@ describe('defineAbilityFor permissions matrix', () => {
 
       // Forbidden checks
       expect(ability.can('read', 'AvailabilityOverviewPage')).toBe(false);
+      expect(ability.can('read', 'BlockedTimeslotsPage')).toBe(false);
+      expect(ability.can('manage', 'BlockedTimeslotsActions')).toBe(false);
       expect(ability.can('read', 'CandidatesPage')).toBe(false);
       expect(ability.can('read', 'CandidateDetailsPage')).toBe(false);
       expect(ability.can('read', 'MembersPage')).toBe(false);
@@ -50,6 +54,8 @@ describe('defineAbilityFor permissions matrix', () => {
 
       // Specific member permission
       expect(ability.can('read', 'AvailabilityOverviewPage')).toBe(true);
+      expect(ability.can('read', 'BlockedTimeslotsPage')).toBe(false);
+      expect(ability.can('manage', 'BlockedTimeslotsActions')).toBe(false);
 
       // Forbidden checks
       expect(ability.can('read', 'CandidatesPage')).toBe(false);
@@ -71,6 +77,8 @@ describe('defineAbilityFor permissions matrix', () => {
       expect(ability.can('read', 'MyAvailabilityPage')).toBe(true);
       expect(ability.can('submit', 'AvailabilityActions')).toBe(true);
       expect(ability.can('read', 'AvailabilityOverviewPage')).toBe(true);
+      expect(ability.can('read', 'BlockedTimeslotsPage')).toBe(false);
+      expect(ability.can('manage', 'BlockedTimeslotsActions')).toBe(false);
 
       // Specific clerk permissions
       expect(ability.can('read', 'CandidatesPage')).toBe(true);

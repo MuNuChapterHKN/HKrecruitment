@@ -1,0 +1,1 @@
+ALTER TABLE "timeslot" ADD COLUMN "admin_blocked" boolean DEFAULT false NOT NULL;
