@@ -28,6 +28,22 @@ export const findAllAsOptions = async () => {
   return res;
 };
 
+export const findForUser = async (userId: string) => {
+  const membership = schema.usersToRecruitingSessions;
+
+  return db
+    .select({
+      id: rs.id,
+      year: rs.year,
+      semester: rs.semester,
+      role: membership.role,
+    })
+    .from(membership)
+    .innerJoin(rs, eq(membership.recruitingSessionId, rs.id))
+    .where(eq(membership.userId, userId))
+    .orderBy(desc(rs.year), desc(rs.semester));
+};
+
 export const findLatest = async () => {
   const res = await db
     .select()

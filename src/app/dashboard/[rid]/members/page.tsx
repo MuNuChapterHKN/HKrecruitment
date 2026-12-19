@@ -2,7 +2,7 @@ import { listAllUsers } from '@/lib/services/users';
 import { auth } from '@/lib/server/auth';
 import { headers } from 'next/headers';
 import { requirePageAccess } from '@/lib/helpers/pageAuthorization';
-import MembersTable from './MembersTable';
+import { MembersTable } from './MembersTable';
 
 export default async function MembersPage({
   params,

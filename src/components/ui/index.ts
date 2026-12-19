@@ -1,6 +1,7 @@
 export * from './avatar';
 export * from './badge';
 export * from './breadcrumb';
+export * from './data-table';
 export * from './button';
 export * from './dialog';
 export * from './dropdown-menu';

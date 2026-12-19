@@ -24,7 +24,7 @@ import {
   Can,
   DashboardLink,
 } from '@/components';
-import { ChevronUp, Users } from 'lucide-react';
+import { ChevronUp, UserRound, Users } from 'lucide-react';
 import {
   AuthUser,
   AuthUserRole,
@@ -112,6 +112,14 @@ export function DashboardSidebar({
             </SidebarMenuItem>
           </Can>
           <SidebarMenuItem>
+            <SidebarMenuButton asChild>
+              <DashboardLink href="/account">
+                <UserRound />
+                <span>Account</span>
+              </DashboardLink>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton className="h-auto">
@@ -146,9 +154,6 @@ export function DashboardSidebar({
                 side="top"
                 className="w-(--radix-popper-anchor-width)"
               >
-                <DropdownMenuItem>
-                  <span>Account</span>
-                </DropdownMenuItem>
                 <DropdownMenuItem
                   className="text-red-700"
                   onClick={handleSignOut}
