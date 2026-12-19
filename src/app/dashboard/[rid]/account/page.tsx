@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
-import { ArrowUpRight, CalendarDays, Info, Send } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Send } from 'lucide-react';
 import {
   Avatar,
   AvatarFallback,
@@ -17,6 +17,7 @@ import {
   findUserRoleForSession,
 } from '@/lib/services/recruitmentSessions';
 import { cn } from '@/lib/utils';
+import { FirstInterviewBadge } from './FirstInterviewBadge';
 
 export default async function AccountPage({
   params,
@@ -65,9 +66,7 @@ export default async function AccountPage({
             <h3 className="text-xl font-semibold">{user.name}</h3>
             <p className="break-all text-muted-foreground">{user.email}</p>
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <Badge variant="outline">
-                {user.emailVerified ? 'Email verified' : 'Email not verified'}
-              </Badge>
+              <FirstInterviewBadge isFirstTime={Boolean(user.isFirstTime)} />
               {user.role === AuthUserRole.Admin && (
                 <Badge variant="secondary">Platform admin</Badge>
               )}
@@ -101,7 +100,7 @@ export default async function AccountPage({
             Current recruitment session
           </h2>
           <p className="text-sm text-muted-foreground">
-            Your access and interview setting for the selected session.
+            Your access to the selected session.
           </p>
         </div>
         <div className="mt-7 grid gap-5 sm:grid-cols-2">
@@ -117,17 +116,6 @@ export default async function AccountPage({
               {AuthUserRoleName[sessionRole]}
             </Badge>
           </div>
-          <div className="space-y-2">
-            <p className="text-sm text-muted-foreground">First interview</p>
-            <Badge variant="outline">{user.isFirstTime ? 'Yes' : 'No'}</Badge>
-          </div>
-        </div>
-        <div className="mt-6 flex gap-3 rounded-lg border bg-muted/40 p-4 text-sm text-muted-foreground">
-          <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <p>
-            To change the first interview setting, please ask a session
-            administrator for support. This setting is shared across sessions.
-          </p>
         </div>
         <div className="mt-6 flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm">
