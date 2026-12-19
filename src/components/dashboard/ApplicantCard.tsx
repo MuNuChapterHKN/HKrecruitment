@@ -1,6 +1,7 @@
 import { Avatar, AvatarFallback } from '@/components/ui';
 import { getStageColor, getStageLabel } from '@/lib/stages';
 import type { Applicant } from '@/db/types';
+import { formatItalianDate } from '@/lib/date';
 
 type ApplicantCardProps = {
   applicant: Applicant;
@@ -8,13 +9,6 @@ type ApplicantCardProps = {
 
 function getInitials(name: string, surname: string): string {
   return `${name[0] ?? ''}${surname[0] ?? ''}`.toUpperCase();
-}
-
-function formatDate(date: Date): string {
-  return new Intl.DateTimeFormat('it-IT', {
-    day: 'numeric',
-    month: 'short',
-  }).format(new Date(date));
 }
 
 export function ApplicantCard({ applicant }: ApplicantCardProps) {
@@ -47,7 +41,7 @@ export function ApplicantCard({ applicant }: ApplicantCardProps) {
         </div>
         {applicant.createdAt && (
           <span className="text-xs text-muted-foreground tabular-nums">
-            {formatDate(applicant.createdAt)}
+            {formatItalianDate(new Date(applicant.createdAt))}
           </span>
         )}
       </div>

@@ -18,6 +18,7 @@ import { getStageColor, getStageLabel } from '@/lib/stages';
 import { getDegreeLabel } from '@/lib/degrees';
 import { areaLabels } from '@/lib/areas';
 import { cn } from '@/lib/utils';
+import { formatItalianDate } from '@/lib/date';
 import { ArchiveButton } from './ArchiveButton';
 
 const features = tableFeatures({
@@ -32,11 +33,7 @@ const DEFAULT_SORTING: SortingState = [{ id: 'applied', desc: true }];
 
 function formatApplied(createdAt: Applicant['createdAt']) {
   if (!createdAt) return '';
-  return new Date(createdAt).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
+  return formatItalianDate(new Date(createdAt));
 }
 
 export function CandidatesTable({

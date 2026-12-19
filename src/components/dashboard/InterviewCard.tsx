@@ -2,6 +2,7 @@
 
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui';
 import { getMeetingLink } from '@/lib/utils';
+import { formatItalianDateTime } from '@/lib/date';
 
 type Interviewer = {
   id: string;
@@ -26,13 +27,6 @@ export function InterviewCard({
   interviewers = [],
   variant = 'default',
 }: InterviewCardProps) {
-  const formatDateTime = (date: Date) => {
-    return new Intl.DateTimeFormat('en-US', {
-      dateStyle: 'full',
-      timeStyle: 'short',
-    }).format(new Date(date));
-  };
-
   const labelClass =
     variant === 'compact'
       ? 'font-semibold'
@@ -54,7 +48,7 @@ export function InterviewCard({
       >
         <div className="flex items-start gap-2">
           <span className={labelClass}>Date & Time:</span>
-          <span>{formatDateTime(interview.startingFrom)}</span>
+          <span>{formatItalianDateTime(new Date(interview.startingFrom))}</span>
         </div>
         <div className="flex items-start gap-2">
           <span className={labelClass}>Status:</span>

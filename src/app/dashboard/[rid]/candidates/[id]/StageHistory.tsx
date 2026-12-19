@@ -1,6 +1,7 @@
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui';
 import { getStageLabel } from '@/lib/stages';
 import type { ApplicationStage } from '@/db/types';
+import { formatItalianDateTime } from '@/lib/date';
 
 type StageHistoryItem = {
   id: string;
@@ -51,12 +52,12 @@ export function StageHistory({ history }: StageHistoryProps) {
               <div className="text-sm text-muted-foreground space-y-1">
                 <div>
                   <span className="font-medium">Created:</span>{' '}
-                  {new Date(item.createdAt).toLocaleString()}
+                  {formatItalianDateTime(new Date(item.createdAt))}
                 </div>
                 {item.deletedAt && (
                   <div>
                     <span className="font-medium">Deleted:</span>{' '}
-                    {new Date(item.deletedAt).toLocaleString()}
+                    {formatItalianDateTime(new Date(item.deletedAt))}
                   </div>
                 )}
                 <div>

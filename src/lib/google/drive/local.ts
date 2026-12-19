@@ -155,6 +155,20 @@ export async function localGetFileMetadata(
   });
 }
 
+export async function localReadFile(
+  fileId: string
+): Promise<Result<Buffer, Error>> {
+  const relativePath = toRelativePath(fileId);
+  if (!relativePath) {
+    return err(new Error(`File not found in local drive: ${fileId}`));
+  }
+
+  const absolute = absolutePath(relativePath);
+  if (absolute.isErr()) return err(absolute.error);
+
+  return fromPromise(fs.readFile(absolute.value), toError);
+}
+
 export async function localShareFileWithGroup(): Promise<Result<void, Error>> {
   return ok(undefined);
 }

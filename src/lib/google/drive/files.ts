@@ -6,6 +6,7 @@ import stream from 'stream';
 import {
   isLocalDrive,
   localGetFileMetadata,
+  localReadFile,
   localShareFileWithGroup,
   localUploadFile,
 } from './local';
@@ -124,6 +125,25 @@ export async function getFileMetadata(
       parents: response.data.parents || undefined,
       mimeType: response.data.mimeType || '',
     });
+  });
+}
+
+export async function readFile(fileId: string): Promise<Result<Buffer, Error>> {
+  if (isLocalDrive()) return localReadFile(fileId);
+
+  const authResult = await service.getAuth();
+  if (authResult.isErr()) return err(authResult.error);
+
+  const drive = google.drive({ version: 'v3', auth: authResult.value });
+  return fromPromise(
+    drive.files.get({ fileId, alt: 'media' }, { responseType: 'arraybuffer' }),
+    (error) =>
+      error instanceof Error ? error : new Error('Unknown error occurred')
+  ).andThen((response) => {
+    const data: unknown = response.data;
+    if (data instanceof ArrayBuffer) return ok(Buffer.from(data));
+    if (data instanceof Uint8Array) return ok(Buffer.from(data));
+    return err(new Error('Drive returned an unexpected file response'));
   });
 }
 
