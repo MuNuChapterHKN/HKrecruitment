@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, FileText, LoaderCircle } from 'lucide-react';
+import { ExternalLink, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
@@ -130,33 +130,19 @@ export function CandidateDocuments({
                       <Checkbox
                         id={checkId}
                         checked={checkUpdate !== null}
-                        disabled={pendingChecks.has(checkId)}
+                        loading={pendingChecks.has(checkId)}
                         onCheckedChange={(value) =>
                           setCheck(kind, index, value === true)
                         }
                         className="mt-0.5"
                       />
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-2">
-                          <label
-                            htmlFor={checkId}
-                            className="cursor-pointer text-sm leading-5"
-                          >
-                            {check}
-                          </label>
-                          {pendingChecks.has(checkId) && (
-                            <span
-                              className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground"
-                              role="status"
-                            >
-                              <LoaderCircle
-                                className="size-3 animate-spin"
-                                aria-hidden="true"
-                              />
-                              Updating…
-                            </span>
-                          )}
-                        </div>
+                        <label
+                          htmlFor={checkId}
+                          className="cursor-pointer text-sm leading-5"
+                        >
+                          {check}
+                        </label>
                         {checkUpdate && (
                           <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">
                             Last updated{' '}
