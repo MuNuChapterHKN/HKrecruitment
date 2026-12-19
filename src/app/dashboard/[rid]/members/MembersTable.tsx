@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { toast } from 'sonner';
 import { DataTable, type DataTableColumn } from '@/components';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -50,6 +51,39 @@ export function MembersTable({
   const [users, setUsers] = useState(initialUsers);
   const [isPending, startTransition] = useTransition();
   const [roleFilter, setRoleFilter] = useState('all');
+  const [updatingFirstInterviewIds, setUpdatingFirstInterviewIds] = useState<
+    Set<string>
+  >(() => new Set());
+
+  async function updateFirstInterview(user: UserDB, checked: boolean) {
+    setUpdatingFirstInterviewIds((current) => new Set(current).add(user.id));
+
+    try {
+      const result = await toggleIsFirstTimeCheckbox(
+        user.id,
+        user.isFirstTime,
+        rid
+      );
+      if (!result.success) {
+        toast.error(result.error ?? 'Could not update first interview status.');
+        return;
+      }
+
+      setUsers((previous) =>
+        previous.map((member) =>
+          member.id === user.id ? { ...member, isFirstTime: checked } : member
+        )
+      );
+    } catch {
+      toast.error('Could not update first interview status.');
+    } finally {
+      setUpdatingFirstInterviewIds((current) => {
+        const next = new Set(current);
+        next.delete(user.id);
+        return next;
+      });
+    }
+  }
 
   const filteredUsers = users.filter(
     (user) =>
@@ -94,23 +128,11 @@ export function MembersTable({
         return (
           <Checkbox
             checked={user.isFirstTime}
+            loading={updatingFirstInterviewIds.has(user.id)}
             aria-label={`First interview for ${user.name}`}
-            onCheckedChange={async () => {
-              const result = await toggleIsFirstTimeCheckbox(
-                user.id,
-                user.isFirstTime,
-                rid
-              );
-              if (result.success) {
-                setUsers((previous) =>
-                  previous.map((member) =>
-                    member.id === user.id
-                      ? { ...member, isFirstTime: !member.isFirstTime }
-                      : member
-                  )
-                );
-              }
-            }}
+            onCheckedChange={(value) =>
+              updateFirstInterview(user, value === true)
+            }
           />
         );
       },

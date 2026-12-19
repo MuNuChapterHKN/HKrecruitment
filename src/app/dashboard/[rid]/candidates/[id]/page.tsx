@@ -15,7 +15,7 @@ import { StageBadge } from './StageBadge';
 import { degreeLevelMap } from '@/lib/degrees';
 import { getFileViewUrl } from '@/lib/google/drive/files';
 import { findOne as findRecruitmentSession } from '@/lib/services/recruitmentSessions';
-import { Mail } from 'lucide-react';
+import { Mail, ExternalLink } from 'lucide-react';
 import { ManualBookingClient } from './ManualBookingClient';
 import { DeleteInterviewButton } from './DeleteInterviewButton';
 import { findAvailableForBooking } from '@/lib/services/timeslots';
@@ -26,6 +26,9 @@ import { auth } from '@/lib/server/auth';
 import { headers } from 'next/headers';
 import { requirePageAccess } from '@/lib/helpers/pageAuthorization';
 import { abilityForUserInSession } from '@/lib/abilities/server';
+import { notFound } from 'next/navigation';
+import { CandidateDocuments } from './CandidateDocuments';
+import { formatItalianDate } from '@/lib/date';
 
 export default async function CandidateDetailsPage({
   params,
@@ -41,9 +44,9 @@ export default async function CandidateDetailsPage({
 
   const applicant = await getApplicantById(id);
 
-  if (!applicant) {
-    return null;
-  }
+  if (!applicant || applicant.recruitingSessionId !== rid) notFound();
+
+  const documentBaseUrl = `/recruitment/api/applicants/${encodeURIComponent(applicant.id)}/documents`;
 
   const recruitmentSession = await findRecruitmentSession(
     applicant.recruitingSessionId
@@ -105,7 +108,15 @@ export default async function CandidateDetailsPage({
     );
   }
 
-  const emailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(applicant.email)}&su=${encodeURIComponent(`IEEE-HKN Recruitment ${recruitmentSession?.year || ''}: `)}&body=BODY&cc=${encodeURIComponent('board@hknpolito.org,hr@hknpolito.org')}`;
+  const emailUrl = `https://mail.google.com/mail/u/?${new URLSearchParams({
+    authuser: session.user.email,
+    view: 'cm',
+    fs: '1',
+    to: applicant.email,
+    su:
+      `IEEE-HKN Recruitment ${recruitmentSession?.year ?? ''}`.trimEnd() + ': ',
+    cc: 'board@hknpolito.org,hr@hknpolito.org',
+  }).toString()}`;
 
   const detailsContent = (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -119,8 +130,16 @@ export default async function CandidateDetailsPage({
               <span className="font-semibold">Email:</span> {applicant.email}
             </div>
             <Button size="sm" variant="outline" asChild>
-              <a href={emailUrl} target="_blank" rel="noopener noreferrer">
+              <a
+                href={emailUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Compose in Gmail"
+                aria-label="Compose in Gmail (opens in a new tab)"
+              >
                 <Mail className="size-4" />
+                Compose
+                <ExternalLink className="size-3 text-muted-foreground" />
               </a>
             </Button>
           </div>
@@ -175,7 +194,7 @@ export default async function CandidateDetailsPage({
         <div className="flex gap-4">
           <div key="cv-file" className="relative">
             <a
-              href={getFileViewUrl(applicant.cvFileId)}
+              href={`${documentBaseUrl}/cv`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex flex-col items-center justify-center space-y-2 opacity-75 hover:opacity-100 transition-opacity cursor-pointer"
@@ -202,7 +221,7 @@ export default async function CandidateDetailsPage({
 
           <div key="sp-file" className="relative">
             <a
-              href={getFileViewUrl(applicant.spFileId)}
+              href={`${documentBaseUrl}/sp`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex flex-col items-center justify-center space-y-2 opacity-75 hover:opacity-100 transition-opacity cursor-pointer"
@@ -283,7 +302,7 @@ export default async function CandidateDetailsPage({
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {applicant.createdAt
-                ? new Date(applicant.createdAt).toLocaleDateString()
+                ? formatItalianDate(new Date(applicant.createdAt))
                 : ''}
             </p>
           </div>
@@ -294,6 +313,12 @@ export default async function CandidateDetailsPage({
           detailsContent={detailsContent}
           historyContent={<StageHistory history={stageHistory} />}
           bookingContent={bookingContent}
+          documentsContent={
+            <CandidateDocuments
+              applicantId={applicant.id}
+              currentUserName={session.user.name}
+            />
+          }
         />
       </div>
     </main>

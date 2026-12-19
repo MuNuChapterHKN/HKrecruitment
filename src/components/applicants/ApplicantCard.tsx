@@ -3,6 +3,7 @@ import { DashboardLink } from '@/components/dashboard/DashboardLink';
 import { getStageLabel, getStageColor } from '@/lib/stages';
 import { getDegreeLabel } from '@/lib/degrees';
 import { cn } from '@/lib/utils';
+import { formatItalianDate } from '@/lib/date';
 import { ArchiveButton } from './ArchiveButton';
 
 export function ApplicantCard({
@@ -44,10 +45,7 @@ export function ApplicantCard({
           <div className="text-sm text-muted-foreground">{applicant.email}</div>
           <div className="text-xs text-muted-foreground pt-1">
             {applicant.createdAt
-              ? new Date(applicant.createdAt).toLocaleDateString('en-GB', {
-                  day: 'numeric',
-                  month: 'long',
-                })
+              ? formatItalianDate(new Date(applicant.createdAt))
               : ''}
           </div>
         </div>
