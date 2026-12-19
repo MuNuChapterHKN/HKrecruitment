@@ -9,16 +9,12 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-
-const WEEK_DAYS = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-];
+import {
+  WEEK_DAYS,
+  WeeklyCalendarDayHeader,
+  WeeklyCalendarNavigation,
+  useWeeklyCalendar,
+} from '@/components/dashboard/WeeklyCalendar';
 
 type AvailabilitiesTableProps = {
   timeslots: TimeslotPeek[];
@@ -37,8 +33,8 @@ export function AvailabilitiesTable({
 }: AvailabilitiesTableProps) {
   const [timeslots, setTimeslots] = useState<TimeslotPeek[]>(initialTimeslots);
   const [hourLimits, setHourLimits] = useState<[number, number]>([9, 20]);
-  const [weekOffset, setWeekOffset] = useState(0);
-  const [availableWeeks, setAvailableWeeks] = useState<number[]>([]);
+  const calendar = useWeeklyCalendar(timeslots);
+  const { weekDates, today } = calendar;
 
   useEffect(() => {
     setTimeslots(initialTimeslots);
@@ -60,32 +56,7 @@ export function AvailabilitiesTable({
     });
 
     setHourLimits(timeslots.length > 0 ? [minHour, maxHour] : [9, 20]);
-
-    const today = new Date();
-    const todayMonday = new Date(today);
-    todayMonday.setDate(today.getDate() - today.getDay() + 1);
-    todayMonday.setHours(0, 0, 0, 0);
-
-    const weekOffsets = new Set<number>();
-    timeslots.forEach((ts) => {
-      const tsDate = new Date(ts.startingFrom);
-      const tsMonday = new Date(tsDate);
-      tsMonday.setDate(tsDate.getDate() - tsDate.getDay() + 1);
-      tsMonday.setHours(0, 0, 0, 0);
-
-      const weekDiff = Math.floor(
-        (tsMonday.getTime() - todayMonday.getTime()) / (7 * 24 * 60 * 60 * 1000)
-      );
-      weekOffsets.add(weekDiff);
-    });
-
-    const sortedWeeks = Array.from(weekOffsets).sort((a, b) => a - b);
-    setAvailableWeeks(sortedWeeks);
-
-    if (sortedWeeks.length > 0 && !sortedWeeks.includes(weekOffset)) {
-      setWeekOffset(sortedWeeks[0]);
-    }
-  }, [timeslots, weekOffset]);
+  }, [timeslots]);
 
   function toggleSlot(timeslotId: string) {
     setTimeslots((prev) => {
@@ -130,16 +101,6 @@ export function AvailabilitiesTable({
     (_, i) => hourLimits[0] + i
   );
 
-  const today = new Date();
-  const currentMonday = new Date(today);
-  currentMonday.setDate(today.getDate() - today.getDay() + 1 + weekOffset * 7);
-
-  const weekDates = WEEK_DAYS.map((_, index) => {
-    const date = new Date(currentMonday);
-    date.setDate(currentMonday.getDate() + index);
-    return date;
-  });
-
   const timeslotMap = new Map<string, TimeslotPeek>();
   timeslots.forEach((ts) => {
     const dateStr = ts.startingFrom.toISOString().split('T')[0];
@@ -148,57 +109,10 @@ export function AvailabilitiesTable({
     timeslotMap.set(key, ts);
   });
 
-  function goToPreviousWeek() {
-    const currentIndex = availableWeeks.indexOf(weekOffset);
-    if (currentIndex > 0) {
-      setWeekOffset(availableWeeks[currentIndex - 1]);
-    }
-  }
-
-  function goToNextWeek() {
-    const currentIndex = availableWeeks.indexOf(weekOffset);
-    if (currentIndex < availableWeeks.length - 1) {
-      setWeekOffset(availableWeeks[currentIndex + 1]);
-    }
-  }
-
-  const canGoPrevious = availableWeeks.indexOf(weekOffset) > 0;
-  const canGoNext =
-    availableWeeks.indexOf(weekOffset) < availableWeeks.length - 1;
-
   return (
     <TooltipProvider>
       <div className="space-y-2 w-full">
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={goToPreviousWeek}
-            disabled={!canGoPrevious}
-            className="p-1 hover:bg-gray-100 rounded disabled:opacity-30 disabled:cursor-not-allowed text-lg"
-            aria-label="Previous week"
-          >
-            ←
-          </button>
-          <span className="text-sm font-medium min-w-[200px] text-center">
-            {weekDates[0].toLocaleDateString('it-IT', {
-              month: 'short',
-              day: 'numeric',
-            })}{' '}
-            -{' '}
-            {weekDates[6].toLocaleDateString('it-IT', {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric',
-            })}
-          </span>
-          <button
-            onClick={goToNextWeek}
-            disabled={!canGoNext}
-            className="p-1 hover:bg-gray-100 rounded disabled:opacity-30 disabled:cursor-not-allowed text-lg"
-            aria-label="Next week"
-          >
-            →
-          </button>
-        </div>
+        <WeeklyCalendarNavigation {...calendar} />
 
         <div className="overflow-x-auto w-full">
           <table className="border text-sm min-w-[700px] md:min-w-full table-fixed">
@@ -207,13 +121,11 @@ export function AvailabilitiesTable({
                 <th className="p-2 border min-w-[60px]">Hour</th>
                 {WEEK_DAYS.map((day, index) => (
                   <th className="p-2 border min-w-[110px]" key={day}>
-                    <div>{day}</div>
-                    <div className="text-xs font-normal text-gray-500">
-                      {weekDates[index].toLocaleDateString('it-IT', {
-                        month: 'short',
-                        day: 'numeric',
-                      })}
-                    </div>
+                    <WeeklyCalendarDayHeader
+                      day={day}
+                      date={weekDates[index]}
+                      today={today}
+                    />
                   </th>
                 ))}
               </tr>
