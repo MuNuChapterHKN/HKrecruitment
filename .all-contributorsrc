@@ -3,19 +3,31 @@
   "projectOwner": "MuNuChapterHKN",
   "repoType": "github",
   "commitConvention": "angular",
-  "contributorsPerLine": 9999,
-  "contributorTemplate": "<a href=\"<%= contributor.profile %>\"><img src=\"<%= contributor.avatar_url %>\" width=\"<%= options.imageSize %>px;\" alt=\"\" /></a>",
-  "wrapperTemplate": "<div style=\"display: flex; flex-wrap: wrap; gap: 10px;\">\n<%= bodyContent.replace('<tr>', '').replace('</tr>', '').trim() %>\n</div>",
+  "contributorsPerLine": 7,
   "imageSize": 75,
   "contributors": [
     {
-      "login": "pasc4le",
-      "name": "Giuseppe Pascale",
-      "avatar_url": "https://avatars.githubusercontent.com/u/14334976?v=4",
-      "profile": "https://peppe.dev/",
+      "login": "andrearosso",
+      "name": "Andrea Rosso",
+      "avatar_url": "https://avatars.githubusercontent.com/u/8850536?v=4",
+      "profile": "https://github.com/andrearosso",
       "contributions": [
         "code",
-        "ideas"
+        "design",
+        "ideas",
+        "infra",
+        "projectManagement",
+        "review",
+        "maintenance"
+      ]
+    },
+    {
+      "login": "cristiansap",
+      "name": "Cristian Sapia",
+      "avatar_url": "https://avatars.githubusercontent.com/u/152631767?v=4",
+      "profile": "https://github.com/cristiansap",
+      "contributions": [
+        "code"
       ]
     },
     {
@@ -29,21 +41,22 @@
       ]
     },
     {
-      "login": "cristiansap",
-      "name": "Cristian Sapia",
-      "avatar_url": "https://avatars.githubusercontent.com/u/152631767?v=4",
-      "profile": "https://github.com/cristiansap",
-      "contributions": [
-        "code"
-      ]
-    },
-    {
       "login": "pippotadde",
       "name": "Filippo Taddei",
       "avatar_url": "https://avatars.githubusercontent.com/u/199654936?v=4",
       "profile": "https://github.com/pippotadde",
       "contributions": [
         "code"
+      ]
+    },
+    {
+      "login": "pasc4le",
+      "name": "Giuseppe Pascale",
+      "avatar_url": "https://avatars.githubusercontent.com/u/14334976?v=4",
+      "profile": "https://peppe.dev/",
+      "contributions": [
+        "code",
+        "ideas"
       ]
     },
     {
@@ -63,20 +76,10 @@
       "contributions": [
         "code"
       ]
-    },
-    {
-      "login": "andrearosso",
-      "name": "Andrea Rosso",
-      "avatar_url": "https://avatars.githubusercontent.com/u/8850536?v=4",
-      "profile": "https://github.com/andrearosso",
-      "contributions": [
-        "code",
-        "design"
-      ]
     }
   ],
   "files": [
-    "README.md"
+    "docs/CONTRIBUTORS.md"
   ],
   "commitType": "docs"
 }
