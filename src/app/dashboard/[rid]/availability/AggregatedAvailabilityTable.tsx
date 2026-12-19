@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Tooltip,
   TooltipContent,
@@ -16,6 +16,7 @@ import {
   WeeklyCalendarNavigation,
   useWeeklyCalendar,
 } from '@/components/dashboard/WeeklyCalendar';
+import { TimeslotDetailsDialog } from './TimeslotDetailsDialog';
 
 export type TimeslotWithAvailability = {
   id: string;
@@ -51,6 +52,8 @@ type AggregatedAvailabilityTableProps = {
 export function AggregatedAvailabilityTable({
   timeslots,
 }: AggregatedAvailabilityTableProps) {
+  const [selectedTimeslot, setSelectedTimeslot] =
+    useState<TimeslotWithAvailability | null>(null);
   const hourLimits: [number, number] = useMemo(() => {
     let minHour = 9,
       maxHour = 20;
@@ -173,9 +176,16 @@ export function AggregatedAvailabilityTable({
                         return (
                           <td
                             key={cellKey}
-                            className={`border text-center p-2 ${blockedBy.length > 0 ? 'bg-gray-300' : 'bg-white'}`}
+                            onClick={() => setSelectedTimeslot(timeslot)}
+                            className={`cursor-pointer border text-center p-2 ${blockedBy.length > 0 ? 'bg-gray-300' : 'bg-white'}`}
                           >
-                            <X className="w-4 h-4 mx-auto text-gray-400" />
+                            <button
+                              type="button"
+                              className="flex w-full cursor-pointer items-center justify-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                              aria-label={`View details for ${timeslot.startingFrom.toLocaleString('it-IT')}`}
+                            >
+                              <X className="w-4 h-4 text-gray-400" />
+                            </button>
                           </td>
                         );
                       }
@@ -241,7 +251,8 @@ export function AggregatedAvailabilityTable({
                     return (
                       <td
                         key={cellKey}
-                        className={`border text-center p-2 ${
+                        onClick={() => setSelectedTimeslot(timeslot)}
+                        className={`cursor-pointer border text-center p-2 ${
                           timeslot.adminBlocked
                             ? hasAdminBlockConflict
                               ? 'bg-red-600 text-white'
@@ -255,13 +266,17 @@ export function AggregatedAvailabilityTable({
                                   : 'bg-white'
                         }`}
                       >
-                        <div className="flex items-center justify-center gap-2">
+                        <button
+                          type="button"
+                          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                          aria-label={`View details for ${timeslot.startingFrom.toLocaleString('it-IT')}`}
+                        >
                           {timeslot.adminBlocked && (
                             <Tooltip>
                               <TooltipTrigger asChild>
-                                <div className="cursor-help">
+                                <span className="cursor-help">
                                   <Lock className="w-4 h-4" />
-                                </div>
+                                </span>
                               </TooltipTrigger>
                               <TooltipContent>
                                 Blocked by an administrator
@@ -274,12 +289,12 @@ export function AggregatedAvailabilityTable({
                           {timeslot.totalUsers > 0 && (
                             <Tooltip>
                               <TooltipTrigger asChild>
-                                <div className="cursor-help">
+                                <span className="cursor-help">
                                   {timeslot.totalUsers}
                                   {timeslot.firstTimeUsers > 0
                                     ? ` (${timeslot.firstTimeUsers})`
                                     : ''}
-                                </div>
+                                </span>
                               </TooltipTrigger>
                               <TooltipContent>{tooltipContent}</TooltipContent>
                             </Tooltip>
@@ -287,13 +302,13 @@ export function AggregatedAvailabilityTable({
                           {timeslot.interviews.length > 0 && (
                             <Tooltip>
                               <TooltipTrigger asChild>
-                                <div className="cursor-pointer">
+                                <span className="cursor-help">
                                   {timeslot.interviews.length === 1 ? (
                                     <Calendar className="w-4 h-4" />
                                   ) : (
                                     <Calendars className="w-4 h-4" />
                                   )}
-                                </div>
+                                </span>
                               </TooltipTrigger>
                               <TooltipContent>
                                 {interviewsTooltip}
@@ -303,9 +318,9 @@ export function AggregatedAvailabilityTable({
                           {blockedBy.length > 0 && (
                             <Tooltip>
                               <TooltipTrigger asChild>
-                                <div className="cursor-help">
+                                <span className="cursor-help">
                                   <Lock className="w-4 h-4" />
-                                </div>
+                                </span>
                               </TooltipTrigger>
                               <TooltipContent className="max-w-xs text-pretty">
                                 <div className="space-y-4">
@@ -363,7 +378,7 @@ export function AggregatedAvailabilityTable({
                               </TooltipContent>
                             </Tooltip>
                           )}
-                        </div>
+                        </button>
                       </td>
                     );
                   })}
@@ -373,6 +388,10 @@ export function AggregatedAvailabilityTable({
           </table>
         </div>
       </div>
+      <TimeslotDetailsDialog
+        timeslot={selectedTimeslot}
+        onClose={() => setSelectedTimeslot(null)}
+      />
     </TooltipProvider>
   );
 }
