@@ -14,6 +14,8 @@ import { DashboardLink } from '@/components/dashboard/DashboardLink';
 export type TimeslotWithAvailability = {
   id: string;
   startingFrom: Date;
+  adminBlocked?: boolean;
+  adminBlockConflict?: boolean;
   totalUsers: number;
   firstTimeUsers: number;
   userNames: string[];
@@ -217,6 +219,7 @@ export function AggregatedAvailabilityTable({
                     }
 
                     const blockedBy = timeslot.blockedBy;
+                    const hasAdminBlockConflict = timeslot.adminBlockConflict;
                     const interviewerNamesInMeeting = new Set<string>();
                     timeslot.interviews.forEach((interview) => {
                       interview.interviewers.forEach((interviewer) =>
@@ -255,7 +258,7 @@ export function AggregatedAvailabilityTable({
                       </div>
                     );
 
-                    if (timeslot.totalUsers === 0) {
+                    if (timeslot.totalUsers === 0 && !timeslot.adminBlocked) {
                       if (timeslot.interviews.length === 0) {
                         return (
                           <td
@@ -329,16 +332,35 @@ export function AggregatedAvailabilityTable({
                       <td
                         key={cellKey}
                         className={`border text-center p-2 ${
-                          blockedBy.length > 0
-                            ? 'bg-gray-300'
-                            : timeslot.totalUsers > 0
-                              ? cellColor
-                              : timeslot.interviews.length > 0
-                                ? COLORS.CELL_WITH_INTERVIEW
-                                : 'bg-white'
+                          timeslot.adminBlocked
+                            ? hasAdminBlockConflict
+                              ? 'bg-red-600 text-white'
+                              : 'bg-amber-400 text-black'
+                            : blockedBy.length > 0
+                              ? 'bg-gray-300'
+                              : timeslot.totalUsers > 0
+                                ? cellColor
+                                : timeslot.interviews.length > 0
+                                  ? COLORS.CELL_WITH_INTERVIEW
+                                  : 'bg-white'
                         }`}
                       >
                         <div className="flex items-center justify-center gap-2">
+                          {timeslot.adminBlocked && (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <div className="cursor-help">
+                                  <Lock className="w-4 h-4" />
+                                </div>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                Blocked by an administrator
+                                {hasAdminBlockConflict
+                                  ? ': existing availability or booking requires resolution'
+                                  : ''}
+                              </TooltipContent>
+                            </Tooltip>
+                          )}
                           {timeslot.totalUsers > 0 && (
                             <Tooltip>
                               <TooltipTrigger asChild>

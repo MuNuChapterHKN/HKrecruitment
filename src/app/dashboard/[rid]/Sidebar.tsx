@@ -20,6 +20,7 @@ import {
   Avatar,
   AvatarFallback,
   AvatarImage,
+  Badge,
   Can,
   DashboardLink,
 } from '@/components';
@@ -37,13 +38,18 @@ import { LINKS } from './Sidebar.data';
 
 export type DashboardSidebarProps = {
   user: AuthUser;
+  isPlatformAdmin: boolean;
   recruitment: {
     selected: RecruitingSession;
     options: Pick<RecruitingSession, 'id' | 'year' | 'semester'>[];
   };
 };
 
-export function DashboardSidebar({ user, recruitment }: DashboardSidebarProps) {
+export function DashboardSidebar({
+  user,
+  recruitment,
+  isPlatformAdmin,
+}: DashboardSidebarProps) {
   const { state } = useSidebar();
   const initials = user.name
     .split(' ')
@@ -67,6 +73,7 @@ export function DashboardSidebar({ user, recruitment }: DashboardSidebarProps) {
         <RecruitmentSwitcher
           selected={recruitment.selected}
           options={recruitment.options}
+          canCreateRecruitment={isPlatformAdmin}
         />
       </SidebarHeader>
       <SidebarContent>
@@ -116,9 +123,19 @@ export function DashboardSidebar({ user, recruitment }: DashboardSidebarProps) {
                     <>
                       <div className="flex flex-col justify-center">
                         <span>{user.name}</span>
-                        <span className="text-xs text-zinc-400 capitalize">
-                          {AuthUserRoleName[user.role ?? AuthUserRole.Guest]}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-xs text-zinc-400 capitalize">
+                            {AuthUserRoleName[user.role ?? AuthUserRole.Guest]}
+                          </span>
+                          {isPlatformAdmin && (
+                            <Badge
+                              variant="outline"
+                              className="rounded-full border-zinc-300 bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200"
+                            >
+                              Admin
+                            </Badge>
+                          )}
+                        </div>
                       </div>
                       <ChevronUp className="ml-auto h-4" />
                     </>

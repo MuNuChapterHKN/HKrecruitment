@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { auth } from '@/lib/server/auth';
 import { defineAbilityFor } from '@/lib/abilities/user';
 import { headers } from 'next/headers';
+import { AuthUserRole } from '@/lib/server/authTypes';
 
 const createRecruitmentSessionSchema = z
   .object({
@@ -102,14 +103,6 @@ export async function createRecruitmentSession(
 
     const id = nanoid();
 
-    await db.insert(schema.recruitingSession).values({
-      id,
-      year: validatedData.year,
-      semester: validatedData.semester,
-      start_date: validatedData.start_date,
-      end_date: validatedData.end_date,
-    });
-
     const timeslots = generateTimeslots(
       id,
       validatedData.start_date,
@@ -118,9 +111,25 @@ export async function createRecruitmentSession(
       validatedData.endHour
     );
 
-    if (timeslots.length > 0) {
-      await db.insert(schema.timeslot).values(timeslots);
-    }
+    await db.transaction(async (tx) => {
+      await tx.insert(schema.recruitingSession).values({
+        id,
+        year: validatedData.year,
+        semester: validatedData.semester,
+        start_date: validatedData.start_date,
+        end_date: validatedData.end_date,
+      });
+
+      await tx.insert(schema.usersToRecruitingSessions).values({
+        userId: session.user.id,
+        recruitingSessionId: id,
+        role: AuthUserRole.Admin,
+      });
+
+      if (timeslots.length > 0) {
+        await tx.insert(schema.timeslot).values(timeslots);
+      }
+    });
 
     revalidatePath('/dashboard/[rid]/recruitments');
 

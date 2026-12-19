@@ -19,6 +19,7 @@ export type TimeslotPeek = {
   active: boolean;
   locked: boolean;
   blocked?: boolean;
+  adminBlocked?: boolean;
 };
 
 export default async function AvailabilityPage({
@@ -45,6 +46,7 @@ export default async function AvailabilityPage({
     active: userTimeslotIds.includes(ts.id),
     locked: lockedTimeslotIds.includes(ts.id),
     blocked: blockedTimeslotIds.includes(ts.id),
+    adminBlocked: ts.adminBlocked,
   }));
 
   async function handleSubmit(slots: TimeslotPeek[]) {

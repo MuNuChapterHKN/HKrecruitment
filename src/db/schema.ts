@@ -125,6 +125,7 @@ export const timeslot = pgTable('timeslot', {
     .notNull()
     .references(() => recruitingSession.id),
   startingFrom: timestamp('starting_from').notNull(),
+  adminBlocked: boolean('admin_blocked').notNull().default(false),
 });
 
 export const timeslotRelations = relations(timeslot, ({ many, one }) => ({

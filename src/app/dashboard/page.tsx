@@ -2,8 +2,13 @@ import { findLatest } from '@/lib/services/recruitmentSessions';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { auth } from '@/lib/server/auth';
+import { AuthUserRole } from '@/lib/server/authTypes';
+import { headers } from 'next/headers';
 
 export default async function DashboardHomepage() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return null;
   const latestRecruitment = await findLatest();
 
   if (latestRecruitment) redirect('/dashboard/' + latestRecruitment.id);
@@ -17,14 +22,18 @@ export default async function DashboardHomepage() {
               No Recruitments Found
             </h1>
             <p className="text-muted-foreground mt-3 text-base">
-              Get started by creating your first recruitment session
+              {session.user.role === AuthUserRole.Admin
+                ? 'Get started by creating your first recruitment session'
+                : 'Ask an administrator to create the first recruitment session'}
             </p>
           </div>
-          <Button asChild size="lg" className="w-full">
-            <Link href="/dashboard/recruitments/new">
-              New Recruitment Session
-            </Link>
-          </Button>
+          {session.user.role === AuthUserRole.Admin && (
+            <Button asChild size="lg" className="w-full">
+              <Link href="/dashboard/recruitments/new">
+                New Recruitment Session
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
     </div>

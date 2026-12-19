@@ -24,12 +24,16 @@ type AvailabilitiesTableProps = {
   timeslots: TimeslotPeek[];
   onSelectionChange?: (slots: TimeslotPeek[]) => void;
   maxSelections?: number;
+  adminMode?: boolean;
+  conflicts?: Record<string, string[]>;
 };
 
 export function AvailabilitiesTable({
   timeslots: initialTimeslots,
   onSelectionChange,
   maxSelections,
+  adminMode = false,
+  conflicts = {},
 }: AvailabilitiesTableProps) {
   const [timeslots, setTimeslots] = useState<TimeslotPeek[]>(initialTimeslots);
   const [hourLimits, setHourLimits] = useState<[number, number]>([9, 20]);
@@ -55,7 +59,7 @@ export function AvailabilitiesTable({
       maxHour = Math.max(maxHour, h);
     });
 
-    setHourLimits([minHour, maxHour]);
+    setHourLimits(timeslots.length > 0 ? [minHour, maxHour] : [9, 20]);
 
     const today = new Date();
     const todayMonday = new Date(today);
@@ -87,7 +91,13 @@ export function AvailabilitiesTable({
     setTimeslots((prev) => {
       const clickedSlot = prev.find((ts) => ts.id === timeslotId);
 
-      if (!clickedSlot || clickedSlot.locked || clickedSlot.blocked)
+      if (
+        !clickedSlot ||
+        (!adminMode &&
+          (clickedSlot.locked ||
+            clickedSlot.blocked ||
+            (clickedSlot.adminBlocked && !clickedSlot.active)))
+      )
         return prev;
 
       const activeCount = prev.filter((ts) => ts.active).length;
@@ -235,14 +245,55 @@ export function AvailabilitiesTable({
                       <td
                         key={cellKey}
                         onClick={() =>
-                          !timeslot.locked &&
-                          !timeslot.blocked &&
+                          (adminMode ||
+                            (!timeslot.locked &&
+                              !timeslot.blocked &&
+                              (!timeslot.adminBlocked || timeslot.active))) &&
                           toggleSlot(timeslot.id)
                         }
                         className={`border text-center min-w-[110px]
-                        ${timeslot.blocked ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : timeslot.locked ? 'bg-blue-500 text-white cursor-not-allowed' : timeslot.active ? 'bg-green-500 text-white cursor-pointer' : 'bg-white hover:bg-gray-100 cursor-pointer'}`}
+                        ${adminMode ? (timeslot.active ? (conflicts[timeslot.id]?.length ? 'bg-red-600 text-white cursor-pointer' : 'bg-amber-400 text-black cursor-pointer') : 'bg-white hover:bg-gray-100 cursor-pointer') : timeslot.adminBlocked ? (timeslot.active ? 'bg-red-200 text-red-950 cursor-pointer' : 'bg-amber-200 text-amber-950 cursor-not-allowed') : timeslot.blocked ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : timeslot.locked ? 'bg-blue-500 text-white cursor-not-allowed' : timeslot.active ? 'bg-green-500 text-white cursor-pointer' : 'bg-white hover:bg-gray-100 cursor-pointer'}`}
                       >
-                        {timeslot.blocked ? (
+                        {adminMode ? (
+                          timeslot.active ? (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <div className="flex items-center justify-center cursor-help">
+                                  <Lock className="w-4 h-4" />
+                                </div>
+                              </TooltipTrigger>
+                              <TooltipContent className="max-w-xs">
+                                {conflicts[timeslot.id]?.length ? (
+                                  <div className="space-y-1">
+                                    <strong>
+                                      Conflict requiring resolution
+                                    </strong>
+                                    {conflicts[timeslot.id].map((conflict) => (
+                                      <div key={conflict}>{conflict}</div>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  'Blocked without conflicts'
+                                )}
+                              </TooltipContent>
+                            </Tooltip>
+                          ) : (
+                            ''
+                          )
+                        ) : timeslot.adminBlocked ? (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <div className="flex items-center justify-center">
+                                <Lock className="w-4 h-4" />
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              {timeslot.active
+                                ? 'Conflict: your availability is still selected. Click to remove it.'
+                                : 'This timeslot is blocked by an administrator.'}
+                            </TooltipContent>
+                          </Tooltip>
+                        ) : timeslot.blocked ? (
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <div className="flex items-center justify-center">
