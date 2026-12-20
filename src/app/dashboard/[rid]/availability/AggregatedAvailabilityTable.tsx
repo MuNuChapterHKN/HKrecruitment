@@ -10,8 +10,10 @@ import {
 import { X, Calendar, Calendars, Lock } from 'lucide-react';
 import { getMeetingLink } from '@/lib/utils';
 import { DashboardLink } from '@/components/dashboard/DashboardLink';
+import { useTimeslotFocus } from '@/components/dashboard/TimeslotFocusProvider';
 import {
   WEEK_DAYS,
+  localDateKey,
   WeeklyCalendarDayHeader,
   WeeklyCalendarNavigation,
   useWeeklyCalendar,
@@ -26,6 +28,7 @@ export type TimeslotWithAvailability = {
   totalUsers: number;
   firstTimeUsers: number;
   userNames: string[];
+  userIds: string[];
   firstTimeUserNames: string[];
   interviews: {
     meetingId: string;
@@ -52,6 +55,10 @@ type AggregatedAvailabilityTableProps = {
 export function AggregatedAvailabilityTable({
   timeslots,
 }: AggregatedAvailabilityTableProps) {
+  const { focusedTimeslotId } = useTimeslotFocus();
+  const initialTimeslot = timeslots.find(
+    (timeslot) => timeslot.id === focusedTimeslotId
+  );
   const [selectedTimeslot, setSelectedTimeslot] =
     useState<TimeslotWithAvailability | null>(null);
   const hourLimits: [number, number] = useMemo(() => {
@@ -71,7 +78,7 @@ export function AggregatedAvailabilityTable({
     return [minHour, maxHour];
   }, [timeslots]);
 
-  const calendar = useWeeklyCalendar(timeslots);
+  const calendar = useWeeklyCalendar(timeslots, initialTimeslot?.startingFrom);
   const { weekDates, today } = calendar;
 
   const hours = Array.from(
@@ -81,7 +88,7 @@ export function AggregatedAvailabilityTable({
 
   const timeslotMap = new Map<string, TimeslotWithAvailability>();
   timeslots.forEach((ts) => {
-    const dateStr = ts.startingFrom.toISOString().split('T')[0];
+    const dateStr = localDateKey(ts.startingFrom);
     const hour = ts.startingFrom.getHours();
     const key = `${dateStr}-${hour}`;
     timeslotMap.set(key, ts);
@@ -111,12 +118,12 @@ export function AggregatedAvailabilityTable({
             <tbody>
               {hours.map((hour) => (
                 <tr key={hour}>
-                  <td className="p-2 border min-w-[60px]">
+                  <td className="p-2 border min-w-[60px] text-center tabular-nums">
                     {hour.toString().padStart(2, '0')}:00
                   </td>
                   {WEEK_DAYS.map((_, dayIndex) => {
                     const weekDate = weekDates[dayIndex];
-                    const dateStr = weekDate.toISOString().split('T')[0];
+                    const dateStr = localDateKey(weekDate);
                     const cellKey = `${dateStr}-${hour}`;
                     const timeslot = timeslotMap.get(cellKey);
 
@@ -177,7 +184,7 @@ export function AggregatedAvailabilityTable({
                           <td
                             key={cellKey}
                             onClick={() => setSelectedTimeslot(timeslot)}
-                            className={`cursor-pointer border text-center p-2 ${blockedBy.length > 0 ? 'bg-gray-300' : 'bg-white'}`}
+                            className={`cursor-pointer border text-center p-2 ${blockedBy.length > 0 ? 'bg-gray-300' : 'bg-white'} ${timeslot.id === focusedTimeslotId ? 'relative z-10 outline outline-4 outline-offset-[-4px] outline-sky-500' : ''}`}
                           >
                             <button
                               type="button"
@@ -264,7 +271,7 @@ export function AggregatedAvailabilityTable({
                                 : timeslot.interviews.length > 0
                                   ? COLORS.CELL_WITH_INTERVIEW
                                   : 'bg-white'
-                        }`}
+                        } ${timeslot.id === focusedTimeslotId ? 'relative z-10 outline-4 outline-offset-[-4px] outline-sky-500' : ''}`}
                       >
                         <button
                           type="button"

@@ -3,6 +3,7 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   basePath: '/recruitment',
   output: 'standalone',
+  devIndicators: false,
   experimental: {
     authInterrupts: true,
   },

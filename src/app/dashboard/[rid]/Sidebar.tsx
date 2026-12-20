@@ -31,7 +31,7 @@ import {
   AuthUserRoleName,
   authClient,
 } from '@/lib/auth';
-import { capitalize, cn } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import RecruitmentSwitcher from './RecruitmentSwitcher';
 import { RecruitingSession } from '@/db/types';
 import { LINKS } from './Sidebar.data';
@@ -77,13 +77,13 @@ export function DashboardSidebar({
         />
       </SidebarHeader>
       <SidebarContent>
-        {Object.entries(LINKS).map(([groupName, group], i) => (
-          <SidebarGroup key={i}>
-            <SidebarGroupLabel>{capitalize(groupName)}</SidebarGroupLabel>
+        {Object.values(LINKS).map((group) => (
+          <SidebarGroup key={group.label}>
+            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                {group.links.map((link, j) => (
-                  <Can I="read" a={link.subject} key={j}>
+                {group.links.map((link) => (
+                  <Can I="read" a={link.subject} key={link.label}>
                     <SidebarMenuItem key={link.label}>
                       <SidebarMenuButton asChild>
                         <DashboardLink href={link.href}>

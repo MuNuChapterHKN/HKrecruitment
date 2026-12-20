@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { Calendar, CalendarX, Check, Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Badge,
@@ -11,9 +11,11 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  Can,
 } from '@/components';
 import { DashboardLink } from '@/components/dashboard/DashboardLink';
 import { getMeetingLink } from '@/lib/utils';
+import { useTimeslotFocus } from '@/components/dashboard/TimeslotFocusProvider';
 import type { TimeslotWithAvailability } from './AggregatedAvailabilityTable';
 
 type TimeslotDetailsDialogProps = {
@@ -25,6 +27,7 @@ export function TimeslotDetailsDialog({
   timeslot,
   onClose,
 }: TimeslotDetailsDialogProps) {
+  const { focusTimeslot } = useTimeslotFocus();
   const [copied, setCopied] = useState(false);
   const resetCopyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -78,14 +81,19 @@ export function TimeslotDetailsDialog({
             <DialogHeader>
               <DialogTitle>Timeslot details</DialogTitle>
               <DialogDescription>
-                {timeslot.startingFrom.toLocaleString('it-IT', {
+                {timeslot.startingFrom.toLocaleDateString('it-IT', {
                   weekday: 'long',
                   day: 'numeric',
                   month: 'long',
                   year: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
+                })}{' '}
+                dalle ore{' '}
+                <span className="tabular-nums">
+                  {timeslot.startingFrom.toLocaleTimeString('it-IT', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </span>
               </DialogDescription>
             </DialogHeader>
 
@@ -253,25 +261,51 @@ export function TimeslotDetailsDialog({
               )}
 
               <section className="border-t pt-4">
-                <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                  <span className="font-medium">Slot ID</span>
-                  <code className="break-all font-mono text-[11px]">
-                    {timeslot.id}
-                  </code>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="size-6 shrink-0"
-                    onClick={copySlotId}
-                    aria-label={copied ? 'Slot ID copied' : 'Copy slot ID'}
-                  >
-                    {copied ? (
-                      <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                    ) : (
-                      <Copy className="size-3.5" />
-                    )}
-                  </Button>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                    <span className="font-medium">Slot ID</span>
+                    <code className="break-all font-mono text-[11px]">
+                      {timeslot.id}
+                    </code>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-6 shrink-0"
+                      onClick={copySlotId}
+                      aria-label={copied ? 'Slot ID copied' : 'Copy slot ID'}
+                    >
+                      {copied ? (
+                        <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                      ) : (
+                        <Copy className="size-3.5" />
+                      )}
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Can I="read" a="MyAvailabilityPage">
+                      <Button asChild size="sm" variant="outline">
+                        <DashboardLink
+                          href="/me/availability"
+                          onClick={() => focusTimeslot(timeslot.id)}
+                        >
+                          <Calendar className="size-4" aria-hidden="true" />
+                          My availability
+                        </DashboardLink>
+                      </Button>
+                    </Can>
+                    <Can I="read" a="BlockedTimeslotsPage">
+                      <Button asChild size="sm" variant="outline">
+                        <DashboardLink
+                          href="/availability/blocked"
+                          onClick={() => focusTimeslot(timeslot.id)}
+                        >
+                          <CalendarX className="size-4" aria-hidden="true" />
+                          Blocked timeslots
+                        </DashboardLink>
+                      </Button>
+                    </Can>
+                  </div>
                 </div>
               </section>
             </div>

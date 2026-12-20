@@ -6,13 +6,72 @@ import { auth } from '@/lib/server/auth';
 import { headers } from 'next/headers';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
+import { abilityForUserInSession } from '@/lib/abilities/server';
+import { AuthUserRole } from '@/lib/server/authTypes';
 import {
+  findAll,
   findBlockedTimeslotsForUser,
+  findForUser,
   findTimeslotsWithInterviewsForUser,
 } from '@/lib/services/timeslots';
-import { abilityForUserInSession } from '@/lib/abilities/server';
 
-export async function submitAvailability(rid: string, timeslotIds: string[]) {
+const availabilityConflictError =
+  'Availability changed since it was loaded. The save was cancelled; the latest data has been reloaded.';
+
+export async function loadAvailabilityForAdmin(
+  rid: string,
+  targetUserId: string
+) {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  if (!session) return { success: false as const, error: 'Unauthorized' };
+  if (session.user.role !== AuthUserRole.Admin) {
+    return { success: false as const, error: 'Forbidden' };
+  }
+
+  const target = await db
+    .select({ id: schema.user.id, name: schema.user.name })
+    .from(schema.user)
+    .where(eq(schema.user.id, targetUserId))
+    .limit(1);
+
+  if (!target[0]) {
+    return {
+      success: false as const,
+      error: 'User not found',
+    };
+  }
+
+  const [allTimeslots, userTimeslotIds, lockedTimeslotIds, blockedTimeslotIds] =
+    await Promise.all([
+      findAll(rid),
+      findForUser(targetUserId),
+      findTimeslotsWithInterviewsForUser(targetUserId),
+      findBlockedTimeslotsForUser(rid, targetUserId),
+    ]);
+
+  return {
+    success: true as const,
+    user: target[0],
+    timeslots: allTimeslots.map((timeslot) => ({
+      id: timeslot.id,
+      startingFrom: timeslot.startingFrom,
+      active: userTimeslotIds.includes(timeslot.id),
+      locked: lockedTimeslotIds.includes(timeslot.id),
+      blocked: blockedTimeslotIds.includes(timeslot.id),
+      adminBlocked: timeslot.adminBlocked,
+    })),
+  };
+}
+
+export async function submitAvailability(
+  rid: string,
+  timeslotIds: string[],
+  expectedTimeslotIds: string[],
+  allowPastChanges = false,
+  targetUserId?: string
+) {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -20,6 +79,27 @@ export async function submitAvailability(rid: string, timeslotIds: string[]) {
     return { success: false, error: 'Unauthorized' };
   }
   const { user } = session;
+  const availabilityUserId = targetUserId ?? user.id;
+  const isImpersonating = availabilityUserId !== user.id;
+
+  if (isImpersonating && user.role !== AuthUserRole.Admin) {
+    return { success: false, error: 'Forbidden' };
+  }
+
+  if (isImpersonating) {
+    const target = await db
+      .select({ id: schema.user.id })
+      .from(schema.user)
+      .where(eq(schema.user.id, availabilityUserId))
+      .limit(1);
+    if (!target[0]) return { success: false, error: 'User not found' };
+  }
+  const canChangePastAvailability =
+    allowPastChanges && user.role === AuthUserRole.Admin;
+
+  if (allowPastChanges && !canChangePastAvailability) {
+    return { success: false, error: 'Forbidden' };
+  }
 
   try {
     // Validate all timeslots belong to the same recruiting session
@@ -53,7 +133,7 @@ export async function submitAvailability(rid: string, timeslotIds: string[]) {
       };
     }
 
-    const ability = await abilityForUserInSession(user.id, rid);
+    const ability = await abilityForUserInSession(availabilityUserId, rid);
     if (!ability.can('submit', 'AvailabilityActions')) {
       return { success: false, error: 'Forbidden' };
     }
@@ -76,7 +156,7 @@ export async function submitAvailability(rid: string, timeslotIds: string[]) {
           .from(interviewerAvailability)
           .where(
             and(
-              eq(interviewerAvailability.userId, user.id),
+              eq(interviewerAvailability.userId, availabilityUserId),
               inArray(interviewerAvailability.timeslotId, timeslotIds)
             )
           );
@@ -87,31 +167,82 @@ export async function submitAvailability(rid: string, timeslotIds: string[]) {
       }
 
       const lockedTimeslotIds = [
-        ...(await findTimeslotsWithInterviewsForUser(user.id, tx)),
-        ...(await findBlockedTimeslotsForUser(rid, user.id, tx)),
+        ...(await findTimeslotsWithInterviewsForUser(availabilityUserId, tx)),
+        ...(await findBlockedTimeslotsForUser(rid, availabilityUserId, tx)),
       ];
 
-      const existingAvailabilities = await tx
-        .select()
+      const sessionTimeslotRows = await tx
+        .select({
+          id: schema.timeslot.id,
+          startingFrom: schema.timeslot.startingFrom,
+        })
+        .from(schema.timeslot)
+        .where(eq(schema.timeslot.recruitingSessionId, rid));
+
+      const existingSessionAvailabilities = await tx
+        .select({ timeslotId: interviewerAvailability.timeslotId })
         .from(interviewerAvailability)
-        .where(eq(interviewerAvailability.userId, user.id));
+        .innerJoin(
+          schema.timeslot,
+          eq(interviewerAvailability.timeslotId, schema.timeslot.id)
+        )
+        .where(
+          and(
+            eq(interviewerAvailability.userId, availabilityUserId),
+            eq(schema.timeslot.recruitingSessionId, rid)
+          )
+        );
 
-      const sessionTimeslotIds = (
-        await tx
-          .select({ id: schema.timeslot.id })
-          .from(schema.timeslot)
-          .where(eq(schema.timeslot.recruitingSessionId, rid))
-      ).map((timeslot) => timeslot.id);
-
-      const existingSessionAvailabilities = existingAvailabilities.filter(
-        (av) => sessionTimeslotIds.includes(av.timeslotId)
+      const sessionTimeslotIds = sessionTimeslotRows.map(
+        (timeslot) => timeslot.id
       );
+
+      const currentAvailabilityIds = new Set(
+        existingSessionAvailabilities.map(
+          (availability) => availability.timeslotId
+        )
+      );
+      const expectedAvailabilityIds = new Set(expectedTimeslotIds);
+      const availabilityChangedSinceLoad =
+        currentAvailabilityIds.size !== expectedAvailabilityIds.size ||
+        [...currentAvailabilityIds].some(
+          (timeslotId) => !expectedAvailabilityIds.has(timeslotId)
+        );
+
+      if (availabilityChangedSinceLoad) {
+        return availabilityConflictError;
+      }
+
+      const existingSessionAvailabilityIds = new Set(
+        existingSessionAvailabilities.map(
+          (availability) => availability.timeslotId
+        )
+      );
+      const now = new Date();
+      const addingPastAvailability = sessionTimeslotRows.some(
+        (timeslot) =>
+          timeslot.startingFrom < now &&
+          timeslotIds.includes(timeslot.id) &&
+          !existingSessionAvailabilityIds.has(timeslot.id)
+      );
+
+      if (addingPastAvailability && !canChangePastAvailability) {
+        return 'Cannot add availability to a past timeslot';
+      }
+
+      const pastTimeslotIds = new Set(
+        sessionTimeslotRows
+          .filter((timeslot) => timeslot.startingFrom < now)
+          .map((timeslot) => timeslot.id)
+      );
+
       const existingLockedTimeslots = existingSessionAvailabilities
         .filter((av) => lockedTimeslotIds.includes(av.timeslotId))
         .map((av) => av.timeslotId);
 
       const attemptingToRemoveLocked = existingLockedTimeslots.some(
-        (lockedId) => !timeslotIds.includes(lockedId)
+        (lockedId) =>
+          !timeslotIds.includes(lockedId) && !pastTimeslotIds.has(lockedId)
       );
 
       if (attemptingToRemoveLocked) {
@@ -123,7 +254,7 @@ export async function submitAvailability(rid: string, timeslotIds: string[]) {
           .delete(interviewerAvailability)
           .where(
             and(
-              eq(interviewerAvailability.userId, user.id),
+              eq(interviewerAvailability.userId, availabilityUserId),
               inArray(interviewerAvailability.timeslotId, sessionTimeslotIds)
             )
           );
@@ -132,7 +263,7 @@ export async function submitAvailability(rid: string, timeslotIds: string[]) {
       if (timeslotIds.length > 0) {
         await tx.insert(interviewerAvailability).values(
           timeslotIds.map((timeslotId) => ({
-            userId: user.id,
+            userId: availabilityUserId,
             timeslotId,
           }))
         );
@@ -142,7 +273,11 @@ export async function submitAvailability(rid: string, timeslotIds: string[]) {
     });
 
     if (lockedError) {
-      return { success: false, error: lockedError };
+      return {
+        success: false,
+        error: lockedError,
+        conflict: lockedError === availabilityConflictError,
+      };
     }
 
     revalidatePath(`/dashboard/${rid}/me/availability`);

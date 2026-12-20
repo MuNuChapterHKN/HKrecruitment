@@ -7,9 +7,13 @@ import { eq, inArray, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 
+const blockedTimeslotsConflictError =
+  'Blocked timeslots changed since they were loaded. The save was cancelled.';
+
 export async function submitBlockedTimeslots(
   rid: string,
-  timeslotIds: string[]
+  timeslotIds: string[],
+  expectedBlockedTimeslotIds: string[]
 ) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { success: false, error: 'Unauthorized' };
@@ -30,6 +34,16 @@ export async function submitBlockedTimeslots(
         .from(schema.timeslot)
         .where(eq(schema.timeslot.recruitingSessionId, rid));
       const validIds = new Set(sessionSlots.map((slot) => slot.id));
+      const currentBlockedIds = new Set(
+        sessionSlots.filter((slot) => slot.adminBlocked).map((slot) => slot.id)
+      );
+      const expectedBlockedIds = new Set(expectedBlockedTimeslotIds);
+      const blocksChangedSinceLoad =
+        currentBlockedIds.size !== expectedBlockedIds.size ||
+        [...currentBlockedIds].some((id) => !expectedBlockedIds.has(id));
+
+      if (blocksChangedSinceLoad) return blockedTimeslotsConflictError;
+
       if (
         new Set(timeslotIds).size !== timeslotIds.length ||
         timeslotIds.some((id) => !validIds.has(id))
@@ -60,7 +74,13 @@ export async function submitBlockedTimeslots(
       return null;
     });
 
-    if (error) return { success: false, error };
+    if (error) {
+      return {
+        success: false,
+        error,
+        conflict: error === blockedTimeslotsConflictError,
+      };
+    }
     revalidatePath(`/dashboard/${rid}/availability/blocked`);
     revalidatePath(`/dashboard/${rid}/availability`);
     revalidatePath(`/dashboard/${rid}/me/availability`);

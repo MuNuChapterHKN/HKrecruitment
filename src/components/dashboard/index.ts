@@ -1,4 +1,5 @@
 export * from './DashboardLink';
+export * from './TimeslotFocusProvider';
 export * from './InterviewCard';
 
 export * from './candidate-actions';

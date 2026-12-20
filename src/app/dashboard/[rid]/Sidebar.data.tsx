@@ -8,6 +8,7 @@ import {
   Users,
   FileText,
   CalendarX,
+  CalendarRange,
 } from 'lucide-react';
 
 type SidebarLink = {
@@ -17,8 +18,9 @@ type SidebarLink = {
   subject: AppSubject;
 };
 
-export const LINKS: Record<string, { links: SidebarLink[] }> = {
-  platform: {
+export const LINKS: Record<string, { label: string; links: SidebarLink[] }> = {
+  overview: {
+    label: 'Overview',
     links: [
       {
         label: 'Overview',
@@ -26,12 +28,34 @@ export const LINKS: Record<string, { links: SidebarLink[] }> = {
         icon: <Gauge />,
         subject: 'DashboardOverviewPage',
       },
+    ],
+  },
+  recruitment: {
+    label: 'Recruitment',
+    links: [
       {
         label: 'Candidates',
         href: '/candidates',
         icon: <Users />,
         subject: 'CandidatesPage',
       },
+      {
+        label: 'Templates',
+        href: '/templates',
+        icon: <FileText />,
+        subject: 'TemplatesPage',
+      },
+      {
+        label: 'Recruiter Leaderboard',
+        href: '/leaderboard',
+        icon: <Trophy />,
+        subject: 'LeaderboardPage',
+      },
+    ],
+  },
+  availability: {
+    label: 'Availability',
+    links: [
       {
         label: 'Availability Overview',
         href: '/availability',
@@ -45,28 +69,27 @@ export const LINKS: Record<string, { links: SidebarLink[] }> = {
         subject: 'MyAvailabilityPage',
       },
       {
+        label: 'Upcoming Interviews',
+        href: '/me/interviews',
+        icon: <Headset />,
+        subject: 'UpcomingInterviewsPage',
+      },
+    ],
+  },
+  timeslots: {
+    label: 'Timeslots',
+    links: [
+      {
         label: 'Blocked Timeslots',
         href: '/availability/blocked',
         icon: <CalendarX />,
         subject: 'BlockedTimeslotsPage',
       },
       {
-        label: 'Upcoming Interviews',
-        href: '/me/interviews',
-        icon: <Headset />,
-        subject: 'UpcomingInterviewsPage',
-      },
-      {
-        label: 'Templates',
-        href: '/templates',
-        icon: <FileText />,
-        subject: 'TemplatesPage',
-      },
-      {
-        label: 'Recruiter Leaderboard',
-        href: '/leaderboard',
-        icon: <Trophy />,
-        subject: 'LeaderboardPage',
+        label: 'Timeslot Management',
+        href: '/timeslots',
+        icon: <CalendarRange />,
+        subject: 'TimeslotManagementPage',
       },
     ],
   },

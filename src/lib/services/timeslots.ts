@@ -352,6 +352,7 @@ const buildAggregatedAvailability = async (
       totalUsers: availability.users.length,
       firstTimeUsers: availability.firstTimeUsers.length,
       userNames: availability.users,
+      userIds: availability.userIds,
       firstTimeUserNames: availability.firstTimeUsers,
       interviews,
       blockedBy,

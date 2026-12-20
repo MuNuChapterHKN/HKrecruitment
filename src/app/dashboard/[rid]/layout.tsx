@@ -5,6 +5,7 @@ import {
   Separator,
   AbilityProvider,
   ModalPortal,
+  TimeslotFocusProvider,
 } from '@/components';
 import { DashboardSidebar } from './Sidebar';
 import { auth } from '@/lib/server/auth';
@@ -54,23 +55,25 @@ export default async function DashboardLayout({
   };
 
   return (
-    <SidebarProvider>
-      <AbilityProvider user={userForAbility}>
-        <DashboardSidebar
-          user={userForAbility}
-          recruitment={{ selected: recruitment, options: recruitmentOptions }}
-          isPlatformAdmin={user.role === AuthUserRole.Admin}
-        />
-        <main className="flex-1 min-w-0">
-          <div className="w-full flex h-12 items-center gap-2 px-2 py-2 border-b-1 border-border bg-sidebar">
-            <SidebarTrigger className="cursor-pointer" />
-            <Separator orientation="vertical" className="mr-2" />
-            {breadcrumbs}
-          </div>
-          {children}
-        </main>
-        <ModalPortal />
-      </AbilityProvider>
-    </SidebarProvider>
+    <TimeslotFocusProvider>
+      <SidebarProvider>
+        <AbilityProvider user={userForAbility}>
+          <DashboardSidebar
+            user={userForAbility}
+            recruitment={{ selected: recruitment, options: recruitmentOptions }}
+            isPlatformAdmin={user.role === AuthUserRole.Admin}
+          />
+          <main className="flex-1 min-w-0">
+            <div className="w-full flex h-12 items-center gap-2 px-2 py-2 border-b-1 border-border bg-sidebar">
+              <SidebarTrigger className="cursor-pointer" />
+              <Separator orientation="vertical" className="mr-2" />
+              {breadcrumbs}
+            </div>
+            {children}
+          </main>
+          <ModalPortal />
+        </AbilityProvider>
+      </SidebarProvider>
+    </TimeslotFocusProvider>
   );
 }
