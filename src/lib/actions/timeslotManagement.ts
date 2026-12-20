@@ -11,7 +11,7 @@ import {
   localDateKey,
   type TimeslotRange,
 } from '@/lib/timeslotRange';
-import { eq, sql } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { nanoid } from 'nanoid';
@@ -267,4 +267,138 @@ export async function previewTimeslotRange(rid: string, input: TimeslotRange) {
     recruiterAvailabilityCount,
     interviewCount,
   };
+}
+
+export async function applyTimeslotRange(rid: string, input: TimeslotRange) {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return { success: false as const, error: 'Unauthorized' };
+
+  const ability = await abilityForUserInSession(session.user.id, rid);
+  if (!ability.can('manage', 'TimeslotManagementPage')) {
+    return { success: false as const, error: 'Forbidden' };
+  }
+
+  const parsed = rangeSchema.safeParse(input);
+  if (!parsed.success) {
+    return { success: false as const, error: 'Enter valid dates and hours.' };
+  }
+  const start = parseLocalDate(parsed.data.startDate);
+  const end = parseLocalDate(parsed.data.endDate);
+  if (
+    !start ||
+    !end ||
+    start > end ||
+    parsed.data.startHour > parsed.data.endHour
+  ) {
+    return {
+      success: false as const,
+      error: 'The start cannot be after the end of either range.',
+    };
+  }
+  const dayCount =
+    (Date.UTC(end.getFullYear(), end.getMonth(), end.getDate()) -
+      Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())) /
+      86_400_000 +
+    1;
+  if (dayCount > 1096) {
+    return {
+      success: false as const,
+      error: 'The session range cannot exceed three years.',
+    };
+  }
+
+  try {
+    const result = await db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${rid}))`);
+      const [recruitment] = await tx
+        .select()
+        .from(schema.recruitingSession)
+        .where(eq(schema.recruitingSession.id, rid));
+      if (!recruitment) return { error: 'Session not found.' } as const;
+
+      const slots = await findAll(rid, tx);
+      const { additions, removals } = previewTimeslotChanges(
+        slots,
+        parsed.data
+      );
+      const removalIds = removals.map((slot) => slot.id);
+
+      if (removalIds.length > 0) {
+        const [availability, interviews, masks] = await Promise.all([
+          tx
+            .select({ timeslotId: schema.interviewerAvailability.timeslotId })
+            .from(schema.interviewerAvailability)
+            .where(
+              inArray(schema.interviewerAvailability.timeslotId, removalIds)
+            ),
+          tx
+            .select({ timeslotId: schema.interview.timeslotId })
+            .from(schema.interview)
+            .where(inArray(schema.interview.timeslotId, removalIds)),
+          tx
+            .select({ timeslotId: schema.availabilityTimeslotMask.timeslotId })
+            .from(schema.availabilityTimeslotMask)
+            .where(
+              inArray(schema.availabilityTimeslotMask.timeslotId, removalIds)
+            ),
+        ]);
+        const conflicted = new Set([
+          ...availability.map((row) => row.timeslotId),
+          ...interviews.map((row) => row.timeslotId),
+          ...masks.map((row) => row.timeslotId),
+          ...removals
+            .filter((slot) => slot.adminBlocked)
+            .map((slot) => slot.id),
+        ]);
+        if (conflicted.size > 0) {
+          return {
+            error:
+              'Some timeslots to remove now contain availability, interviews, blocks, or masks. Generate a new preview and resolve those conflicts first.',
+          } as const;
+        }
+
+        await tx
+          .delete(schema.timeslot)
+          .where(inArray(schema.timeslot.id, removalIds));
+      }
+
+      for (let index = 0; index < additions.length; index += 500) {
+        await tx.insert(schema.timeslot).values(
+          additions.slice(index, index + 500).map((startingFrom) => ({
+            id: nanoid(),
+            recruitingSessionId: rid,
+            startingFrom,
+          }))
+        );
+      }
+
+      await tx
+        .update(schema.recruitingSession)
+        .set({ start_date: start, end_date: end })
+        .where(eq(schema.recruitingSession.id, rid));
+
+      return {
+        additionCount: additions.length,
+        removalCount: removals.length,
+      } as const;
+    });
+
+    if ('error' in result) {
+      return { success: false as const, error: result.error };
+    }
+
+    revalidatePath(`/dashboard/${rid}`);
+    revalidatePath(`/dashboard/${rid}/timeslots`);
+    revalidatePath(`/dashboard/${rid}/availability`);
+    revalidatePath(`/dashboard/${rid}/availability/blocked`);
+    revalidatePath(`/dashboard/${rid}/me/availability`);
+    revalidatePath(`/dashboard/${rid}/me/interviews`);
+    return { success: true as const, ...result };
+  } catch (error) {
+    console.error('Error applying timeslot range:', error);
+    return {
+      success: false as const,
+      error: 'Could not apply the timeslot changes.',
+    };
+  }
 }

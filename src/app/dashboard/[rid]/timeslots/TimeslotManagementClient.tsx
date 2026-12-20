@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { LoaderCircle } from 'lucide-react';
+import { LoaderCircle, Pencil, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { formatItalianDate, formatItalianDateTime } from '@/lib/date';
 import {
   checkMissingTimeslots,
+  applyTimeslotRange,
   previewTimeslotRange,
   restoreMissingTimeslots,
 } from '@/lib/actions/timeslotManagement';
@@ -42,9 +43,16 @@ export function TimeslotManagementClient({
     startHour: String(currentRange.startHour),
     endHour: String(currentRange.endHour),
   });
+  const rangeMatchesCurrent =
+    values.startDate === currentRange.startDate &&
+    values.endDate === currentRange.endDate &&
+    values.startHour === String(currentRange.startHour) &&
+    values.endHour === String(currentRange.endHour);
   const [preview, setPreview] = useState<Preview | null>(null);
+  const [isEditingRange, setIsEditingRange] = useState(false);
   const [error, setError] = useState('');
   const [isPending, startTransition] = useTransition();
+  const [isApplying, startApplyTransition] = useTransition();
   const [missing, setMissing] = useState<Date[] | null>(initialMissing);
   const [checkError, setCheckError] = useState('');
   const [isChecking, startCheckTransition] = useTransition();
@@ -117,6 +125,36 @@ export function TimeslotManagementClient({
         else setError(result.error);
       } catch {
         setError('Could not generate the preview. Please try again.');
+      }
+    });
+  }
+
+  function applyProposedRange() {
+    if (!preview || preview.affected.length > 0) return;
+    setError('');
+    startApplyTransition(async () => {
+      try {
+        const result = await applyTimeslotRange(rid, {
+          startDate: values.startDate,
+          endDate: values.endDate,
+          startHour: Number(values.startHour),
+          endHour: Number(values.endHour),
+        });
+        if (!result.success) {
+          const message =
+            result.error ?? 'Could not apply the timeslot changes.';
+          setError(message);
+          toast.error(message);
+          return;
+        }
+        setPreview(null);
+        toast.success(
+          `Timeslot range updated: ${result.additionCount} added, ${result.removalCount} removed.`
+        );
+        router.refresh();
+      } catch {
+        setError('Could not apply the timeslot changes.');
+        toast.error('Could not apply the timeslot changes.');
       }
     });
   }
@@ -203,7 +241,7 @@ export function TimeslotManagementClient({
           ) : (
             <div className="mt-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm font-medium">
+                <p className="inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-3 py-1 text-sm font-semibold text-destructive">
                   {missing.length} missing timeslots
                 </p>
                 <Button
@@ -234,75 +272,100 @@ export function TimeslotManagementClient({
         </section>
 
         <section className="rounded-lg border p-4">
-          <h3 className="font-semibold">Proposed range</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Change any boundary, then generate a read-only preview.
-          </p>
-          <form onSubmit={submit} className="mt-4 space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <label className="space-y-1.5 text-sm font-medium">
-                <span>Start date</span>
-                <Input
-                  type="date"
-                  lang="it-IT"
-                  required
-                  disabled={isPending}
-                  value={values.startDate}
-                  onChange={(event) =>
-                    updateValue('startDate', event.target.value)
-                  }
-                />
-              </label>
-              <label className="space-y-1.5 text-sm font-medium">
-                <span>End date</span>
-                <Input
-                  type="date"
-                  lang="it-IT"
-                  required
-                  disabled={isPending}
-                  value={values.endDate}
-                  onChange={(event) =>
-                    updateValue('endDate', event.target.value)
-                  }
-                />
-              </label>
-              <label className="space-y-1.5 text-sm font-medium">
-                <span>First daily hour</span>
-                <Input
-                  type="number"
-                  min={0}
-                  max={23}
-                  step={1}
-                  required
-                  disabled={isPending}
-                  value={values.startHour}
-                  onChange={(event) =>
-                    updateValue('startHour', event.target.value)
-                  }
-                />
-              </label>
-              <label className="space-y-1.5 text-sm font-medium">
-                <span>Last daily hour</span>
-                <Input
-                  type="number"
-                  min={0}
-                  max={23}
-                  step={1}
-                  required
-                  disabled={isPending}
-                  value={values.endHour}
-                  onChange={(event) =>
-                    updateValue('endHour', event.target.value)
-                  }
-                />
-              </label>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="font-semibold">Proposed range</h3>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Adjust the recruitment dates or daily hours, then preview the
+                timeslot changes.
+              </p>
             </div>
-            <Button type="submit" disabled={isPending}>
-              {isPending && <LoaderCircle className="size-4 animate-spin" />}
-              Preview changes
+            <Button
+              type="button"
+              variant="outline"
+              aria-expanded={isEditingRange}
+              onClick={() => setIsEditingRange((current) => !current)}
+            >
+              {isEditingRange ? (
+                <X className="size-4" aria-hidden="true" />
+              ) : (
+                <Pencil className="size-4" aria-hidden="true" />
+              )}
+              {isEditingRange ? 'Close range editor' : 'Edit session range'}
             </Button>
-          </form>
-          {error && (
+          </div>
+          {isEditingRange && (
+            <form onSubmit={submit} className="mt-4 space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <label className="space-y-1.5 text-sm font-medium">
+                  <span>Start date</span>
+                  <Input
+                    type="date"
+                    lang="it-IT"
+                    required
+                    disabled={isPending}
+                    value={values.startDate}
+                    onChange={(event) =>
+                      updateValue('startDate', event.target.value)
+                    }
+                  />
+                </label>
+                <label className="space-y-1.5 text-sm font-medium">
+                  <span>End date</span>
+                  <Input
+                    type="date"
+                    lang="it-IT"
+                    required
+                    disabled={isPending}
+                    value={values.endDate}
+                    onChange={(event) =>
+                      updateValue('endDate', event.target.value)
+                    }
+                  />
+                </label>
+                <label className="space-y-1.5 text-sm font-medium">
+                  <span>First daily hour</span>
+                  <Input
+                    type="number"
+                    min={0}
+                    max={23}
+                    step={1}
+                    required
+                    disabled={isPending}
+                    value={values.startHour}
+                    onChange={(event) =>
+                      updateValue('startHour', event.target.value)
+                    }
+                  />
+                </label>
+                <label className="space-y-1.5 text-sm font-medium">
+                  <span>Last daily hour</span>
+                  <Input
+                    type="number"
+                    min={0}
+                    max={23}
+                    step={1}
+                    required
+                    disabled={isPending}
+                    value={values.endHour}
+                    onChange={(event) =>
+                      updateValue('endHour', event.target.value)
+                    }
+                  />
+                </label>
+              </div>
+              <Button type="submit" disabled={isPending || rangeMatchesCurrent}>
+                {isPending && <LoaderCircle className="size-4 animate-spin" />}
+                Preview changes
+              </Button>
+            </form>
+          )}
+          {isEditingRange && rangeMatchesCurrent && (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Change at least one date or hour to preview the proposed range.
+            </p>
+          )}
+          {isEditingRange && error && (
             <p className="mt-3 text-sm text-destructive" role="alert">
               {error}
             </p>
@@ -328,14 +391,35 @@ export function TimeslotManagementClient({
               </div>
             </div>
 
-            <div className="rounded-xl border bg-card p-5">
-              <h2 className="font-semibold">Data in timeslots to be removed</h2>
-              {preview.affected.length === 0 ? (
-                <p className="mt-4 text-sm text-muted-foreground">
-                  No removed timeslots contain availability, interviews, blocks,
-                  or masks.
+            {preview.affected.length === 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-emerald-600/30 bg-emerald-500/10 p-4 text-emerald-800 dark:text-emerald-300">
+                <p className="text-sm font-medium">
+                  No conflicts found. These changes can be applied safely.
                 </p>
-              ) : (
+                <Button
+                  type="button"
+                  disabled={isApplying}
+                  onClick={applyProposedRange}
+                >
+                  {isApplying && (
+                    <LoaderCircle className="size-4 animate-spin" />
+                  )}
+                  Apply changes
+                </Button>
+              </div>
+            )}
+
+            {error && (
+              <p className="text-sm text-destructive" role="alert">
+                {error}
+              </p>
+            )}
+
+            {preview.affected.length > 0 && (
+              <div className="rounded-xl border bg-card p-5">
+                <h2 className="font-semibold">
+                  Data in timeslots to be removed
+                </h2>
                 <div className="mt-4 grid gap-4 lg:grid-cols-3">
                   {[
                     {
@@ -404,11 +488,21 @@ export function TimeslotManagementClient({
                     </section>
                   ))}
                 </div>
-              )}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Dry run only. This proposed range has not been applied.
-            </p>
+              </div>
+            )}
+            {preview.affected.length > 0 && (
+              <div
+                className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200"
+                role="alert"
+              >
+                <p>
+                  This range cannot be applied while conflicts remain. Resolve
+                  the listed recruiter availability, scheduled interviews,
+                  blocks, or masks, then generate a new preview before applying
+                  the change.
+                </p>
+              </div>
+            )}
           </section>
         )}
       </section>
