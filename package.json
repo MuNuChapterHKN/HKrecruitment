@@ -22,7 +22,8 @@
     "db:seed": "pnpm exec tsx src/db/seed.ts",
     "db:reset": "pnpm dlx tsx src/db/reset.ts",
     "prepare": "husky",
-    "test": "vitest run"
+    "test": "vitest run",
+    "i18n:scan": "node scripts/i18n-scan.mjs"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs}": [
@@ -63,6 +64,7 @@
     "nanoid": "^5.1.6",
     "neverthrow": "^8.2.0",
     "next": "15.5.26",
+    "next-intl": "^4.17.4",
     "next-themes": "^0.4.6",
     "nunjucks": "^3.2.4",
     "pdfjs-dist": "^6.5.438",
@@ -78,6 +80,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@formatjs/icu-messageformat-parser": "3.5.23",
     "@next/eslint-plugin-next": "^15.5.25",
     "@tailwindcss/postcss": "^4",
     "@types/bcrypt": "^6.0.0",

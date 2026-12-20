@@ -1,0 +1,66 @@
+{
+  "Common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "loading": "Loading...",
+    "today": "Today"
+  },
+  "Metadata": {
+    "title": "Recruitment Platform for HKN MuNu",
+    "description": "Recruitment platform for the Mu Nu Chapter of IEEE-HKN"
+  },
+  "Documents": {
+    "title": "Document checks",
+    "description": "Review each document and mark the checks you have completed.",
+    "viewing": "Viewing",
+    "viewPdf": "View PDF",
+    "openPdf": "Open PDF",
+    "pdfTitle": "{document} PDF",
+    "lastUpdated": "Last updated <time>{date}</time> by {user}",
+    "disclaimer": "These checks are for demonstration only and will be replaced with the actual requirements. Your selections are temporary and reset when the page is refreshed.",
+    "cv": {
+      "title": "CV",
+      "checks": {
+        "legibility": "Document is legible",
+        "personalDetails": "Personal details are present",
+        "educationAndExperience": "Education and experience can be assessed"
+      }
+    },
+    "sp": {
+      "title": "Study Path",
+      "checks": {
+        "legibility": "Document is legible",
+        "degreeAndCourse": "Degree and course are identifiable",
+        "academicHistory": "Academic history is complete"
+      }
+    }
+  },
+  "QrScanner": {
+    "title": "QR code",
+    "scanPdf": "Scan PDF",
+    "instructions": "Scan the document to extract any QR code.",
+    "loadingDocument": "Loading document…",
+    "scanningPage": "Scanning page {page} of {total}…",
+    "noResults": "No QR code found in this document.",
+    "resultsFound": "{count, plural, one {QR code found.} other {# QR codes found.}}",
+    "page": "Page {page}",
+    "openLinkTo": "Open link to {domain}",
+    "copied": "Copied",
+    "copyContent": "Copy QR content",
+    "openExternalLink": "Open external link?",
+    "externalLinkDescription": "The QR code points to this address:",
+    "openLink": "Open link",
+    "scanError": "Unable to scan the document.",
+    "copyError": "Unable to copy the QR content."
+  },
+  "Degrees": {
+    "bsc": "Bachelor",
+    "msc": "Master",
+    "phd": "PhD"
+  },
+  "ApplicantCard": {
+    "degreeAndCourse": "{degree} of {course}"
+  }
+}

@@ -1,7 +1,7 @@
 import type { Applicant } from '@/db/types';
 import { DashboardLink } from '@/components/dashboard/DashboardLink';
 import { getStageLabel, getStageColor } from '@/lib/stages';
-import { getDegreeLabel } from '@/lib/degrees';
+import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { formatItalianDate } from '@/lib/date';
 import { ArchiveButton } from './ArchiveButton';
@@ -15,6 +15,9 @@ export function ApplicantCard({
   archived: boolean;
   onToggleArchive: () => void;
 }) {
+  const t = useTranslations('ApplicantCard');
+  const tDegrees = useTranslations('Degrees');
+
   return (
     <DashboardLink href={`/candidates/${applicant.id}`} className="block">
       <div
@@ -40,7 +43,10 @@ export function ApplicantCard({
         </div>
         <div className="space-y-1.5 text-sm">
           <div className="text-foreground font-medium">
-            {getDegreeLabel(applicant.degreeLevel)} of {applicant.course}
+            {t('degreeAndCourse', {
+              degree: tDegrees(applicant.degreeLevel),
+              course: applicant.course,
+            })}
           </div>
           <div className="text-sm text-muted-foreground">{applicant.email}</div>
           <div className="text-xs text-muted-foreground pt-1">

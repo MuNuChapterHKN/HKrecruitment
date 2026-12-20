@@ -15,7 +15,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import type { Applicant } from '@/db/types';
 import { DashboardLink } from '@/components/dashboard/DashboardLink';
 import { getStageColor, getStageLabel } from '@/lib/stages';
-import { getDegreeLabel } from '@/lib/degrees';
+import { useTranslations } from 'next-intl';
 import { areaLabels } from '@/lib/areas';
 import { cn } from '@/lib/utils';
 import { formatItalianDate } from '@/lib/date';
@@ -43,6 +43,7 @@ export function CandidatesTable({
   applicants: Applicant[];
   onToggleArchive: (applicantId: string, currentlyArchived: boolean) => void;
 }) {
+  const tDegrees = useTranslations('Degrees');
   const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORTING);
 
   const columns = useMemo(
@@ -80,7 +81,7 @@ export function CandidatesTable({
             </span>
           ),
         }),
-        helper.accessor((a) => getDegreeLabel(a.degreeLevel), {
+        helper.accessor((a) => tDegrees(a.degreeLevel), {
           id: 'degree',
           header: 'Degree',
           sortFn: 'alphanumeric',
@@ -126,7 +127,7 @@ export function CandidatesTable({
           ),
         }),
       ]),
-    [onToggleArchive]
+    [onToggleArchive, tDegrees]
   );
 
   const table = useTable({

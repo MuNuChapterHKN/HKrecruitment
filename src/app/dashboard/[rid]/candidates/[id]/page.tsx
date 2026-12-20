@@ -12,7 +12,7 @@ import { getStageHistory } from '@/lib/services/stages';
 import { CandidateTabs } from './CandidateTabs';
 import { StageHistory } from './StageHistory';
 import { StageBadge } from './StageBadge';
-import { degreeLevelMap } from '@/lib/degrees';
+import { getTranslations } from 'next-intl/server';
 import { getFileViewUrl } from '@/lib/google/drive/files';
 import { findOne as findRecruitmentSession } from '@/lib/services/recruitmentSessions';
 import { Mail, ExternalLink } from 'lucide-react';
@@ -118,6 +118,8 @@ export default async function CandidateDetailsPage({
     cc: 'board@hknpolito.org,hr@hknpolito.org',
   }).toString()}`;
 
+  const tDegrees = await getTranslations('Degrees');
+
   const detailsContent = (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div key="quick-view">
@@ -145,7 +147,7 @@ export default async function CandidateDetailsPage({
           </div>
           <div>
             <span className="font-semibold">Degree Level:</span>{' '}
-            {degreeLevelMap[applicant.degreeLevel]}
+            {tDegrees(applicant.degreeLevel)}
           </div>
           <div>
             <span className="font-semibold">Course:</span> {applicant.course}

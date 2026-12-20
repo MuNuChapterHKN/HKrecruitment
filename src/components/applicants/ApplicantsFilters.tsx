@@ -11,7 +11,8 @@ import {
 } from '@/state/applicantsFiltersAtoms';
 import { STAGES } from '@/db/schema';
 import { stageLabels } from '@/lib/stages';
-import { degreeLevelMap } from '@/lib/degrees';
+import { degreeLevels } from '@/lib/degrees';
+import { useTranslations } from 'next-intl';
 import type { ApplicationStage, DegreeLevel } from '@/db/types';
 import { SearchInput } from './SearchInput';
 import { FilterPopover } from './FilterPopover';
@@ -21,11 +22,13 @@ const stageOptions = STAGES.map((s) => ({
   label: stageLabels[s],
 }));
 
-const degreeOptions = (Object.keys(degreeLevelMap) as DegreeLevel[]).map(
-  (d) => ({ value: d, label: degreeLevelMap[d] })
-);
-
 export function ApplicantsFilters() {
+  const tDegrees = useTranslations('Degrees');
+  const degreeOptions = degreeLevels.map((d) => ({
+    value: d,
+    label: tDegrees(d),
+  }));
+
   const [filters, setFilters] = useAtom(applicantsFiltersAtom);
 
   const hasActive =
