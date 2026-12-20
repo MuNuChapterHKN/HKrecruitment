@@ -163,9 +163,8 @@ export function AvailabilitiesTable({
 
                     const wasActive =
                       initialAvailability.get(timeslot.id) ?? false;
-                    const isAdded = !adminMode && timeslot.active && !wasActive;
-                    const isRemoved =
-                      !adminMode && !timeslot.active && wasActive;
+                    const isAdded = timeslot.active && !wasActive;
+                    const isRemoved = !timeslot.active && wasActive;
 
                     return (
                       <td
@@ -179,25 +178,33 @@ export function AvailabilitiesTable({
                         }
                         title={
                           isAdded
-                            ? 'This slot will be added when you save.'
+                            ? adminMode
+                              ? 'This slot will be blocked when you save.'
+                              : 'This slot will be added when you save.'
                             : isRemoved
-                              ? 'This slot will be removed when you save.'
+                              ? adminMode
+                                ? 'This slot will be unblocked when you save.'
+                                : 'This slot will be removed when you save.'
                               : undefined
                         }
                         className={`border text-center min-w-[110px]
-                        ${adminMode ? (timeslot.active ? (conflicts[timeslot.id]?.length ? 'bg-red-600 text-white cursor-pointer' : 'bg-amber-400 text-black cursor-pointer') : 'bg-white hover:bg-gray-100 cursor-pointer') : isRemoved ? 'bg-rose-100 text-rose-800 hover:bg-rose-200 cursor-pointer dark:bg-rose-950 dark:text-rose-200 dark:hover:bg-rose-900' : timeslot.adminBlocked ? (timeslot.active ? 'bg-red-200 text-red-950 cursor-pointer' : 'bg-amber-200 text-amber-950 cursor-not-allowed') : timeslot.blocked ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : timeslot.locked ? 'bg-blue-500 text-white cursor-not-allowed' : timeslot.active ? 'bg-green-500 text-white cursor-pointer' : 'bg-white hover:bg-gray-100 cursor-pointer'} ${timeslot.id === focusedTimeslotId ? 'relative z-10 outline-4 outline-offset-[-4px] outline-sky-500' : ''}`}
+                        ${isRemoved ? 'bg-rose-100 text-rose-800 hover:bg-rose-200 cursor-pointer dark:bg-rose-950 dark:text-rose-200 dark:hover:bg-rose-900' : adminMode ? (timeslot.active ? (conflicts[timeslot.id]?.length ? 'bg-red-600 text-white cursor-pointer' : 'bg-amber-400 text-black cursor-pointer') : 'bg-white hover:bg-gray-100 cursor-pointer') : timeslot.adminBlocked ? (timeslot.active ? 'bg-red-200 text-red-950 cursor-pointer' : 'bg-amber-200 text-amber-950 cursor-not-allowed') : timeslot.blocked ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : timeslot.locked ? 'bg-blue-500 text-white cursor-not-allowed' : timeslot.active ? 'bg-green-500 text-white cursor-pointer' : 'bg-white hover:bg-gray-100 cursor-pointer'} ${timeslot.id === focusedTimeslotId ? 'relative z-10 outline-4 outline-offset-[-4px] outline-sky-500' : ''}`}
                       >
                         {isAdded ? (
                           <span
                             className="inline-flex items-center justify-center"
-                            aria-label="Slot to add"
+                            aria-label={
+                              adminMode ? 'Slot to block' : 'Slot to add'
+                            }
                           >
                             <Plus className="size-4" aria-hidden="true" />
                           </span>
                         ) : isRemoved ? (
                           <span
                             className="inline-flex items-center justify-center"
-                            aria-label="Slot to remove"
+                            aria-label={
+                              adminMode ? 'Slot to unblock' : 'Slot to remove'
+                            }
                           >
                             <Minus className="size-4" aria-hidden="true" />
                           </span>
