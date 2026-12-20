@@ -65,9 +65,12 @@ export default async function BlockedTimeslotsPage({
     );
   }
 
-  async function handleSubmit(timeslotIds: string[]) {
+  async function handleSubmit(
+    timeslotIds: string[],
+    expectedBlockedTimeslotIds: string[]
+  ) {
     'use server';
-    return submitBlockedTimeslots(rid, timeslotIds);
+    return submitBlockedTimeslots(rid, timeslotIds, expectedBlockedTimeslotIds);
   }
 
   return (

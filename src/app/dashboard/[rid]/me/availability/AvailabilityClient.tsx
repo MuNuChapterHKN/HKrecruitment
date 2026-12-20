@@ -16,6 +16,7 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { ConflictDialog } from '@/components/dashboard/ConflictDialog';
 import {
   Command,
   CommandEmpty,
@@ -48,9 +49,10 @@ type AvailabilityClientProps = {
   }[];
   onSubmitAction?: (
     slots: TimeslotPeek[],
+    expectedTimeslotIds: string[],
     allowPastChanges: boolean,
     targetUserId?: string
-  ) => Promise<{ success: boolean; error?: string }>;
+  ) => Promise<{ success: boolean; error?: string; conflict?: boolean }>;
   onLoadImpersonatedAction?: (targetUserId: string) => Promise<
     | {
         success: true;
@@ -80,6 +82,7 @@ export function AvailabilityClient({
   const [selectedSlots, setSelectedSlots] = useState<TimeslotPeek[]>(timeslots);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoadingTarget, setIsLoadingTarget] = useState(false);
+  const [conflictDialogOpen, setConflictDialogOpen] = useState(false);
 
   const isImpersonating = targetUserId !== null;
   const activeUserId = targetUserId ?? currentUser.id;
@@ -102,6 +105,31 @@ export function AvailabilityClient({
       setSelectedSlots(timeslots);
     }
   }, [timeslots, targetUserId]);
+
+  async function reloadAfterConflict() {
+    if (isImpersonating && onLoadImpersonatedAction) {
+      setIsLoadingTarget(true);
+      try {
+        const refreshed = await onLoadImpersonatedAction(activeUserId);
+        if (!refreshed.success) {
+          toast.error(refreshed.error);
+          return;
+        }
+
+        setWorkingTimeslots(refreshed.timeslots);
+        setSelectedSlots(refreshed.timeslots);
+        setConflictDialogOpen(false);
+      } catch {
+        toast.error('Unable to reload the latest availability');
+      } finally {
+        setIsLoadingTarget(false);
+      }
+      return;
+    }
+
+    setConflictDialogOpen(false);
+    router.refresh();
+  }
 
   async function changeAvailabilityUser(nextUserId: string) {
     if (nextUserId === activeUserId || isLoadingTarget || isSubmitting) return;
@@ -153,8 +181,12 @@ export function AvailabilityClient({
     try {
       setIsSubmitting(true);
       const activeSlots = selectedSlots.filter((slot) => slot.active);
+      const expectedTimeslotIds = workingTimeslots
+        .filter((slot) => slot.active)
+        .map((slot) => slot.id);
       const result = await onSubmitAction(
         activeSlots,
+        expectedTimeslotIds,
         allowPastChanges,
         isImpersonating ? activeUserId : undefined
       );
@@ -170,6 +202,8 @@ export function AvailabilityClient({
         } else {
           router.refresh();
         }
+      } else if (result.conflict) {
+        setConflictDialogOpen(true);
       } else {
         toast.error(result.error || 'Failed to submit availability');
       }
@@ -235,6 +269,11 @@ export function AvailabilityClient({
 
   return (
     <div className="flex flex-col items-center gap-4">
+      <ConflictDialog
+        open={conflictDialogOpen}
+        description={`The availability for ${activeUserName} changed after it was loaded. Your changes were not saved to prevent overwriting the latest data.`}
+        onReload={() => void reloadAfterConflict()}
+      />
       <header className="flex w-full items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">

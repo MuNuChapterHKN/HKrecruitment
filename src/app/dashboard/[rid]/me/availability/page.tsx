@@ -66,6 +66,7 @@ export default async function AvailabilityPage({
 
   async function handleSubmit(
     slots: TimeslotPeek[],
+    expectedTimeslotIds: string[],
     allowPastChanges: boolean,
     targetUserId?: string
   ) {
@@ -73,7 +74,13 @@ export default async function AvailabilityPage({
     const timeslotIds = slots
       .filter((slot) => slot.active)
       .map((slot) => slot.id);
-    return submitAvailability(rid, timeslotIds, allowPastChanges, targetUserId);
+    return submitAvailability(
+      rid,
+      timeslotIds,
+      expectedTimeslotIds,
+      allowPastChanges,
+      targetUserId
+    );
   }
 
   async function handleLoadUserAvailability(targetUserId: string) {

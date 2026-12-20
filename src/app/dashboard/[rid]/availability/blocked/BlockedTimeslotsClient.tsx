@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Minus, Plus } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ConflictDialog } from '@/components/dashboard/ConflictDialog';
 import { AvailabilitiesTable } from '@/app/dashboard/[rid]/me/availability/AvailabilitiesTable';
 import type { TimeslotPeek } from '@/app/dashboard/[rid]/me/availability/page';
 
@@ -10,8 +12,9 @@ type BlockedTimeslotsClientProps = {
   timeslots: TimeslotPeek[];
   conflicts: Record<string, string[]>;
   onSubmitAction: (
-    timeslotIds: string[]
-  ) => Promise<{ success: boolean; error?: string }>;
+    timeslotIds: string[],
+    expectedBlockedTimeslotIds: string[]
+  ) => Promise<{ success: boolean; error?: string; conflict?: boolean }>;
 };
 
 export function BlockedTimeslotsClient({
@@ -19,8 +22,11 @@ export function BlockedTimeslotsClient({
   conflicts,
   onSubmitAction,
 }: BlockedTimeslotsClientProps) {
+  const router = useRouter();
   const [selected, setSelected] = useState(timeslots);
   const [saving, setSaving] = useState(false);
+  const [conflictDialogOpen, setConflictDialogOpen] = useState(false);
+  useEffect(() => setSelected(timeslots), [timeslots]);
   const initialIds = timeslots
     .filter((slot) => slot.active)
     .map((slot) => slot.id)
@@ -40,10 +46,12 @@ export function BlockedTimeslotsClient({
   async function save() {
     setSaving(true);
     try {
-      const result = await onSubmitAction(selectedIds);
+      const result = await onSubmitAction(selectedIds, initialIds);
       if (result.success) {
         toast.success('Blocked timeslots saved');
         window.location.reload();
+      } else if (result.conflict) {
+        setConflictDialogOpen(true);
       } else {
         toast.error(result.error ?? 'Failed to save blocked timeslots');
       }
@@ -56,6 +64,14 @@ export function BlockedTimeslotsClient({
 
   return (
     <div className="space-y-4">
+      <ConflictDialog
+        open={conflictDialogOpen}
+        description="The blocked timeslots changed after they were loaded. Your changes were not saved to prevent overwriting the latest configuration."
+        onReload={() => {
+          setConflictDialogOpen(false);
+          router.refresh();
+        }}
+      />
       <AvailabilitiesTable
         timeslots={timeslots}
         onSelectionChange={setSelected}

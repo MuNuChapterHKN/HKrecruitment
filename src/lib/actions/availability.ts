@@ -15,6 +15,9 @@ import {
   findTimeslotsWithInterviewsForUser,
 } from '@/lib/services/timeslots';
 
+const availabilityConflictError =
+  'Availability changed since it was loaded. The save was cancelled; the latest data has been reloaded.';
+
 export async function loadAvailabilityForAdmin(
   rid: string,
   targetUserId: string
@@ -65,6 +68,7 @@ export async function loadAvailabilityForAdmin(
 export async function submitAvailability(
   rid: string,
   timeslotIds: string[],
+  expectedTimeslotIds: string[],
   allowPastChanges = false,
   targetUserId?: string
 ) {
@@ -167,11 +171,6 @@ export async function submitAvailability(
         ...(await findBlockedTimeslotsForUser(rid, availabilityUserId, tx)),
       ];
 
-      const existingAvailabilities = await tx
-        .select()
-        .from(interviewerAvailability)
-        .where(eq(interviewerAvailability.userId, availabilityUserId));
-
       const sessionTimeslotRows = await tx
         .select({
           id: schema.timeslot.id,
@@ -180,13 +179,40 @@ export async function submitAvailability(
         .from(schema.timeslot)
         .where(eq(schema.timeslot.recruitingSessionId, rid));
 
+      const existingSessionAvailabilities = await tx
+        .select({ timeslotId: interviewerAvailability.timeslotId })
+        .from(interviewerAvailability)
+        .innerJoin(
+          schema.timeslot,
+          eq(interviewerAvailability.timeslotId, schema.timeslot.id)
+        )
+        .where(
+          and(
+            eq(interviewerAvailability.userId, availabilityUserId),
+            eq(schema.timeslot.recruitingSessionId, rid)
+          )
+        );
+
       const sessionTimeslotIds = sessionTimeslotRows.map(
         (timeslot) => timeslot.id
       );
 
-      const existingSessionAvailabilities = existingAvailabilities.filter(
-        (av) => sessionTimeslotIds.includes(av.timeslotId)
+      const currentAvailabilityIds = new Set(
+        existingSessionAvailabilities.map(
+          (availability) => availability.timeslotId
+        )
       );
+      const expectedAvailabilityIds = new Set(expectedTimeslotIds);
+      const availabilityChangedSinceLoad =
+        currentAvailabilityIds.size !== expectedAvailabilityIds.size ||
+        [...currentAvailabilityIds].some(
+          (timeslotId) => !expectedAvailabilityIds.has(timeslotId)
+        );
+
+      if (availabilityChangedSinceLoad) {
+        return availabilityConflictError;
+      }
+
       const existingSessionAvailabilityIds = new Set(
         existingSessionAvailabilities.map(
           (availability) => availability.timeslotId
@@ -247,7 +273,11 @@ export async function submitAvailability(
     });
 
     if (lockedError) {
-      return { success: false, error: lockedError };
+      return {
+        success: false,
+        error: lockedError,
+        conflict: lockedError === availabilityConflictError,
+      };
     }
 
     revalidatePath(`/dashboard/${rid}/me/availability`);
