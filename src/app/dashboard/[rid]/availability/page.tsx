@@ -38,7 +38,10 @@ export default async function AvailabilityOverviewPage({
           </p>
         </header>
 
-        <AggregatedAvailabilityTable timeslots={timeslots} />
+        <AggregatedAvailabilityTable
+          timeslots={timeslots}
+          currentUserId={session.user.id}
+        />
       </div>
     </main>
   );

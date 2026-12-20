@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { Calendar, CalendarX, Check, Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Badge,
@@ -11,20 +11,25 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  Can,
 } from '@/components';
 import { DashboardLink } from '@/components/dashboard/DashboardLink';
 import { getMeetingLink } from '@/lib/utils';
+import { useTimeslotFocus } from '@/components/dashboard/TimeslotFocusProvider';
 import type { TimeslotWithAvailability } from './AggregatedAvailabilityTable';
 
 type TimeslotDetailsDialogProps = {
   timeslot: TimeslotWithAvailability | null;
+  currentUserId: string;
   onClose: () => void;
 };
 
 export function TimeslotDetailsDialog({
   timeslot,
+  currentUserId,
   onClose,
 }: TimeslotDetailsDialogProps) {
+  const { focusTimeslot } = useTimeslotFocus();
   const [copied, setCopied] = useState(false);
   const resetCopyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -145,12 +150,25 @@ export function TimeslotDetailsDialog({
                     )}
                 </div>
                 {timeslot.adminBlocked && (
-                  <p className="text-muted-foreground">
-                    Blocked by an administrator
-                    {timeslot.adminBlockConflict
-                      ? ': existing availability or booking requires resolution.'
-                      : '.'}
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-muted-foreground">
+                      Blocked by an administrator
+                      {timeslot.adminBlockConflict
+                        ? ': existing availability or booking requires resolution.'
+                        : '.'}
+                    </p>
+                    <Can I="read" a="BlockedTimeslotsPage">
+                      <Button asChild size="sm" variant="outline">
+                        <DashboardLink
+                          href="/availability/blocked"
+                          onClick={() => focusTimeslot(timeslot.id)}
+                        >
+                          <CalendarX className="size-4" aria-hidden="true" />
+                          View in blocked timeslots
+                        </DashboardLink>
+                      </Button>
+                    </Can>
+                  </div>
                 )}
               </section>
 
@@ -179,6 +197,23 @@ export function TimeslotDetailsDialog({
                         )}
                         {interviewersInMeeting.has(name) && (
                           <Badge variant="secondary">In interview</Badge>
+                        )}
+                        {timeslot.userIds[index] === currentUserId && (
+                          <Button
+                            asChild
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="size-7"
+                            aria-label="Open my availability for this timeslot"
+                          >
+                            <DashboardLink
+                              href="/me/availability"
+                              onClick={() => focusTimeslot(timeslot.id)}
+                            >
+                              <Calendar className="size-4" aria-hidden="true" />
+                            </DashboardLink>
+                          </Button>
                         )}
                       </li>
                     ))}

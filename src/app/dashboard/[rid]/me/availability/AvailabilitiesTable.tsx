@@ -15,6 +15,7 @@ import {
   WeeklyCalendarNavigation,
   useWeeklyCalendar,
 } from '@/components/dashboard/WeeklyCalendar';
+import { useTimeslotFocus } from '@/components/dashboard/TimeslotFocusProvider';
 
 type AvailabilitiesTableProps = {
   timeslots: TimeslotPeek[];
@@ -31,9 +32,13 @@ export function AvailabilitiesTable({
   adminMode = false,
   conflicts = {},
 }: AvailabilitiesTableProps) {
+  const { focusedTimeslotId } = useTimeslotFocus();
   const [timeslots, setTimeslots] = useState<TimeslotPeek[]>(initialTimeslots);
   const [hourLimits, setHourLimits] = useState<[number, number]>([9, 20]);
-  const calendar = useWeeklyCalendar(timeslots);
+  const focusedTimeslot = timeslots.find(
+    (timeslot) => timeslot.id === focusedTimeslotId
+  );
+  const calendar = useWeeklyCalendar(timeslots, focusedTimeslot?.startingFrom);
   const { weekDates, today } = calendar;
 
   useEffect(() => {
@@ -164,7 +169,7 @@ export function AvailabilitiesTable({
                           toggleSlot(timeslot.id)
                         }
                         className={`border text-center min-w-[110px]
-                        ${adminMode ? (timeslot.active ? (conflicts[timeslot.id]?.length ? 'bg-red-600 text-white cursor-pointer' : 'bg-amber-400 text-black cursor-pointer') : 'bg-white hover:bg-gray-100 cursor-pointer') : timeslot.adminBlocked ? (timeslot.active ? 'bg-red-200 text-red-950 cursor-pointer' : 'bg-amber-200 text-amber-950 cursor-not-allowed') : timeslot.blocked ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : timeslot.locked ? 'bg-blue-500 text-white cursor-not-allowed' : timeslot.active ? 'bg-green-500 text-white cursor-pointer' : 'bg-white hover:bg-gray-100 cursor-pointer'}`}
+                        ${adminMode ? (timeslot.active ? (conflicts[timeslot.id]?.length ? 'bg-red-600 text-white cursor-pointer' : 'bg-amber-400 text-black cursor-pointer') : 'bg-white hover:bg-gray-100 cursor-pointer') : timeslot.adminBlocked ? (timeslot.active ? 'bg-red-200 text-red-950 cursor-pointer' : 'bg-amber-200 text-amber-950 cursor-not-allowed') : timeslot.blocked ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : timeslot.locked ? 'bg-blue-500 text-white cursor-not-allowed' : timeslot.active ? 'bg-green-500 text-white cursor-pointer' : 'bg-white hover:bg-gray-100 cursor-pointer'} ${timeslot.id === focusedTimeslotId ? 'relative z-10 outline outline-4 outline-offset-[-4px] outline-sky-500' : ''}`}
                       >
                         {adminMode ? (
                           timeslot.active ? (
