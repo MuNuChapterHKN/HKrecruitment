@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import {
   Sidebar,
   SidebarContent,
@@ -28,8 +29,19 @@ import {
   Can,
   DashboardLink,
 } from '@/components';
-import { ChevronUp, Monitor, Moon, Sun, UserRound, Users } from 'lucide-react';
+import {
+  Check,
+  ChevronUp,
+  Copy,
+  GitCommitHorizontal,
+  Monitor,
+  Moon,
+  Sun,
+  UserRound,
+  Users,
+} from 'lucide-react';
 import { useTheme } from 'next-themes';
+import { toast } from 'sonner';
 import {
   AuthUser,
   AuthUserRole,
@@ -58,6 +70,8 @@ export function DashboardSidebar({
 }: DashboardSidebarProps) {
   const { state } = useSidebar();
   const { theme, setTheme } = useTheme();
+  const [commitCopied, setCommitCopied] = useState(false);
+  const commitHash = process.env.NEXT_PUBLIC_COMMIT_SHA ?? 'unknown';
   const initials = user.name
     .split(' ')
     .slice(0, 2)
@@ -78,6 +92,24 @@ export function DashboardSidebar({
     setTheme(value);
     if (value === 'system') {
       window.localStorage.removeItem(THEME_STORAGE_KEY);
+    }
+  }
+
+  useEffect(() => {
+    if (!commitCopied) return;
+    const timeout = window.setTimeout(() => setCommitCopied(false), 1600);
+    return () => window.clearTimeout(timeout);
+  }, [commitCopied]);
+
+  async function copyCommitHash() {
+    if (commitHash === 'unknown') return;
+
+    try {
+      await navigator.clipboard.writeText(commitHash);
+      setCommitCopied(true);
+    } catch {
+      setCommitCopied(false);
+      toast.error('Unable to copy the commit hash');
     }
   }
 
@@ -186,6 +218,54 @@ export function DashboardSidebar({
                     Dark
                   </DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel className="text-muted-foreground font-normal">
+                  Application version
+                </DropdownMenuLabel>
+                <div className="flex items-center justify-between gap-3 px-2 py-1.5 text-sm">
+                  <span className="text-muted-foreground flex items-center gap-2">
+                    <GitCommitHorizontal
+                      className="size-4"
+                      aria-hidden="true"
+                    />
+                    Commit
+                  </span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <code
+                      className="font-mono text-xs font-semibold"
+                      title={commitHash}
+                    >
+                      {commitHash === 'unknown'
+                        ? 'unknown'
+                        : commitHash.slice(0, 7)}
+                    </code>
+                    <button
+                      type="button"
+                      aria-label={
+                        commitCopied
+                          ? 'Commit hash copied'
+                          : 'Copy full commit hash'
+                      }
+                      title={
+                        commitCopied
+                          ? 'Commit hash copied'
+                          : 'Copy full commit hash'
+                      }
+                      disabled={commitHash === 'unknown'}
+                      onClick={() => void copyCommitHash()}
+                      className="rounded-sm p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {commitCopied ? (
+                        <Check
+                          className="size-4 text-emerald-500"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Copy className="size-4" aria-hidden="true" />
+                      )}
+                    </button>
+                  </span>
+                </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   className="text-red-700"
