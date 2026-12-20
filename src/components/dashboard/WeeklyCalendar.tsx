@@ -19,7 +19,7 @@ export const WEEK_DAYS = [
   'Sunday',
 ] as const;
 
-function localDateKey(date: Date) {
+export function localDateKey(date: Date) {
   return [
     date.getFullYear(),
     String(date.getMonth() + 1).padStart(2, '0'),

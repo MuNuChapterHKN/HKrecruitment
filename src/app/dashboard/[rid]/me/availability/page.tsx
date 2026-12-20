@@ -12,6 +12,7 @@ import { auth } from '@/lib/server/auth';
 import { headers } from 'next/headers';
 import { findOne } from '@/lib/services/recruitmentSessions';
 import { notFound } from 'next/navigation';
+import { AuthUserRole } from '@/lib/server/authTypes';
 
 export type TimeslotPeek = {
   id: string;
@@ -49,28 +50,23 @@ export default async function AvailabilityPage({
     adminBlocked: ts.adminBlocked,
   }));
 
-  async function handleSubmit(slots: TimeslotPeek[]) {
+  async function handleSubmit(
+    slots: TimeslotPeek[],
+    allowPastChanges: boolean
+  ) {
     'use server';
     const timeslotIds = slots
       .filter((slot) => slot.active)
       .map((slot) => slot.id);
-    return submitAvailability(rid, timeslotIds);
+    return submitAvailability(rid, timeslotIds, allowPastChanges);
   }
 
   return (
     <main className="px-6 py-4">
       <div className="space-y-6">
-        <header>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Interview availability
-          </h1>
-          <p className="mt-1 text-sm text-gray-500">
-            Select your weekly availability for interviews.
-          </p>
-        </header>
-
         <AvailabilityClient
           timeslots={timeslots}
+          isPlatformAdmin={user.role === AuthUserRole.Admin}
           onSubmitAction={handleSubmit}
         />
       </div>

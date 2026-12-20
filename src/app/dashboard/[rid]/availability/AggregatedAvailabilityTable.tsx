@@ -13,6 +13,7 @@ import { DashboardLink } from '@/components/dashboard/DashboardLink';
 import { useTimeslotFocus } from '@/components/dashboard/TimeslotFocusProvider';
 import {
   WEEK_DAYS,
+  localDateKey,
   WeeklyCalendarDayHeader,
   WeeklyCalendarNavigation,
   useWeeklyCalendar,
@@ -87,7 +88,7 @@ export function AggregatedAvailabilityTable({
 
   const timeslotMap = new Map<string, TimeslotWithAvailability>();
   timeslots.forEach((ts) => {
-    const dateStr = ts.startingFrom.toISOString().split('T')[0];
+    const dateStr = localDateKey(ts.startingFrom);
     const hour = ts.startingFrom.getHours();
     const key = `${dateStr}-${hour}`;
     timeslotMap.set(key, ts);
@@ -122,7 +123,7 @@ export function AggregatedAvailabilityTable({
                   </td>
                   {WEEK_DAYS.map((_, dayIndex) => {
                     const weekDate = weekDates[dayIndex];
-                    const dateStr = weekDate.toISOString().split('T')[0];
+                    const dateStr = localDateKey(weekDate);
                     const cellKey = `${dateStr}-${hour}`;
                     const timeslot = timeslotMap.get(cellKey);
 
@@ -270,7 +271,7 @@ export function AggregatedAvailabilityTable({
                                 : timeslot.interviews.length > 0
                                   ? COLORS.CELL_WITH_INTERVIEW
                                   : 'bg-white'
-                        } ${timeslot.id === focusedTimeslotId ? 'relative z-10 outline outline-4 outline-offset-[-4px] outline-sky-500' : ''}`}
+                        } ${timeslot.id === focusedTimeslotId ? 'relative z-10 outline-4 outline-offset-[-4px] outline-sky-500' : ''}`}
                       >
                         <button
                           type="button"

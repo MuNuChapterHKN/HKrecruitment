@@ -11,8 +11,13 @@ import {
   findTimeslotsWithInterviewsForUser,
 } from '@/lib/services/timeslots';
 import { abilityForUserInSession } from '@/lib/abilities/server';
+import { AuthUserRole } from '@/lib/server/authTypes';
 
-export async function submitAvailability(rid: string, timeslotIds: string[]) {
+export async function submitAvailability(
+  rid: string,
+  timeslotIds: string[],
+  allowPastChanges = false
+) {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -20,6 +25,12 @@ export async function submitAvailability(rid: string, timeslotIds: string[]) {
     return { success: false, error: 'Unauthorized' };
   }
   const { user } = session;
+  const canChangePastAvailability =
+    allowPastChanges && user.role === AuthUserRole.Admin;
+
+  if (allowPastChanges && !canChangePastAvailability) {
+    return { success: false, error: 'Forbidden' };
+  }
 
   try {
     // Validate all timeslots belong to the same recruiting session
@@ -96,22 +107,51 @@ export async function submitAvailability(rid: string, timeslotIds: string[]) {
         .from(interviewerAvailability)
         .where(eq(interviewerAvailability.userId, user.id));
 
-      const sessionTimeslotIds = (
-        await tx
-          .select({ id: schema.timeslot.id })
-          .from(schema.timeslot)
-          .where(eq(schema.timeslot.recruitingSessionId, rid))
-      ).map((timeslot) => timeslot.id);
+      const sessionTimeslotRows = await tx
+        .select({
+          id: schema.timeslot.id,
+          startingFrom: schema.timeslot.startingFrom,
+        })
+        .from(schema.timeslot)
+        .where(eq(schema.timeslot.recruitingSessionId, rid));
+
+      const sessionTimeslotIds = sessionTimeslotRows.map(
+        (timeslot) => timeslot.id
+      );
 
       const existingSessionAvailabilities = existingAvailabilities.filter(
         (av) => sessionTimeslotIds.includes(av.timeslotId)
       );
+      const existingSessionAvailabilityIds = new Set(
+        existingSessionAvailabilities.map(
+          (availability) => availability.timeslotId
+        )
+      );
+      const now = new Date();
+      const addingPastAvailability = sessionTimeslotRows.some(
+        (timeslot) =>
+          timeslot.startingFrom < now &&
+          timeslotIds.includes(timeslot.id) &&
+          !existingSessionAvailabilityIds.has(timeslot.id)
+      );
+
+      if (addingPastAvailability && !canChangePastAvailability) {
+        return 'Cannot add availability to a past timeslot';
+      }
+
+      const pastTimeslotIds = new Set(
+        sessionTimeslotRows
+          .filter((timeslot) => timeslot.startingFrom < now)
+          .map((timeslot) => timeslot.id)
+      );
+
       const existingLockedTimeslots = existingSessionAvailabilities
         .filter((av) => lockedTimeslotIds.includes(av.timeslotId))
         .map((av) => av.timeslotId);
 
       const attemptingToRemoveLocked = existingLockedTimeslots.some(
-        (lockedId) => !timeslotIds.includes(lockedId)
+        (lockedId) =>
+          !timeslotIds.includes(lockedId) && !pastTimeslotIds.has(lockedId)
       );
 
       if (attemptingToRemoveLocked) {

@@ -1,24 +1,44 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { AlertTriangle, Minus, Plus } from 'lucide-react';
+import { AlertTriangle, Minus, Plus, Shield } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 import { TimeslotPeek } from './page';
 import { AvailabilitiesTable } from './AvailabilitiesTable';
 
 type AvailabilityClientProps = {
   timeslots: TimeslotPeek[];
+  isPlatformAdmin: boolean;
   onSubmitAction?: (
-    slots: TimeslotPeek[]
+    slots: TimeslotPeek[],
+    allowPastChanges: boolean
   ) => Promise<{ success: boolean; error?: string }>;
 };
 
 export function AvailabilityClient({
   timeslots,
+  isPlatformAdmin,
   onSubmitAction,
 }: AvailabilityClientProps) {
+  const router = useRouter();
+  const [now, setNow] = useState<number | null>(null);
+  const [allowPastChanges, setAllowPastChanges] = useState(false);
+  const [adminControlsOpen, setAdminControlsOpen] = useState(false);
   const [selectedSlots, setSelectedSlots] = useState<TimeslotPeek[]>(timeslots);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    setSelectedSlots(timeslots);
+  }, [timeslots]);
 
   async function handleSubmit() {
     if (!onSubmitAction) return;
@@ -26,10 +46,11 @@ export function AvailabilityClient({
     try {
       setIsSubmitting(true);
       const activeSlots = selectedSlots.filter((slot) => slot.active);
-      const result = await onSubmitAction(activeSlots);
+      const result = await onSubmitAction(activeSlots, allowPastChanges);
 
       if (result.success) {
         toast.success('Availability submitted successfully!');
+        router.refresh();
       } else {
         toast.error(result.error || 'Failed to submit availability');
       }
@@ -39,6 +60,13 @@ export function AvailabilityClient({
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  function toggleAdminControls() {
+    if (adminControlsOpen && pendingPastAdditions) return;
+
+    if (adminControlsOpen) setAllowPastChanges(false);
+    setAdminControlsOpen((open) => !open);
   }
 
   const activeCount = selectedSlots.filter((slot) => slot.active).length;
@@ -63,12 +91,57 @@ export function AvailabilityClient({
   const removedCount = initialActiveIds.filter(
     (id) => !currentActiveIdSet.has(id)
   ).length;
+  const removedPastCount = timeslots.filter(
+    (slot) =>
+      slot.active &&
+      slot.startingFrom.getTime() < now &&
+      !currentActiveIdSet.has(slot.id)
+  ).length;
   const blockedAvailabilityCount = selectedSlots.filter(
     (slot) => slot.active && slot.adminBlocked
   ).length;
+  const pendingPastAdditions = timeslots.some(
+    (slot) =>
+      !slot.active &&
+      now !== null &&
+      slot.startingFrom.getTime() < now &&
+      currentActiveIdSet.has(slot.id)
+  );
 
   return (
     <div className="flex flex-col items-center gap-4">
+      <header className="flex w-full items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Interview availability
+          </h1>
+          <p className="mt-1 text-sm text-gray-500">
+            Select your weekly availability for interviews.
+          </p>
+        </div>
+        {isPlatformAdmin && (
+          <button
+            type="button"
+            aria-label={
+              adminControlsOpen ? 'Close admin controls' : 'Open admin controls'
+            }
+            aria-pressed={adminControlsOpen}
+            aria-controls="availability-admin-controls"
+            title={
+              pendingPastAdditions
+                ? 'Save or remove pending past-slot additions before closing admin controls'
+                : adminControlsOpen
+                  ? 'Close admin controls'
+                  : 'Open admin controls'
+            }
+            disabled={adminControlsOpen && pendingPastAdditions}
+            onClick={toggleAdminControls}
+            className={`inline-flex size-9 shrink-0 items-center justify-center rounded-md border transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${adminControlsOpen ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-muted/50'}`}
+          >
+            <Shield className="size-4" aria-hidden="true" />
+          </button>
+        )}
+      </header>
       {blockedAvailabilityCount > 0 && (
         <div
           role="alert"
@@ -94,9 +167,32 @@ export function AvailabilityClient({
       <AvailabilitiesTable
         timeslots={timeslots}
         onSelectionChange={setSelectedSlots}
+        restrictPastSelection
+        currentTime={now}
+        allowPastSelection={isPlatformAdmin && allowPastChanges}
       />
-
       <div className="flex flex-col items-center gap-2">
+        {removedPastCount > 0 && (
+          <div
+            role="alert"
+            className="flex max-w-3xl items-start gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+          >
+            <AlertTriangle
+              className="mt-0.5 size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <p>
+              <span className="font-semibold">
+                Irreversible change: {removedPastCount}{' '}
+                {removedPastCount === 1
+                  ? 'past availability slot will be removed.'
+                  : 'past availability slots will be removed.'}
+              </span>{' '}
+              Once saved, this availability cannot be added again because the
+              timeslot is in the past.
+            </p>
+          </div>
+        )}
         {hasChanges && (
           <div
             aria-live="polite"
@@ -132,6 +228,58 @@ export function AvailabilityClient({
           </p>
         )}
       </div>
+      {isPlatformAdmin && (
+        <section
+          id="availability-admin-controls"
+          className="w-full max-w-3xl space-y-3"
+          hidden={!adminControlsOpen}
+        >
+          <div className="space-y-3 rounded-md border p-4">
+            <div className="flex items-center justify-between gap-4">
+              <div className="space-y-1">
+                <Label
+                  htmlFor="allow-past-availability"
+                  className="font-medium"
+                >
+                  Allow changes to past timeslots
+                </Label>
+                <p className="text-sm text-muted-foreground">
+                  Let platform admins add or remove availability for slots that
+                  have already started.
+                </p>
+              </div>
+              <Switch
+                id="allow-past-availability"
+                checked={allowPastChanges}
+                disabled={pendingPastAdditions || isSubmitting}
+                onCheckedChange={setAllowPastChanges}
+              />
+            </div>
+            {pendingPastAdditions && (
+              <p className="text-sm text-muted-foreground">
+                Save or discard the pending past-slot additions before disabling
+                this option.
+              </p>
+            )}
+            {allowPastChanges && (
+              <div
+                role="alert"
+                className="flex items-start gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+              >
+                <AlertTriangle
+                  className="mt-0.5 size-4 shrink-0"
+                  aria-hidden="true"
+                />
+                <p>
+                  Past-slot editing is enabled. Changes can alter historical
+                  availability; review the calendar and change summary carefully
+                  before saving.
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

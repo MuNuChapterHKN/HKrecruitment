@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/tooltip';
 import {
   WEEK_DAYS,
+  localDateKey,
   WeeklyCalendarDayHeader,
   WeeklyCalendarNavigation,
   useWeeklyCalendar,
@@ -23,6 +24,9 @@ type AvailabilitiesTableProps = {
   maxSelections?: number;
   adminMode?: boolean;
   conflicts?: Record<string, string[]>;
+  restrictPastSelection?: boolean;
+  currentTime?: number | null;
+  allowPastSelection?: boolean;
 };
 
 export function AvailabilitiesTable({
@@ -31,6 +35,9 @@ export function AvailabilitiesTable({
   maxSelections,
   adminMode = false,
   conflicts = {},
+  restrictPastSelection = false,
+  currentTime = null,
+  allowPastSelection = false,
 }: AvailabilitiesTableProps) {
   const { focusedTimeslotId } = useTimeslotFocus();
   const [timeslots, setTimeslots] = useState<TimeslotPeek[]>(initialTimeslots);
@@ -70,14 +77,7 @@ export function AvailabilitiesTable({
     setTimeslots((prev) => {
       const clickedSlot = prev.find((ts) => ts.id === timeslotId);
 
-      if (
-        !clickedSlot ||
-        (!adminMode &&
-          (clickedSlot.locked ||
-            clickedSlot.blocked ||
-            (clickedSlot.adminBlocked && !clickedSlot.active)))
-      )
-        return prev;
+      if (!clickedSlot || !canToggleSlot(clickedSlot)) return prev;
 
       const activeCount = prev.filter((ts) => ts.active).length;
 
@@ -104,6 +104,22 @@ export function AvailabilitiesTable({
     });
   }
 
+  function canToggleSlot(timeslot: TimeslotPeek) {
+    if (adminMode) return true;
+
+    if (restrictPastSelection) {
+      if (currentTime === null) return false;
+      if (timeslot.startingFrom.getTime() < currentTime)
+        return allowPastSelection || timeslot.active;
+    }
+
+    return (
+      !timeslot.locked &&
+      !timeslot.blocked &&
+      (!timeslot.adminBlocked || timeslot.active)
+    );
+  }
+
   const hours = Array.from(
     { length: hourLimits[1] - hourLimits[0] + 1 },
     (_, i) => hourLimits[0] + i
@@ -111,7 +127,7 @@ export function AvailabilitiesTable({
 
   const timeslotMap = new Map<string, TimeslotPeek>();
   timeslots.forEach((ts) => {
-    const dateStr = ts.startingFrom.toISOString().split('T')[0];
+    const dateStr = localDateKey(ts.startingFrom);
     const hour = ts.startingFrom.getHours();
     const key = `${dateStr}-${hour}`;
     timeslotMap.set(key, ts);
@@ -146,7 +162,7 @@ export function AvailabilitiesTable({
                   </td>
                   {WEEK_DAYS.map((day, dayIndex) => {
                     const weekDate = weekDates[dayIndex];
-                    const dateStr = weekDate.toISOString().split('T')[0];
+                    const dateStr = localDateKey(weekDate);
                     const cellKey = `${dateStr}-${hour}`;
                     const timeslot = timeslotMap.get(cellKey);
 
@@ -165,16 +181,16 @@ export function AvailabilitiesTable({
                       initialAvailability.get(timeslot.id) ?? false;
                     const isAdded = timeslot.active && !wasActive;
                     const isRemoved = !timeslot.active && wasActive;
+                    const isPast =
+                      restrictPastSelection &&
+                      currentTime !== null &&
+                      timeslot.startingFrom.getTime() < currentTime;
 
                     return (
                       <td
                         key={cellKey}
                         onClick={() =>
-                          (adminMode ||
-                            (!timeslot.locked &&
-                              !timeslot.blocked &&
-                              (!timeslot.adminBlocked || timeslot.active))) &&
-                          toggleSlot(timeslot.id)
+                          canToggleSlot(timeslot) && toggleSlot(timeslot.id)
                         }
                         title={
                           isAdded
@@ -188,7 +204,7 @@ export function AvailabilitiesTable({
                               : undefined
                         }
                         className={`border text-center min-w-[110px]
-                        ${isRemoved ? 'bg-rose-100 text-rose-800 hover:bg-rose-200 cursor-pointer dark:bg-rose-950 dark:text-rose-200 dark:hover:bg-rose-900' : adminMode ? (timeslot.active ? (conflicts[timeslot.id]?.length ? 'bg-red-600 text-white cursor-pointer' : 'bg-amber-400 text-black cursor-pointer') : 'bg-white hover:bg-gray-100 cursor-pointer') : timeslot.adminBlocked ? (timeslot.active ? 'bg-red-200 text-red-950 cursor-pointer' : 'bg-amber-200 text-amber-950 cursor-not-allowed') : timeslot.blocked ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : timeslot.locked ? 'bg-blue-500 text-white cursor-not-allowed' : timeslot.active ? 'bg-green-500 text-white cursor-pointer' : 'bg-white hover:bg-gray-100 cursor-pointer'} ${timeslot.id === focusedTimeslotId ? 'relative z-10 outline-4 outline-offset-[-4px] outline-sky-500' : ''}`}
+                        ${isRemoved ? 'bg-rose-100 text-rose-800 hover:bg-rose-200 cursor-pointer dark:bg-rose-950 dark:text-rose-200 dark:hover:bg-rose-900' : adminMode ? (timeslot.active ? (conflicts[timeslot.id]?.length ? 'bg-red-600 text-white cursor-pointer' : 'bg-amber-400 text-black cursor-pointer') : 'bg-white hover:bg-gray-100 cursor-pointer') : timeslot.adminBlocked ? (timeslot.active ? 'bg-red-200 text-red-950 cursor-pointer' : 'bg-amber-200 text-amber-950 cursor-not-allowed') : timeslot.blocked ? `bg-gray-200 text-gray-500 ${canToggleSlot(timeslot) ? 'cursor-pointer' : 'cursor-not-allowed'}` : timeslot.locked ? `bg-blue-500 text-white ${canToggleSlot(timeslot) ? 'cursor-pointer' : 'cursor-not-allowed'}` : isPast && !timeslot.active && !allowPastSelection ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : timeslot.active ? 'bg-green-500 text-white cursor-pointer' : 'bg-white hover:bg-gray-100 cursor-pointer'} ${timeslot.id === focusedTimeslotId ? 'relative z-10 outline-4 outline-offset-[-4px] outline-sky-500' : ''}`}
                       >
                         {isAdded ? (
                           <span
