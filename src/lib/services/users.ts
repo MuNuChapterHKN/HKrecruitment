@@ -30,6 +30,28 @@ export const listAllUsers = async (rid?: string) => {
     .orderBy(asc(schema.user.name));
 };
 
+export const listUsersInRecruitingSession = async (rid: string) =>
+  db
+    .select({ id: schema.user.id, name: schema.user.name })
+    .from(schema.usersToRecruitingSessions)
+    .innerJoin(
+      schema.user,
+      eq(schema.user.id, schema.usersToRecruitingSessions.userId)
+    )
+    .where(eq(schema.usersToRecruitingSessions.recruitingSessionId, rid))
+    .orderBy(asc(schema.user.name));
+
+export const listUsersForAvailability = async () =>
+  db
+    .select({
+      id: schema.user.id,
+      name: schema.user.name,
+      email: schema.user.email,
+      image: schema.user.image,
+    })
+    .from(schema.user)
+    .orderBy(asc(schema.user.name));
+
 export const findForTimeslot = async (timeslotId: string) => {
   const timeslot = await db
     .select()

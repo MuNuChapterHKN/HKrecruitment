@@ -7,12 +7,16 @@ import {
   findForUser,
   findTimeslotsWithInterviewsForUser,
 } from '@/lib/services/timeslots';
-import { submitAvailability } from '@/lib/actions/availability';
+import {
+  loadAvailabilityForAdmin,
+  submitAvailability,
+} from '@/lib/actions/availability';
 import { auth } from '@/lib/server/auth';
 import { headers } from 'next/headers';
 import { findOne } from '@/lib/services/recruitmentSessions';
 import { notFound } from 'next/navigation';
 import { AuthUserRole } from '@/lib/server/authTypes';
+import { listUsersForAvailability } from '@/lib/services/users';
 
 export type TimeslotPeek = {
   id: string;
@@ -35,11 +39,21 @@ export default async function AvailabilityPage({
   const { rid } = await params;
   const recruitmentSession = await findOne(rid);
   if (!recruitmentSession) notFound();
+  const isPlatformAdmin = user.role === AuthUserRole.Admin;
 
-  const allTimeslots = await findAll(rid);
-  const userTimeslotIds = await findForUser(user.id);
-  const lockedTimeslotIds = await findTimeslotsWithInterviewsForUser(user.id);
-  const blockedTimeslotIds = await findBlockedTimeslotsForUser(rid, user.id);
+  const [
+    allTimeslots,
+    userTimeslotIds,
+    lockedTimeslotIds,
+    blockedTimeslotIds,
+    users,
+  ] = await Promise.all([
+    findAll(rid),
+    findForUser(user.id),
+    findTimeslotsWithInterviewsForUser(user.id),
+    findBlockedTimeslotsForUser(rid, user.id),
+    isPlatformAdmin ? listUsersForAvailability() : Promise.resolve([]),
+  ]);
 
   const timeslots: TimeslotPeek[] = allTimeslots.map((ts) => ({
     id: ts.id,
@@ -52,13 +66,19 @@ export default async function AvailabilityPage({
 
   async function handleSubmit(
     slots: TimeslotPeek[],
-    allowPastChanges: boolean
+    allowPastChanges: boolean,
+    targetUserId?: string
   ) {
     'use server';
     const timeslotIds = slots
       .filter((slot) => slot.active)
       .map((slot) => slot.id);
-    return submitAvailability(rid, timeslotIds, allowPastChanges);
+    return submitAvailability(rid, timeslotIds, allowPastChanges, targetUserId);
+  }
+
+  async function handleLoadUserAvailability(targetUserId: string) {
+    'use server';
+    return loadAvailabilityForAdmin(rid, targetUserId);
   }
 
   return (
@@ -66,8 +86,16 @@ export default async function AvailabilityPage({
       <div className="space-y-6">
         <AvailabilityClient
           timeslots={timeslots}
-          isPlatformAdmin={user.role === AuthUserRole.Admin}
+          isPlatformAdmin={isPlatformAdmin}
+          currentUser={{
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            image: user.image ?? null,
+          }}
+          users={users}
           onSubmitAction={handleSubmit}
+          onLoadImpersonatedAction={handleLoadUserAvailability}
         />
       </div>
     </main>
