@@ -20,13 +20,11 @@ import type { TimeslotWithAvailability } from './AggregatedAvailabilityTable';
 
 type TimeslotDetailsDialogProps = {
   timeslot: TimeslotWithAvailability | null;
-  currentUserId: string;
   onClose: () => void;
 };
 
 export function TimeslotDetailsDialog({
   timeslot,
-  currentUserId,
   onClose,
 }: TimeslotDetailsDialogProps) {
   const { focusTimeslot } = useTimeslotFocus();
@@ -155,25 +153,12 @@ export function TimeslotDetailsDialog({
                     )}
                 </div>
                 {timeslot.adminBlocked && (
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-muted-foreground">
-                      Blocked by an administrator
-                      {timeslot.adminBlockConflict
-                        ? ': existing availability or booking requires resolution.'
-                        : '.'}
-                    </p>
-                    <Can I="read" a="BlockedTimeslotsPage">
-                      <Button asChild size="sm" variant="outline">
-                        <DashboardLink
-                          href="/availability/blocked"
-                          onClick={() => focusTimeslot(timeslot.id)}
-                        >
-                          <CalendarX className="size-4" aria-hidden="true" />
-                          View in blocked timeslots
-                        </DashboardLink>
-                      </Button>
-                    </Can>
-                  </div>
+                  <p className="text-muted-foreground">
+                    Blocked by an administrator
+                    {timeslot.adminBlockConflict
+                      ? ': existing availability or booking requires resolution.'
+                      : '.'}
+                  </p>
                 )}
               </section>
 
@@ -202,23 +187,6 @@ export function TimeslotDetailsDialog({
                         )}
                         {interviewersInMeeting.has(name) && (
                           <Badge variant="secondary">In interview</Badge>
-                        )}
-                        {timeslot.userIds[index] === currentUserId && (
-                          <Button
-                            asChild
-                            type="button"
-                            size="icon"
-                            variant="ghost"
-                            className="size-7"
-                            aria-label="Open my availability for this timeslot"
-                          >
-                            <DashboardLink
-                              href="/me/availability"
-                              onClick={() => focusTimeslot(timeslot.id)}
-                            >
-                              <Calendar className="size-4" aria-hidden="true" />
-                            </DashboardLink>
-                          </Button>
                         )}
                       </li>
                     ))}
@@ -293,25 +261,51 @@ export function TimeslotDetailsDialog({
               )}
 
               <section className="border-t pt-4">
-                <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                  <span className="font-medium">Slot ID</span>
-                  <code className="break-all font-mono text-[11px]">
-                    {timeslot.id}
-                  </code>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="size-6 shrink-0"
-                    onClick={copySlotId}
-                    aria-label={copied ? 'Slot ID copied' : 'Copy slot ID'}
-                  >
-                    {copied ? (
-                      <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                    ) : (
-                      <Copy className="size-3.5" />
-                    )}
-                  </Button>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                    <span className="font-medium">Slot ID</span>
+                    <code className="break-all font-mono text-[11px]">
+                      {timeslot.id}
+                    </code>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-6 shrink-0"
+                      onClick={copySlotId}
+                      aria-label={copied ? 'Slot ID copied' : 'Copy slot ID'}
+                    >
+                      {copied ? (
+                        <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                      ) : (
+                        <Copy className="size-3.5" />
+                      )}
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Can I="read" a="MyAvailabilityPage">
+                      <Button asChild size="sm" variant="outline">
+                        <DashboardLink
+                          href="/me/availability"
+                          onClick={() => focusTimeslot(timeslot.id)}
+                        >
+                          <Calendar className="size-4" aria-hidden="true" />
+                          My availability
+                        </DashboardLink>
+                      </Button>
+                    </Can>
+                    <Can I="read" a="BlockedTimeslotsPage">
+                      <Button asChild size="sm" variant="outline">
+                        <DashboardLink
+                          href="/availability/blocked"
+                          onClick={() => focusTimeslot(timeslot.id)}
+                        >
+                          <CalendarX className="size-4" aria-hidden="true" />
+                          Blocked timeslots
+                        </DashboardLink>
+                      </Button>
+                    </Can>
+                  </div>
                 </div>
               </section>
             </div>

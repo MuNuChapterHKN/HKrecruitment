@@ -49,12 +49,10 @@ const COLORS = {
 
 type AggregatedAvailabilityTableProps = {
   timeslots: TimeslotWithAvailability[];
-  currentUserId: string;
 };
 
 export function AggregatedAvailabilityTable({
   timeslots,
-  currentUserId,
 }: AggregatedAvailabilityTableProps) {
   const { focusedTimeslotId } = useTimeslotFocus();
   const initialTimeslot = timeslots.find(
@@ -398,7 +396,6 @@ export function AggregatedAvailabilityTable({
       </div>
       <TimeslotDetailsDialog
         timeslot={selectedTimeslot}
-        currentUserId={currentUserId}
         onClose={() => setSelectedTimeslot(null)}
       />
     </TooltipProvider>
