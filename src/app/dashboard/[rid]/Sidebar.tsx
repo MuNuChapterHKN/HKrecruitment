@@ -16,6 +16,10 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
   Avatar,
   AvatarFallback,
@@ -24,7 +28,8 @@ import {
   Can,
   DashboardLink,
 } from '@/components';
-import { ChevronUp, UserRound, Users } from 'lucide-react';
+import { ChevronUp, Monitor, Moon, Sun, UserRound, Users } from 'lucide-react';
+import { useTheme } from 'next-themes';
 import {
   AuthUser,
   AuthUserRole,
@@ -35,6 +40,7 @@ import { cn } from '@/lib/utils';
 import RecruitmentSwitcher from './RecruitmentSwitcher';
 import { RecruitingSession } from '@/db/types';
 import { LINKS } from './Sidebar.data';
+import { THEME_STORAGE_KEY } from '@/components/theme-provider';
 
 export type DashboardSidebarProps = {
   user: AuthUser;
@@ -51,6 +57,7 @@ export function DashboardSidebar({
   isPlatformAdmin,
 }: DashboardSidebarProps) {
   const { state } = useSidebar();
+  const { theme, setTheme } = useTheme();
   const initials = user.name
     .split(' ')
     .slice(0, 2)
@@ -66,6 +73,13 @@ export function DashboardSidebar({
       },
     });
   };
+
+  function handleThemeChange(value: string) {
+    setTheme(value);
+    if (value === 'system') {
+      window.localStorage.removeItem(THEME_STORAGE_KEY);
+    }
+  }
 
   return (
     <Sidebar collapsible="icon">
@@ -154,6 +168,25 @@ export function DashboardSidebar({
                 side="top"
                 className="w-(--radix-popper-anchor-width)"
               >
+                <DropdownMenuLabel>Appearance</DropdownMenuLabel>
+                <DropdownMenuRadioGroup
+                  value={theme ?? 'system'}
+                  onValueChange={handleThemeChange}
+                >
+                  <DropdownMenuRadioItem value="system">
+                    <Monitor aria-hidden="true" />
+                    System
+                  </DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="light">
+                    <Sun aria-hidden="true" />
+                    Light
+                  </DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="dark">
+                    <Moon aria-hidden="true" />
+                    Dark
+                  </DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem
                   className="text-red-700"
                   onClick={handleSignOut}

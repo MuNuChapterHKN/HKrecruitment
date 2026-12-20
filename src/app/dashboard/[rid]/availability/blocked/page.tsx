@@ -79,7 +79,7 @@ export default async function BlockedTimeslotsPage({
         <h1 className="text-2xl font-semibold tracking-tight">
           Blocked timeslots
         </h1>
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="text-muted-foreground mt-1 text-sm">
           Block timeslots for recruiters and candidates. Amber blocks have no
           conflicts; red blocks have existing availability or bookings that need
           resolution.

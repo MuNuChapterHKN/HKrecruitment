@@ -279,7 +279,7 @@ export function AvailabilityClient({
           <h1 className="text-2xl font-semibold tracking-tight">
             Interview availability
           </h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="text-muted-foreground mt-1 text-sm">
             Select your weekly availability for interviews.
           </p>
         </div>
@@ -422,7 +422,7 @@ export function AvailabilityClient({
           </div>
         )}
         <button
-          className="px-4 py-2 bg-black text-white rounded-md text-sm disabled:opacity-60"
+          className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-60"
           onClick={handleSubmit}
           disabled={isSubmitting || isLoadingTarget || !hasChanges}
         >
@@ -434,7 +434,7 @@ export function AvailabilityClient({
         </button>
 
         {!hasChanges && !isSubmitting && (
-          <p className="text-sm text-gray-500">
+          <p className="text-muted-foreground text-sm">
             Your availability is already up to date.
           </p>
         )}
