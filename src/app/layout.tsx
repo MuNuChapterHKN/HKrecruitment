@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Geist_Mono, Outfit } from 'next/font/google';
 import { Toaster } from '@/components/ui/sonner';
+import { ThemeProvider } from '@/components/theme-provider';
 
 import './globals.css';
 import { stageColors } from '@/lib/stages';
@@ -36,8 +37,10 @@ export default function RootLayout({
         className={`${outfit.variable} ${geistMono.variable} antialiased`}
         style={stageColorsVars}
       >
-        {children}
-        <Toaster />
+        <ThemeProvider>
+          {children}
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );

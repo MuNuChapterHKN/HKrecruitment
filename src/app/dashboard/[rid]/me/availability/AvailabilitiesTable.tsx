@@ -170,7 +170,7 @@ export function AvailabilitiesTable({
                       return (
                         <td
                           key={cellKey}
-                          className="border bg-gray-100 text-center min-w-[110px]"
+                          className="border bg-muted text-center min-w-[110px]"
                         >
                           -
                         </td>
@@ -204,7 +204,7 @@ export function AvailabilitiesTable({
                               : undefined
                         }
                         className={`border text-center min-w-[110px]
-                        ${isRemoved ? 'bg-rose-100 text-rose-800 hover:bg-rose-200 cursor-pointer dark:bg-rose-950 dark:text-rose-200 dark:hover:bg-rose-900' : adminMode ? (timeslot.active ? (conflicts[timeslot.id]?.length ? 'bg-red-600 text-white cursor-pointer' : 'bg-amber-400 text-black cursor-pointer') : 'bg-white hover:bg-gray-100 cursor-pointer') : timeslot.adminBlocked ? (timeslot.active ? 'bg-red-200 text-red-950 cursor-pointer' : 'bg-amber-200 text-amber-950 cursor-not-allowed') : timeslot.blocked ? `bg-gray-200 text-gray-500 ${canToggleSlot(timeslot) ? 'cursor-pointer' : 'cursor-not-allowed'}` : timeslot.locked ? `bg-blue-500 text-white ${canToggleSlot(timeslot) ? 'cursor-pointer' : 'cursor-not-allowed'}` : isPast && !timeslot.active && !allowPastSelection ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : timeslot.active ? 'bg-green-500 text-white cursor-pointer' : 'bg-white hover:bg-gray-100 cursor-pointer'} ${timeslot.id === focusedTimeslotId ? 'relative z-10 outline-4 outline-offset-[-4px] outline-sky-500' : ''}`}
+                        ${isRemoved ? 'bg-rose-100 text-rose-800 hover:bg-rose-200 cursor-pointer dark:bg-rose-950 dark:text-rose-200 dark:hover:bg-rose-900' : adminMode ? (timeslot.active ? (conflicts[timeslot.id]?.length ? 'bg-red-600 text-white cursor-pointer' : 'bg-amber-400 text-black cursor-pointer') : 'bg-background hover:bg-muted cursor-pointer') : timeslot.adminBlocked ? (timeslot.active ? 'bg-red-200 text-red-950 cursor-pointer' : 'bg-amber-200 text-amber-950 cursor-not-allowed') : timeslot.blocked ? `bg-muted text-muted-foreground ${canToggleSlot(timeslot) ? 'cursor-pointer' : 'cursor-not-allowed'}` : timeslot.locked ? `bg-blue-500 text-white ${canToggleSlot(timeslot) ? 'cursor-pointer' : 'cursor-not-allowed'}` : isPast && !timeslot.active && !allowPastSelection ? 'bg-muted text-muted-foreground cursor-not-allowed' : timeslot.active ? 'bg-green-500 text-white cursor-pointer' : 'bg-background hover:bg-muted cursor-pointer'} ${timeslot.id === focusedTimeslotId ? 'relative z-10 outline-4 outline-offset-[-4px] outline-sky-500' : ''}`}
                       >
                         {isAdded ? (
                           <span

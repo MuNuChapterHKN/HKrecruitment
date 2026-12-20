@@ -131,7 +131,7 @@ export function AggregatedAvailabilityTable({
                       return (
                         <td
                           key={cellKey}
-                          className="border bg-gray-100 text-center"
+                          className="border bg-muted text-center"
                         >
                           -
                         </td>
@@ -184,14 +184,14 @@ export function AggregatedAvailabilityTable({
                           <td
                             key={cellKey}
                             onClick={() => setSelectedTimeslot(timeslot)}
-                            className={`cursor-pointer border text-center p-2 ${blockedBy.length > 0 ? 'bg-gray-300' : 'bg-white'} ${timeslot.id === focusedTimeslotId ? 'relative z-10 outline outline-4 outline-offset-[-4px] outline-sky-500' : ''}`}
+                            className={`cursor-pointer border text-center p-2 ${blockedBy.length > 0 ? 'bg-muted' : 'bg-background'} ${timeslot.id === focusedTimeslotId ? 'relative z-10 outline outline-4 outline-offset-[-4px] outline-sky-500' : ''}`}
                           >
                             <button
                               type="button"
                               className="flex w-full cursor-pointer items-center justify-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                               aria-label={`View details for ${timeslot.startingFrom.toLocaleString('it-IT')}`}
                             >
-                              <X className="w-4 h-4 text-gray-400" />
+                              <X className="w-4 h-4 text-muted-foreground" />
                             </button>
                           </td>
                         );
@@ -203,9 +203,9 @@ export function AggregatedAvailabilityTable({
                       <div className="space-y-4 min-w-[250px]">
                         {timeslot.interviews.map((interview, idx) => (
                           <div key={idx} className="space-y-3">
-                            {idx > 0 && <hr className="border-gray-600" />}
+                            {idx > 0 && <hr className="border-border" />}
                             <div className="space-y-2">
-                              <div className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                              <div className="text-muted-foreground text-xs font-semibold uppercase tracking-wide">
                                 Interview{' '}
                                 {timeslot.interviews.length > 1
                                   ? `#${idx + 1}`
@@ -213,7 +213,7 @@ export function AggregatedAvailabilityTable({
                               </div>
                               <div className="space-y-2">
                                 <div>
-                                  <div className="text-xs text-gray-400 mb-0.5">
+                                  <div className="text-muted-foreground mb-0.5 text-xs">
                                     Applicant
                                   </div>
                                   <div className="font-semibold text-base text-white">
@@ -222,7 +222,7 @@ export function AggregatedAvailabilityTable({
                                   </div>
                                 </div>
                                 <div>
-                                  <div className="text-xs text-gray-400 mb-0.5">
+                                  <div className="text-muted-foreground mb-0.5 text-xs">
                                     Interviewers
                                   </div>
                                   <div className="space-y-0.5">
@@ -230,7 +230,7 @@ export function AggregatedAvailabilityTable({
                                       (interviewer, i) => (
                                         <div
                                           key={i}
-                                          className="text-sm text-gray-200"
+                                          className="text-sm text-foreground"
                                         >
                                           {interviewer}
                                         </div>
@@ -265,12 +265,12 @@ export function AggregatedAvailabilityTable({
                               ? 'bg-red-600 text-white'
                               : 'bg-amber-400 text-black'
                             : blockedBy.length > 0
-                              ? 'bg-gray-300'
+                              ? 'bg-muted'
                               : timeslot.totalUsers > 0
                                 ? cellColor
                                 : timeslot.interviews.length > 0
                                   ? COLORS.CELL_WITH_INTERVIEW
-                                  : 'bg-white'
+                                  : 'bg-background'
                         } ${timeslot.id === focusedTimeslotId ? 'relative z-10 outline-4 outline-offset-[-4px] outline-sky-500' : ''}`}
                       >
                         <button
@@ -341,11 +341,11 @@ export function AggregatedAvailabilityTable({
                                         className="space-y-3"
                                       >
                                         {idx > 0 && (
-                                          <hr className="border-gray-600" />
+                                          <hr className="border-border" />
                                         )}
 
                                         <div className="space-y-2">
-                                          <div className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                                          <div className="text-muted-foreground text-xs font-semibold uppercase tracking-wide">
                                             Blocked
                                             {isIndirectlyBlocked
                                               ? ' (due to adjacent block)'
@@ -354,7 +354,7 @@ export function AggregatedAvailabilityTable({
                                               ? ` #${idx + 1}`
                                               : ''}
                                           </div>
-                                          <div className="text-xs text-gray-300">
+                                          <div className="text-muted-foreground text-xs">
                                             Reserved until the interview is
                                             confirmed, to avoid overbooking. In
                                             order to unlock it, go to the
@@ -363,7 +363,7 @@ export function AggregatedAvailabilityTable({
                                             interviewers.
                                           </div>
                                           <div>
-                                            <div className="text-xs text-gray-400 mb-0.5">
+                                            <div className="text-muted-foreground mb-0.5 text-xs">
                                               Applicant
                                             </div>
                                             <div className="font-semibold text-base text-white">
