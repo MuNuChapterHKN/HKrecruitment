@@ -83,14 +83,19 @@ export function TimeslotDetailsDialog({
             <DialogHeader>
               <DialogTitle>Timeslot details</DialogTitle>
               <DialogDescription>
-                {timeslot.startingFrom.toLocaleString('it-IT', {
+                {timeslot.startingFrom.toLocaleDateString('it-IT', {
                   weekday: 'long',
                   day: 'numeric',
                   month: 'long',
                   year: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
+                })}{' '}
+                dalle ore{' '}
+                <span className="tabular-nums">
+                  {timeslot.startingFrom.toLocaleTimeString('it-IT', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </span>
               </DialogDescription>
             </DialogHeader>
 

@@ -2,7 +2,7 @@
 
 import { TimeslotPeek } from './page';
 import { useState, useEffect } from 'react';
-import { Calendar, Lock } from 'lucide-react';
+import { Calendar, Lock, Minus, Plus } from 'lucide-react';
 import {
   Tooltip,
   TooltipContent,
@@ -37,6 +37,9 @@ export function AvailabilitiesTable({
   const [hourLimits, setHourLimits] = useState<[number, number]>([9, 20]);
   const focusedTimeslot = timeslots.find(
     (timeslot) => timeslot.id === focusedTimeslotId
+  );
+  const initialAvailability = new Map(
+    initialTimeslots.map((timeslot) => [timeslot.id, timeslot.active])
   );
   const calendar = useWeeklyCalendar(timeslots, focusedTimeslot?.startingFrom);
   const { weekDates, today } = calendar;
@@ -138,7 +141,7 @@ export function AvailabilitiesTable({
             <tbody>
               {hours.map((hour) => (
                 <tr key={hour}>
-                  <td className="p-2 border min-w-[60px]">
+                  <td className="p-2 border min-w-[60px] text-center tabular-nums">
                     {hour.toString().padStart(2, '0')}:00
                   </td>
                   {WEEK_DAYS.map((day, dayIndex) => {
@@ -158,6 +161,12 @@ export function AvailabilitiesTable({
                       );
                     }
 
+                    const wasActive =
+                      initialAvailability.get(timeslot.id) ?? false;
+                    const isAdded = !adminMode && timeslot.active && !wasActive;
+                    const isRemoved =
+                      !adminMode && !timeslot.active && wasActive;
+
                     return (
                       <td
                         key={cellKey}
@@ -168,10 +177,31 @@ export function AvailabilitiesTable({
                               (!timeslot.adminBlocked || timeslot.active))) &&
                           toggleSlot(timeslot.id)
                         }
+                        title={
+                          isAdded
+                            ? 'This slot will be added when you save.'
+                            : isRemoved
+                              ? 'This slot will be removed when you save.'
+                              : undefined
+                        }
                         className={`border text-center min-w-[110px]
-                        ${adminMode ? (timeslot.active ? (conflicts[timeslot.id]?.length ? 'bg-red-600 text-white cursor-pointer' : 'bg-amber-400 text-black cursor-pointer') : 'bg-white hover:bg-gray-100 cursor-pointer') : timeslot.adminBlocked ? (timeslot.active ? 'bg-red-200 text-red-950 cursor-pointer' : 'bg-amber-200 text-amber-950 cursor-not-allowed') : timeslot.blocked ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : timeslot.locked ? 'bg-blue-500 text-white cursor-not-allowed' : timeslot.active ? 'bg-green-500 text-white cursor-pointer' : 'bg-white hover:bg-gray-100 cursor-pointer'} ${timeslot.id === focusedTimeslotId ? 'relative z-10 outline outline-4 outline-offset-[-4px] outline-sky-500' : ''}`}
+                        ${adminMode ? (timeslot.active ? (conflicts[timeslot.id]?.length ? 'bg-red-600 text-white cursor-pointer' : 'bg-amber-400 text-black cursor-pointer') : 'bg-white hover:bg-gray-100 cursor-pointer') : isRemoved ? 'bg-rose-100 text-rose-800 hover:bg-rose-200 cursor-pointer dark:bg-rose-950 dark:text-rose-200 dark:hover:bg-rose-900' : timeslot.adminBlocked ? (timeslot.active ? 'bg-red-200 text-red-950 cursor-pointer' : 'bg-amber-200 text-amber-950 cursor-not-allowed') : timeslot.blocked ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : timeslot.locked ? 'bg-blue-500 text-white cursor-not-allowed' : timeslot.active ? 'bg-green-500 text-white cursor-pointer' : 'bg-white hover:bg-gray-100 cursor-pointer'} ${timeslot.id === focusedTimeslotId ? 'relative z-10 outline-4 outline-offset-[-4px] outline-sky-500' : ''}`}
                       >
-                        {adminMode ? (
+                        {isAdded ? (
+                          <span
+                            className="inline-flex items-center justify-center"
+                            aria-label="Slot to add"
+                          >
+                            <Plus className="size-4" aria-hidden="true" />
+                          </span>
+                        ) : isRemoved ? (
+                          <span
+                            className="inline-flex items-center justify-center"
+                            aria-label="Slot to remove"
+                          >
+                            <Minus className="size-4" aria-hidden="true" />
+                          </span>
+                        ) : adminMode ? (
                           timeslot.active ? (
                             <Tooltip>
                               <TooltipTrigger asChild>

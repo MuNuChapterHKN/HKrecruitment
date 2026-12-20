@@ -119,7 +119,7 @@ export function AggregatedAvailabilityTable({
             <tbody>
               {hours.map((hour) => (
                 <tr key={hour}>
-                  <td className="p-2 border min-w-[60px]">
+                  <td className="p-2 border min-w-[60px] text-center tabular-nums">
                     {hour.toString().padStart(2, '0')}:00
                   </td>
                   {WEEK_DAYS.map((_, dayIndex) => {
