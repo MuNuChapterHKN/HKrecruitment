@@ -8,6 +8,7 @@ import {
   Users,
   FileText,
   CalendarX,
+  CalendarRange,
 } from 'lucide-react';
 
 type SidebarLink = {
@@ -49,6 +50,12 @@ export const LINKS: Record<string, { links: SidebarLink[] }> = {
         href: '/availability/blocked',
         icon: <CalendarX />,
         subject: 'BlockedTimeslotsPage',
+      },
+      {
+        label: 'Timeslot Management',
+        href: '/timeslots',
+        icon: <CalendarRange />,
+        subject: 'TimeslotManagementPage',
       },
       {
         label: 'Upcoming Interviews',

@@ -15,6 +15,7 @@ export type AppSubject =
   | 'TemplatesPage'
   | 'AvailabilityOverviewPage'
   | 'BlockedTimeslotsPage'
+  | 'TimeslotManagementPage'
   | 'CandidatesPage'
   | 'CandidateDetailsPage'
   | 'MembersPage'
@@ -70,6 +71,7 @@ export function defineAbilityFor<T extends object>(user: UserLike<T>) {
 
   if (role === 'admin') {
     can('read', 'BlockedTimeslotsPage');
+    can('read', 'TimeslotManagementPage');
     can('manage', 'BlockedTimeslotsActions');
     can('read', 'MembersPage');
     can('manage', 'MembersActions');
