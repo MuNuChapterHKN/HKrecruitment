@@ -1,12 +1,14 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { LoaderCircle, Pencil, X } from 'lucide-react';
+import { ExternalLink, LoaderCircle, Pencil, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DashboardLink } from '@/components/dashboard/DashboardLink';
+import { useTimeslotFocus } from '@/components/dashboard/TimeslotFocusProvider';
 import { formatItalianDate, formatItalianDateTime } from '@/lib/date';
 import {
   checkMissingTimeslots,
@@ -38,10 +40,15 @@ export function TimeslotManagementClient({
   initialMissing: Date[];
 }) {
   const router = useRouter();
+  const { focusTimeslot, getRangeDraft, saveRangeDraft, clearRangeDraft } =
+    useTimeslotFocus();
+  const savedRangeDraft = getRangeDraft(rid);
   const [values, setValues] = useState<FormValues>({
-    ...currentRange,
-    startHour: String(currentRange.startHour),
-    endHour: String(currentRange.endHour),
+    ...(savedRangeDraft?.values ?? currentRange),
+    startHour: String(
+      savedRangeDraft?.values.startHour ?? currentRange.startHour
+    ),
+    endHour: String(savedRangeDraft?.values.endHour ?? currentRange.endHour),
   });
   const rangeMatchesCurrent =
     values.startDate === currentRange.startDate &&
@@ -49,7 +56,9 @@ export function TimeslotManagementClient({
     values.startHour === String(currentRange.startHour) &&
     values.endHour === String(currentRange.endHour);
   const [preview, setPreview] = useState<Preview | null>(null);
-  const [isEditingRange, setIsEditingRange] = useState(false);
+  const [isEditingRange, setIsEditingRange] = useState(
+    savedRangeDraft?.isEditing ?? false
+  );
   const [error, setError] = useState('');
   const [isPending, startTransition] = useTransition();
   const [isApplying, startApplyTransition] = useTransition();
@@ -103,9 +112,35 @@ export function TimeslotManagementClient({
   }
 
   function updateValue(field: keyof FormValues, value: string) {
-    setValues((current) => ({ ...current, [field]: value }));
+    setValues((current) => {
+      const next = { ...current, [field]: value };
+      saveRangeDraft(rid, {
+        values: {
+          startDate: next.startDate,
+          endDate: next.endDate,
+          startHour: Number(next.startHour),
+          endHour: Number(next.endHour),
+        },
+        isEditing: true,
+      });
+      return next;
+    });
     setPreview(null);
     setError('');
+  }
+
+  function toggleRangeEditor() {
+    const nextIsEditing = !isEditingRange;
+    setIsEditingRange(nextIsEditing);
+    saveRangeDraft(rid, {
+      values: {
+        startDate: values.startDate,
+        endDate: values.endDate,
+        startHour: Number(values.startHour),
+        endHour: Number(values.endHour),
+      },
+      isEditing: nextIsEditing,
+    });
   }
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -148,6 +183,7 @@ export function TimeslotManagementClient({
           return;
         }
         setPreview(null);
+        clearRangeDraft(rid);
         toast.success(
           `Timeslot range updated: ${result.additionCount} added, ${result.removalCount} removed.`
         );
@@ -284,7 +320,7 @@ export function TimeslotManagementClient({
               type="button"
               variant="outline"
               aria-expanded={isEditingRange}
-              onClick={() => setIsEditingRange((current) => !current)}
+              onClick={toggleRangeEditor}
             >
               {isEditingRange ? (
                 <X className="size-4" aria-hidden="true" />
@@ -469,12 +505,32 @@ export function TimeslotManagementClient({
                               key={slot.id}
                               className="rounded-md bg-muted/40 p-2"
                             >
-                              <time
-                                dateTime={slot.startingFrom.toISOString()}
-                                className="text-sm font-medium"
-                              >
-                                {formatItalianDateTime(slot.startingFrom)}
-                              </time>
+                              <div className="flex items-center justify-between gap-2">
+                                <time
+                                  dateTime={slot.startingFrom.toISOString()}
+                                  className="text-sm font-medium"
+                                >
+                                  {formatItalianDateTime(slot.startingFrom)}
+                                </time>
+                                <Button
+                                  asChild
+                                  type="button"
+                                  size="icon"
+                                  variant="ghost"
+                                  className="size-7 shrink-0"
+                                  aria-label="View conflict in availability overview"
+                                >
+                                  <DashboardLink
+                                    href="/availability"
+                                    onClick={() => focusTimeslot(slot.id)}
+                                  >
+                                    <ExternalLink
+                                      className="size-3.5"
+                                      aria-hidden="true"
+                                    />
+                                  </DashboardLink>
+                                </Button>
+                              </div>
                               <p className="mt-1 break-all font-mono text-[11px] text-muted-foreground">
                                 {slot.id}
                               </p>

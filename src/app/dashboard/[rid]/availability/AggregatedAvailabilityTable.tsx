@@ -10,6 +10,7 @@ import {
 import { X, Calendar, Calendars, Lock } from 'lucide-react';
 import { getMeetingLink } from '@/lib/utils';
 import { DashboardLink } from '@/components/dashboard/DashboardLink';
+import { useTimeslotFocus } from '@/components/dashboard/TimeslotFocusProvider';
 import {
   WEEK_DAYS,
   WeeklyCalendarDayHeader,
@@ -52,6 +53,10 @@ type AggregatedAvailabilityTableProps = {
 export function AggregatedAvailabilityTable({
   timeslots,
 }: AggregatedAvailabilityTableProps) {
+  const { focusedTimeslotId } = useTimeslotFocus();
+  const initialTimeslot = timeslots.find(
+    (timeslot) => timeslot.id === focusedTimeslotId
+  );
   const [selectedTimeslot, setSelectedTimeslot] =
     useState<TimeslotWithAvailability | null>(null);
   const hourLimits: [number, number] = useMemo(() => {
@@ -71,7 +76,7 @@ export function AggregatedAvailabilityTable({
     return [minHour, maxHour];
   }, [timeslots]);
 
-  const calendar = useWeeklyCalendar(timeslots);
+  const calendar = useWeeklyCalendar(timeslots, initialTimeslot?.startingFrom);
   const { weekDates, today } = calendar;
 
   const hours = Array.from(
@@ -177,7 +182,7 @@ export function AggregatedAvailabilityTable({
                           <td
                             key={cellKey}
                             onClick={() => setSelectedTimeslot(timeslot)}
-                            className={`cursor-pointer border text-center p-2 ${blockedBy.length > 0 ? 'bg-gray-300' : 'bg-white'}`}
+                            className={`cursor-pointer border text-center p-2 ${blockedBy.length > 0 ? 'bg-gray-300' : 'bg-white'} ${timeslot.id === focusedTimeslotId ? 'relative z-10 outline outline-4 outline-offset-[-4px] outline-sky-500' : ''}`}
                           >
                             <button
                               type="button"
@@ -264,7 +269,7 @@ export function AggregatedAvailabilityTable({
                                 : timeslot.interviews.length > 0
                                   ? COLORS.CELL_WITH_INTERVIEW
                                   : 'bg-white'
-                        }`}
+                        } ${timeslot.id === focusedTimeslotId ? 'relative z-10 outline outline-4 outline-offset-[-4px] outline-sky-500' : ''}`}
                       >
                         <button
                           type="button"

@@ -33,7 +33,10 @@ function mondayOf(date: Date) {
   return monday;
 }
 
-export function useWeeklyCalendar(timeslots: { startingFrom: Date }[]) {
+export function useWeeklyCalendar(
+  timeslots: { startingFrom: Date }[],
+  initialDate?: Date
+) {
   const [today, setToday] = useState(() => new Date());
   const [requestedWeek, setRequestedWeek] = useState<string | null>(null);
 
@@ -76,7 +79,9 @@ export function useWeeklyCalendar(timeslots: { startingFrom: Date }[]) {
   const weekKeys = Array.from(weeks.keys()).sort();
   const defaultWeek = timeslotWeeks.has(todayWeekKey)
     ? todayWeekKey
-    : (Array.from(timeslotWeeks.keys()).sort()[0] ?? todayWeekKey);
+    : initialDate && timeslotWeeks.has(localDateKey(mondayOf(initialDate)))
+      ? localDateKey(mondayOf(initialDate))
+      : (Array.from(timeslotWeeks.keys()).sort()[0] ?? todayWeekKey);
   const selectedWeek =
     requestedWeek && weeks.has(requestedWeek) ? requestedWeek : defaultWeek;
   const weekStart = weeks.get(selectedWeek) ?? todayWeek;
