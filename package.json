@@ -13,7 +13,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint src scripts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "pretty": "prettier --check \"src/**/*\" \"scripts/**/*.{ts,mjs,js}\" \"*.{ts,mjs,js}\" \"messages/**/*.json\"",
     "check": "pnpm lint && pnpm typecheck && pnpm pretty",
     "pretty:fix": "prettier --write \"src/**/*\" \"scripts/**/*.{ts,mjs,js}\" \"*.{ts,mjs,js}\" \"messages/**/*.json\"",
