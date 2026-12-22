@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:pseudo": "I18N_PSEUDO=1 pnpm dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint src scripts",
