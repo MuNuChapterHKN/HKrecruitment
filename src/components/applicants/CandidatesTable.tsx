@@ -17,7 +17,7 @@ import { getStageColor, stageKeysLabel } from '@/lib/stages';
 import { useTranslations } from 'next-intl';
 import { areaLabelKeys } from '@/lib/areas';
 import { cn } from '@/lib/utils';
-import { formatItalianDate } from '@/lib/date';
+import { formatDate } from '@/lib/date';
 import { ArchiveButton } from './ArchiveButton';
 
 const features = tableFeatures({
@@ -32,7 +32,7 @@ const DEFAULT_SORTING: SortingState = [{ id: 'applied', desc: true }];
 
 function formatApplied(createdAt: Applicant['createdAt']) {
   if (!createdAt) return '';
-  return formatItalianDate(new Date(createdAt));
+  return formatDate(new Date(createdAt));
 }
 
 export function CandidatesTable({

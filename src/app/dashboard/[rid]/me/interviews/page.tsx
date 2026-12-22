@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { formatDateTime } from '@/lib/date';
 import { FileText, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { headers } from 'next/headers';
@@ -13,15 +14,6 @@ import { getApplicantById } from '@/lib/services/applicants';
 import { findOne } from '@/lib/services/interviews';
 
 const googleDocumentBaseUrl = 'https://docs.google.com/document/d/';
-
-const dateTimeFormatter = new Intl.DateTimeFormat('it-IT', {
-  timeZone: 'Europe/Rome',
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-});
 
 export default async function UpcomingInterviewsPage({
   params,
@@ -110,7 +102,7 @@ export default async function UpcomingInterviewsPage({
             <div className="mt-2 space-y-2">
               <p>
                 <strong>{tMessages('date')}</strong>{' '}
-                {dateTimeFormatter.format(interview.startingFrom)}
+                {formatDateTime(interview.startingFrom, 'Europe/Rome')}
               </p>
 
               <p>

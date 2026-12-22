@@ -28,7 +28,7 @@ import { requirePageAccess } from '@/lib/helpers/pageAuthorization';
 import { abilityForUserInSession } from '@/lib/abilities/server';
 import { notFound } from 'next/navigation';
 import { CandidateDocuments } from './CandidateDocuments';
-import { formatItalianDate } from '@/lib/date';
+import { formatDate } from '@/lib/date';
 
 export default async function CandidateDetailsPage({
   params,
@@ -320,7 +320,7 @@ export default async function CandidateDetailsPage({
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {applicant.createdAt
-                ? formatItalianDate(new Date(applicant.createdAt))
+                ? formatDate(new Date(applicant.createdAt))
                 : ''}
             </p>
           </div>

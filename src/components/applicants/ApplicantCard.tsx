@@ -3,7 +3,7 @@ import { DashboardLink } from '@/components/dashboard/DashboardLink';
 import { stageKeysLabel, getStageColor } from '@/lib/stages';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
-import { formatItalianDate } from '@/lib/date';
+import { formatDate } from '@/lib/date';
 import { ArchiveButton } from './ArchiveButton';
 
 export function ApplicantCard({
@@ -52,7 +52,7 @@ export function ApplicantCard({
           <div className="text-sm text-muted-foreground">{applicant.email}</div>
           <div className="text-xs text-muted-foreground pt-1">
             {applicant.createdAt
-              ? formatItalianDate(new Date(applicant.createdAt))
+              ? formatDate(new Date(applicant.createdAt))
               : ''}
           </div>
         </div>

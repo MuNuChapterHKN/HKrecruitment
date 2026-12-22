@@ -1,5 +1,5 @@
 'use client';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import {
   CartesianGrid,
   Bar,
@@ -22,6 +22,7 @@ type ActivityChartProps = {
 
 export function ActivityChart({ activity }: ActivityChartProps) {
   const tMessages = useTranslations('Dashboard');
+  const format = useFormatter();
   const chartConfig = {
     count: {
       label: tMessages('applicantsChartLabel'),
@@ -41,10 +42,7 @@ export function ActivityChart({ activity }: ActivityChartProps) {
   const formatted = activity.map((p) => ({
     date: p.date,
     count: p.count,
-    label: new Intl.DateTimeFormat('it-IT', {
-      day: 'numeric',
-      month: 'short',
-    }).format(new Date(p.date)),
+    label: format.dateTime(new Date(p.date), 'shortDate'),
   }));
   const today = new Date();
   today.setHours(0, 0, 0, 0);

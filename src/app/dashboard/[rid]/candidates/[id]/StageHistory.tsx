@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui';
 import { stageKeysLabel } from '@/lib/stages';
 import type { ApplicationStage } from '@/db/types';
-import { formatItalianDateTime } from '@/lib/date';
+import { formatDateTime } from '@/lib/date';
 
 type StageHistoryItem = {
   id: string;
@@ -55,12 +55,12 @@ export function StageHistory({ history }: StageHistoryProps) {
               <div className="text-sm text-muted-foreground space-y-1">
                 <div>
                   <span className="font-medium">{tMessages('created')}</span>{' '}
-                  {formatItalianDateTime(new Date(item.createdAt))}
+                  {formatDateTime(new Date(item.createdAt))}
                 </div>
                 {item.deletedAt && (
                   <div>
                     <span className="font-medium">{tMessages('deleted')}</span>{' '}
-                    {formatItalianDateTime(new Date(item.deletedAt))}
+                    {formatDateTime(new Date(item.deletedAt))}
                   </div>
                 )}
                 <div>

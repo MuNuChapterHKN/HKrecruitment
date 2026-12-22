@@ -6,7 +6,7 @@ import { ExternalLink, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
-import { formatItalianDateTime } from '@/lib/date';
+import { formatDateTime } from '@/lib/date';
 import { DocumentQrScanner } from './DocumentQrScanner';
 
 type DocumentKind = 'cv' | 'sp';
@@ -147,9 +147,7 @@ export function CandidateDocuments({
                         {checkUpdate && (
                           <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">
                             {t.rich('lastUpdated', {
-                              date: formatItalianDateTime(
-                                checkUpdate.updatedAt
-                              ),
+                              date: formatDateTime(checkUpdate.updatedAt),
                               user: checkUpdate.updatedBy,
                               time: (chunks) => (
                                 <time

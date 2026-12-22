@@ -1,5 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
+import { formatDateTime } from '@/lib/date';
 import { useMemo, useState } from 'react';
 import {
   Tooltip,
@@ -12,7 +13,6 @@ import { getMeetingLink } from '@/lib/utils';
 import { DashboardLink } from '@/components/dashboard/DashboardLink';
 import { useTimeslotFocus } from '@/components/dashboard/TimeslotFocusProvider';
 import {
-  WEEK_DAYS,
   localDateKey,
   WeeklyCalendarDayHeader,
   WeeklyCalendarNavigation,
@@ -105,13 +105,12 @@ export function AggregatedAvailabilityTable({
             <thead>
               <tr>
                 <th className="p-2 border min-w-[60px]">{tMessages('hour')}</th>
-                {WEEK_DAYS.map((day, index) => (
-                  <th className="p-2 border min-w-[110px]" key={day}>
-                    <WeeklyCalendarDayHeader
-                      day={day}
-                      date={weekDates[index]}
-                      today={today}
-                    />
+                {weekDates.map((date) => (
+                  <th
+                    className="p-2 border min-w-[110px]"
+                    key={localDateKey(date)}
+                  >
+                    <WeeklyCalendarDayHeader date={date} today={today} />
                   </th>
                 ))}
               </tr>
@@ -123,8 +122,7 @@ export function AggregatedAvailabilityTable({
                     {hour.toString().padStart(2, '0')}
                     :00{' '}
                   </td>
-                  {WEEK_DAYS.map((_, dayIndex) => {
-                    const weekDate = weekDates[dayIndex];
+                  {weekDates.map((weekDate) => {
                     const dateStr = localDateKey(weekDate);
                     const cellKey = `${dateStr}-${hour}`;
                     const timeslot = timeslotMap.get(cellKey);
@@ -192,9 +190,7 @@ export function AggregatedAvailabilityTable({
                               type="button"
                               className="flex w-full cursor-pointer items-center justify-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                               aria-label={tMessages('viewDetailsFor', {
-                                name: timeslot.startingFrom.toLocaleString(
-                                  'it-IT'
-                                ),
+                                name: formatDateTime(timeslot.startingFrom),
                               })}
                             >
                               <X className="w-4 h-4 text-muted-foreground" />
@@ -285,7 +281,7 @@ export function AggregatedAvailabilityTable({
                           type="button"
                           className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                           aria-label={tMessages('viewDetailsFor', {
-                            name: timeslot.startingFrom.toLocaleString('it-IT'),
+                            name: formatDateTime(timeslot.startingFrom),
                           })}
                         >
                           {timeslot.adminBlocked && (

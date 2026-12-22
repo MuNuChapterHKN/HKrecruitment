@@ -10,7 +10,6 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import {
-  WEEK_DAYS,
   localDateKey,
   WeeklyCalendarDayHeader,
   WeeklyCalendarNavigation,
@@ -144,13 +143,12 @@ export function AvailabilitiesTable({
             <thead>
               <tr>
                 <th className="p-2 border min-w-[60px]">{tMessages('hour')}</th>
-                {WEEK_DAYS.map((day, index) => (
-                  <th className="p-2 border min-w-[110px]" key={day}>
-                    <WeeklyCalendarDayHeader
-                      day={day}
-                      date={weekDates[index]}
-                      today={today}
-                    />
+                {weekDates.map((date) => (
+                  <th
+                    className="p-2 border min-w-[110px]"
+                    key={localDateKey(date)}
+                  >
+                    <WeeklyCalendarDayHeader date={date} today={today} />
                   </th>
                 ))}
               </tr>
@@ -162,8 +160,7 @@ export function AvailabilitiesTable({
                     {hour.toString().padStart(2, '0')}
                     :00{' '}
                   </td>
-                  {WEEK_DAYS.map((day, dayIndex) => {
-                    const weekDate = weekDates[dayIndex];
+                  {weekDates.map((weekDate) => {
                     const dateStr = localDateKey(weekDate);
                     const cellKey = `${dateStr}-${hour}`;
                     const timeslot = timeslotMap.get(cellKey);

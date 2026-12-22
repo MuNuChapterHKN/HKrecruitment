@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DashboardLink } from '@/components/dashboard/DashboardLink';
 import { useTimeslotFocus } from '@/components/dashboard/TimeslotFocusProvider';
-import { formatItalianDate, formatItalianDateTime } from '@/lib/date';
+import { formatDate, formatDateTime } from '@/lib/date';
 import {
   checkMissingTimeslots,
   applyTimeslotRange,
@@ -213,11 +213,9 @@ export function TimeslotManagementClient({
               {tMessages('dateRange')}
             </p>
             <p className="mt-1 font-medium">
-              {formatItalianDate(
-                new Date(`${currentRange.startDate}T00:00:00`)
-              )}
+              {formatDate(new Date(`${currentRange.startDate}T00:00:00`))}
               {' – '}
-              {formatItalianDate(new Date(`${currentRange.endDate}T00:00:00`))}
+              {formatDate(new Date(`${currentRange.endDate}T00:00:00`))}
             </p>
           </div>
           <div>
@@ -307,7 +305,7 @@ export function TimeslotManagementClient({
                     className="text-sm"
                   >
                     <time dateTime={date.toISOString()}>
-                      {formatItalianDateTime(date)}
+                      {formatDateTime(date)}
                     </time>
                   </li>
                 ))}
@@ -531,7 +529,7 @@ export function TimeslotManagementClient({
                                   dateTime={slot.startingFrom.toISOString()}
                                   className="text-sm font-medium"
                                 >
-                                  {formatItalianDateTime(slot.startingFrom)}
+                                  {formatDateTime(slot.startingFrom)}
                                 </time>
                                 <Button
                                   asChild

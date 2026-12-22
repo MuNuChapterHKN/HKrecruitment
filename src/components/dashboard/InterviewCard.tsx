@@ -2,7 +2,7 @@
 import { useTranslations } from 'next-intl';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui';
 import { getMeetingLink } from '@/lib/utils';
-import { formatItalianDateTime } from '@/lib/date';
+import { formatDateTime } from '@/lib/date';
 
 type Interviewer = {
   id: string;
@@ -51,7 +51,7 @@ export function InterviewCard({
       >
         <div className="flex items-start gap-2">
           <span className={labelClass}>{tMessages('dateTime')}</span>
-          <span>{formatItalianDateTime(new Date(interview.startingFrom))}</span>
+          <span>{formatDateTime(new Date(interview.startingFrom))}</span>
         </div>
         <div className="flex items-start gap-2">
           <span className={labelClass}>{tMessages('status')}</span>

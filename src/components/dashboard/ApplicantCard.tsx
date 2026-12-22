@@ -2,7 +2,7 @@ import { Avatar, AvatarFallback } from '@/components/ui';
 import { useTranslations } from 'next-intl';
 import { getStageColor, stageKeysLabel } from '@/lib/stages';
 import type { Applicant } from '@/db/types';
-import { formatItalianDate } from '@/lib/date';
+import { formatDate } from '@/lib/date';
 
 type ApplicantCardProps = {
   applicant: Applicant;
@@ -43,7 +43,7 @@ export function ApplicantCard({ applicant }: ApplicantCardProps) {
         </div>
         {applicant.createdAt && (
           <span className="text-xs text-muted-foreground tabular-nums">
-            {formatItalianDate(new Date(applicant.createdAt))}
+            {formatDate(new Date(applicant.createdAt))}
           </span>
         )}
       </div>

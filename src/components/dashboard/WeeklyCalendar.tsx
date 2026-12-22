@@ -1,5 +1,5 @@
 'use client';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,16 +8,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-
-export const WEEK_DAYS = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-] as const;
 
 export function localDateKey(date: Date) {
   return [
@@ -86,7 +76,7 @@ export function useWeeklyCalendar(
     requestedWeek && weeks.has(requestedWeek) ? requestedWeek : defaultWeek;
   const weekStart = weeks.get(selectedWeek) ?? todayWeek;
   const selectedIndex = weekKeys.indexOf(selectedWeek);
-  const weekDates = WEEK_DAYS.map((_, index) => {
+  const weekDates = Array.from({ length: 7 }, (_, index) => {
     const date = new Date(weekStart);
     date.setDate(weekStart.getDate() + index);
     return date;
@@ -125,6 +115,8 @@ export function WeeklyCalendarNavigation({
   goToToday,
 }: WeeklyCalendarNavigationProps) {
   const tMessages = useTranslations('Calendar');
+  const format = useFormatter();
+
   return (
     <div className="flex items-center justify-center gap-2">
       <Button
@@ -139,16 +131,9 @@ export function WeeklyCalendarNavigation({
         <ChevronLeft className="size-4" />
       </Button>
       <span className="min-w-[200px] text-center text-sm font-medium">
-        {weekDates[0].toLocaleDateString('it-IT', {
-          month: 'short',
-          day: 'numeric',
-        })}{' '}
-        {'-'}{' '}
-        {weekDates[6].toLocaleDateString('it-IT', {
-          month: 'short',
-          day: 'numeric',
-          year: 'numeric',
-        })}
+        {format.dateTime(weekDates[0], 'shortDate')}
+        {' – '}
+        {format.dateTime(weekDates[6], 'calendarRangeEnd')}
       </span>
       <Button
         type="button"
@@ -176,24 +161,20 @@ export function WeeklyCalendarNavigation({
 }
 
 export function WeeklyCalendarDayHeader({
-  day,
   date,
   today,
 }: {
-  day: string;
   date: Date;
   today: Date;
 }) {
   const tMessages = useTranslations('Calendar');
-  const dateLabel = date.toLocaleDateString('it-IT', {
-    month: 'short',
-    day: 'numeric',
-  });
+  const format = useFormatter();
+  const dateLabel = format.dateTime(date, 'shortDate');
   const isToday = localDateKey(date) === localDateKey(today);
 
   return (
     <>
-      <div>{day}</div>
+      <div>{format.dateTime(date, 'weekday')}</div>
       <div className="text-xs font-normal text-muted-foreground">
         {isToday ? (
           <Tooltip>

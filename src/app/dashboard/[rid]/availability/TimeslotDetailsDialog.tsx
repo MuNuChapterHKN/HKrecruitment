@@ -1,5 +1,6 @@
 'use client';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
+import { formatTime } from '@/lib/date';
 import { useEffect, useRef, useState } from 'react';
 import { Calendar, CalendarX, Check, Copy } from 'lucide-react';
 import { toast } from 'sonner';
@@ -28,6 +29,7 @@ export function TimeslotDetailsDialog({
   onClose,
 }: TimeslotDetailsDialogProps) {
   const tMessages = useTranslations('Availability');
+  const format = useFormatter();
   const { focusTimeslot } = useTimeslotFocus();
   const [copied, setCopied] = useState(false);
   const resetCopyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -83,16 +85,8 @@ export function TimeslotDetailsDialog({
               <DialogTitle>{tMessages('timeslotDetails')}</DialogTitle>
               <DialogDescription>
                 {tMessages.rich('timeslotDateTime', {
-                  date: timeslot.startingFrom.toLocaleDateString('it-IT', {
-                    weekday: 'long',
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  }),
-                  timeValue: timeslot.startingFrom.toLocaleTimeString('it-IT', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  }),
+                  date: format.dateTime(timeslot.startingFrom, 'fullDate'),
+                  timeValue: formatTime(timeslot.startingFrom),
                   time: (chunks) => (
                     <span className="tabular-nums">{chunks}</span>
                   ),
