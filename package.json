@@ -11,11 +11,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint src",
+    "lint": "eslint src scripts",
     "typecheck": "tsc --noEmit",
-    "pretty": "prettier --check \"src/**/*\" \"*.{ts,mjs,js}\"",
+    "pretty": "prettier --check \"src/**/*\" \"scripts/**/*.{ts,mjs,js}\" \"*.{ts,mjs,js}\" \"messages/**/*.json\"",
     "check": "pnpm lint && pnpm typecheck && pnpm pretty",
-    "pretty:fix": "prettier --write \"src/**/*\" \"*.{ts,mjs,js}\"",
+    "pretty:fix": "prettier --write \"src/**/*\" \"scripts/**/*.{ts,mjs,js}\" \"*.{ts,mjs,js}\" \"messages/**/*.json\"",
     "db:push": "drizzle-kit push",
     "db:gen": "drizzle-kit generate",
     "db:migrate": "node scripts/migrate.mjs",
@@ -23,7 +23,9 @@
     "db:reset": "pnpm dlx tsx src/db/reset.ts",
     "prepare": "husky",
     "test": "vitest run",
-    "i18n:scan": "node scripts/i18n-scan.mjs"
+    "i18n:scan": "node scripts/i18n-scan.mjs",
+    "i18n:validate": "node scripts/i18n-scan.mjs --validate --strict",
+    "check:full": "pnpm check && pnpm i18n:validate && pnpm test && pnpm build"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs}": [
