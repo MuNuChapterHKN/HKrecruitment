@@ -25,7 +25,8 @@
     "test": "vitest run",
     "i18n:scan": "node scripts/i18n-scan.mjs",
     "i18n:validate": "node scripts/i18n-scan.mjs --validate --strict",
-    "check:full": "pnpm check && pnpm i18n:validate && pnpm test && pnpm build"
+    "check:push": "pnpm check && pnpm i18n:validate && pnpm test",
+    "check:full": "pnpm check:push && pnpm build"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs}": [
