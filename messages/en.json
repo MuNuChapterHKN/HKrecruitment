@@ -129,8 +129,7 @@
   "Recruitment": {
     "dashboard": "Dashboard",
     "sessions": "Recruitment Sessions",
-    "add": "Add recruitment",
-    "sessionCode": "Y{year} H{semester}"
+    "add": "Add recruitment"
   },
   "Overview": {
     "welcome": "Welcome",
@@ -749,5 +748,12 @@
     "member": "Member",
     "clerk": "Clerk",
     "admin": "Admin"
+  },
+  "Breadcrumbs": {
+    "blocked": "Blocked",
+    "mask": "Mask",
+    "leaderboard": "Leaderboard",
+    "me": "Me",
+    "interviews": "Interviews"
   }
 }

@@ -1,3 +1,4 @@
+import { formatRecruitmentCode } from '@/lib/recruitment';
 import { Breadcrumbs } from './Breadcrumbs';
 import { findOne } from '@/lib/services/recruitmentSessions';
 import { getTranslations } from 'next-intl/server';
@@ -22,10 +23,7 @@ export default async function BreadcrumbsSlot(props: Props) {
         },
         {
           label: recruitment
-            ? t('sessionCode', {
-                year: recruitment.year,
-                semester: recruitment.semester,
-              })
+            ? formatRecruitmentCode(recruitment.year, recruitment.semester)
             : rid,
           href: `/dashboard/${rid}`,
         },

@@ -1,5 +1,6 @@
 'use client';
 
+import { formatRecruitmentCode } from '@/lib/recruitment';
 import {
   SidebarMenuButton,
   DropdownMenu,
@@ -55,10 +56,7 @@ export default function RecruitmentSwitcher({
 
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">
-                  {t('sessionCode', {
-                    year: selected.year,
-                    semester: selected.semester,
-                  })}
+                  {formatRecruitmentCode(selected.year, selected.semester)}
                 </span>
                 <span className="truncate text-xs font-mono text-muted-foreground">
                   {selected.id}
@@ -87,10 +85,7 @@ export default function RecruitmentSwitcher({
                 <div className="flex size-6 items-center justify-center rounded-md border">
                   {makeLogo(option)}
                 </div>
-                {t('sessionCode', {
-                  year: option.year,
-                  semester: option.semester,
-                })}
+                {formatRecruitmentCode(option.year, option.semester)}
               </DropdownMenuItem>
             ))}
 
