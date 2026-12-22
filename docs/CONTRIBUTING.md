@@ -24,17 +24,26 @@ With that said, [opencode](https://opencode.ai/) seems to be a good tool, especi
 
 ## Contributors
 
-We use the [all-contributors](https://allcontributors.org) bot to acknowledge every contribution. Once your pull request is merged, a Project Manager will add your name to the project's README.
+We use [All Contributors](https://allcontributors.org) to acknowledge every contribution to this project. The complete list of contributors is available in [CONTRIBUTORS.md](./CONTRIBUTORS.md).
 
-If you are a Project Manager or want to help us keep track of contributions, you can trigger the bot by commenting on any Issue or Pull Request with the following command:
+### Managing contributors
 
-```text
-@all-contributors please add @<username> for <contribution-types>
+Project maintainers should use the All Contributors CLI installed as a development dependency to add contributors or update their contribution types.
+
+To add a new contributor or acknowledge additional contributions from an existing contributor, run the following command from the root of the repository:
+
+```bash
+pnpm exec all-contributors add <username> <contribution-types>
 ```
 
-For example:
+The list of available contribution types can be found in the official [All Contributors Emoji Key](https://allcontributors.org/docs/en/emoji-key).
 
-- `@all-contributors please add @peppe for code, docs`
-- `@all-contributors please add @janesmith for design`
+Contributors should be listed alphabetically by their display name. After updating and sorting the configuration, regenerate the contributors list:
 
-The bot will then open a pull request to update the README. You can find a full list of contribution types [here](https://allcontributors.org/docs/en/emoji-key).
+```bash
+pnpm exec all-contributors generate
+```
+
+Do not manually edit the automatically generated table in `CONTRIBUTORS.md`.
+
+All changes to the contributors list should be submitted through a pull request targeting the `dev` branch.
