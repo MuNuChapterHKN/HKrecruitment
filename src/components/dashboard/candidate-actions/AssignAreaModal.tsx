@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -16,7 +16,7 @@ import {
   SelectItem,
 } from '@/components';
 import { AREAS } from '@/db/schema';
-import { areaLabels } from '@/lib/areas';
+import { areaLabelKeys } from '@/lib/areas';
 import { assignArea } from '@/lib/actions/applicants';
 import type { BaseModalProps } from './types';
 
@@ -28,6 +28,8 @@ export default function AssignAreaModal({
   applicant,
   onClose,
 }: BaseModalProps) {
+  const tMessages = useTranslations('CandidateActions');
+  const tAreas = useTranslations('Areas');
   const router = useRouter();
   const [formData, setFormData] = useState<AreaFormData>({
     area: applicant?.chosenArea ?? '',
@@ -65,7 +67,7 @@ export default function AssignAreaModal({
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Assign to Area</DialogTitle>
+          <DialogTitle>{tMessages('assignToArea')}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -73,7 +75,7 @@ export default function AssignAreaModal({
               htmlFor="area"
               className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
             >
-              Select area
+              {tMessages('selectArea')}{' '}
             </label>
             <Select
               value={formData.area}
@@ -82,12 +84,12 @@ export default function AssignAreaModal({
               }
             >
               <SelectTrigger id="area" className="w-full mt-2">
-                <SelectValue placeholder="Choose an area..." />
+                <SelectValue placeholder={tMessages('chooseAnArea')} />
               </SelectTrigger>
               <SelectContent>
                 {AREAS.map((area) => (
                   <SelectItem key={area} value={area}>
-                    {areaLabels[area]}
+                    {tAreas(areaLabelKeys[area])}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -96,14 +98,16 @@ export default function AssignAreaModal({
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              {tMessages('cancel')}{' '}
             </Button>
             <Button
               type="submit"
               className="bg-green-600 hover:bg-green-700"
               disabled={isSubmitting || !formData.area}
             >
-              {isSubmitting ? 'Assigning...' : 'Assign to Area'}
+              {isSubmitting
+                ? tMessages('assigning')
+                : tMessages('assignToArea')}
             </Button>
           </DialogFooter>
         </form>

@@ -1,7 +1,7 @@
 'use client';
-
 import { TimeslotPeek } from './page';
 import { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { Calendar, Lock, Minus, Plus } from 'lucide-react';
 import {
   Tooltip,
@@ -39,6 +39,7 @@ export function AvailabilitiesTable({
   currentTime = null,
   allowPastSelection = false,
 }: AvailabilitiesTableProps) {
+  const tMessages = useTranslations('MyAvailability');
   const { focusedTimeslotId } = useTimeslotFocus();
   const [timeslots, setTimeslots] = useState<TimeslotPeek[]>(initialTimeslots);
   const [hourLimits, setHourLimits] = useState<[number, number]>([9, 20]);
@@ -142,7 +143,7 @@ export function AvailabilitiesTable({
           <table className="border text-sm min-w-[700px] md:min-w-full table-fixed">
             <thead>
               <tr>
-                <th className="p-2 border min-w-[60px]">Hour</th>
+                <th className="p-2 border min-w-[60px]">{tMessages('hour')}</th>
                 {WEEK_DAYS.map((day, index) => (
                   <th className="p-2 border min-w-[110px]" key={day}>
                     <WeeklyCalendarDayHeader
@@ -158,7 +159,8 @@ export function AvailabilitiesTable({
               {hours.map((hour) => (
                 <tr key={hour}>
                   <td className="p-2 border min-w-[60px] text-center tabular-nums">
-                    {hour.toString().padStart(2, '0')}:00
+                    {hour.toString().padStart(2, '0')}
+                    :00{' '}
                   </td>
                   {WEEK_DAYS.map((day, dayIndex) => {
                     const weekDate = weekDates[dayIndex];
@@ -172,7 +174,7 @@ export function AvailabilitiesTable({
                           key={cellKey}
                           className="border bg-muted text-center min-w-[110px]"
                         >
-                          -
+                          {'-'}{' '}
                         </td>
                       );
                     }
@@ -195,12 +197,14 @@ export function AvailabilitiesTable({
                         title={
                           isAdded
                             ? adminMode
-                              ? 'This slot will be blocked when you save.'
-                              : 'This slot will be added when you save.'
+                              ? tMessages('thisSlotWillBeBlockedWhenYouSave')
+                              : tMessages('thisSlotWillBeAddedWhenYouSave')
                             : isRemoved
                               ? adminMode
-                                ? 'This slot will be unblocked when you save.'
-                                : 'This slot will be removed when you save.'
+                                ? tMessages(
+                                    'thisSlotWillBeUnblockedWhenYouSave'
+                                  )
+                                : tMessages('thisSlotWillBeRemovedWhenYouSave')
                               : undefined
                         }
                         className={`border text-center min-w-[110px]
@@ -210,7 +214,9 @@ export function AvailabilitiesTable({
                           <span
                             className="inline-flex items-center justify-center"
                             aria-label={
-                              adminMode ? 'Slot to block' : 'Slot to add'
+                              adminMode
+                                ? tMessages('slotToBlock')
+                                : tMessages('slotToAdd')
                             }
                           >
                             <Plus className="size-4" aria-hidden="true" />
@@ -219,7 +225,9 @@ export function AvailabilitiesTable({
                           <span
                             className="inline-flex items-center justify-center"
                             aria-label={
-                              adminMode ? 'Slot to unblock' : 'Slot to remove'
+                              adminMode
+                                ? tMessages('slotToUnblock')
+                                : tMessages('slotToRemove')
                             }
                           >
                             <Minus className="size-4" aria-hidden="true" />
@@ -236,14 +244,16 @@ export function AvailabilitiesTable({
                                 {conflicts[timeslot.id]?.length ? (
                                   <div className="space-y-1">
                                     <strong>
-                                      Conflict requiring resolution
+                                      {tMessages(
+                                        'conflictRequiringResolution'
+                                      )}{' '}
                                     </strong>
                                     {conflicts[timeslot.id].map((conflict) => (
                                       <div key={conflict}>{conflict}</div>
                                     ))}
                                   </div>
                                 ) : (
-                                  'Blocked without conflicts'
+                                  tMessages('blockedWithoutConflicts')
                                 )}
                               </TooltipContent>
                             </Tooltip>
@@ -259,8 +269,10 @@ export function AvailabilitiesTable({
                             </TooltipTrigger>
                             <TooltipContent>
                               {timeslot.active
-                                ? 'Conflict: your availability is still selected. Click to remove it.'
-                                : 'This timeslot is blocked by an administrator.'}
+                                ? tMessages('blockedAvailabilityConflictHint')
+                                : tMessages(
+                                    'thisTimeslotIsBlockedByAnAdministrator'
+                                  )}
                             </TooltipContent>
                           </Tooltip>
                         ) : timeslot.blocked ? (
@@ -271,9 +283,9 @@ export function AvailabilitiesTable({
                               </div>
                             </TooltipTrigger>
                             <TooltipContent>
-                              Slot blocked: there is an interview pending
-                              confirmation, you cannot change your availability
-                              for this timeslot
+                              {tMessages(
+                                'pendingInterviewAvailabilityWarning'
+                              )}{' '}
                             </TooltipContent>
                           </Tooltip>
                         ) : timeslot.locked ? (
@@ -284,8 +296,9 @@ export function AvailabilitiesTable({
                               </div>
                             </TooltipTrigger>
                             <TooltipContent>
-                              Non puoi cambiare la disponibilità per questo
-                              timeslot, hai già un meeting fissato
+                              {tMessages(
+                                'bookedMeetingAvailabilityWarning'
+                              )}{' '}
                             </TooltipContent>
                           </Tooltip>
                         ) : timeslot.active ? (

@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { AvailabilitiesTable } from '@/app/dashboard/[rid]/me/availability/AvailabilitiesTable';
 import { Button } from '@/components/ui';
 import { useState } from 'react';
@@ -22,6 +22,7 @@ export function ManualBookingClient({
   hasExistingInterview,
   onSubmitAction,
 }: ManualBookingClientProps) {
+  const tMessages = useTranslations('CandidateDetails');
   const [selectedSlots, setSelectedSlots] = useState<TimeslotPeek[]>(timeslots);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,11 +53,10 @@ export function ManualBookingClient({
     return (
       <div className="rounded-lg border bg-green-50 dark:bg-green-950/30 p-6">
         <h2 className="text-lg font-semibold text-green-900 dark:text-green-100 mb-2">
-          Interview Booked Successfully
+          {tMessages('interviewBookedSuccessfully')}{' '}
         </h2>
         <p className="text-sm text-green-700 dark:text-green-300">
-          The interview has been scheduled. The page will refresh to show the
-          updated details.
+          {tMessages('interviewScheduledRefreshNotice')}{' '}
         </p>
       </div>
     );
@@ -66,11 +66,10 @@ export function ManualBookingClient({
     return (
       <div className="rounded-lg border bg-muted/30 p-6">
         <h2 className="text-lg font-semibold mb-2">
-          Interview Already Scheduled
+          {tMessages('interviewAlreadyScheduled')}{' '}
         </h2>
         <p className="text-sm text-muted-foreground">
-          This candidate already has an interview scheduled. Check the Details
-          tab for more information.
+          {tMessages('candidateAlreadyHasInterview')}{' '}
         </p>
       </div>
     );
@@ -81,12 +80,10 @@ export function ManualBookingClient({
       {timeslots.length === 0 ? (
         <div className="rounded-lg border bg-yellow-50 dark:bg-yellow-950/30 p-6">
           <h2 className="text-lg font-semibold text-yellow-900 dark:text-yellow-100 mb-2">
-            No Available Timeslots
+            {tMessages('noAvailableTimeslots')}{' '}
           </h2>
           <p className="text-sm text-yellow-700 dark:text-yellow-300">
-            There are currently no timeslots with sufficient interviewer
-            availability. Please create new timeslots or ensure interviewers
-            have submitted their availability.
+            {tMessages('noBookableTimeslots')}{' '}
           </p>
         </div>
       ) : (
@@ -109,7 +106,9 @@ export function ManualBookingClient({
               disabled={isSubmitting}
               className="w-full sm:w-auto"
             >
-              {isSubmitting ? 'Booking...' : 'Confirm Booking'}
+              {isSubmitting
+                ? tMessages('booking')
+                : tMessages('confirmBooking')}
             </Button>
           </div>
         </>

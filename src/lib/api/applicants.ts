@@ -12,7 +12,8 @@ export interface UpdateFileResponse {
 export async function updateApplicantFile(
   applicantId: string,
   file: File,
-  fileType: FileType
+  fileType: FileType,
+  fallbackError: string
 ): Promise<Result<UpdateFileResponse, Error>> {
   const formData = new FormData();
   formData.append('file', file);
@@ -25,7 +26,7 @@ export async function updateApplicantFile(
     }).then(async (response) => {
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || 'Failed to update file');
+        throw new Error(error.error || fallbackError);
       }
       return response.json();
     }),

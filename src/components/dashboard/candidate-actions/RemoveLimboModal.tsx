@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import {
   Dialog,
@@ -21,6 +21,7 @@ export default function RemoveLimboModal({
   onClose,
   applicant,
 }: BaseModalProps) {
+  const tMessages = useTranslations('CandidateActions');
   const [formData, setFormData] = useState<RemoveLimboFormData>({
     stageCode: '',
     reason: '',
@@ -42,7 +43,7 @@ export default function RemoveLimboModal({
       );
 
       if (!result.success) {
-        alert(result.error || 'Failed to remove from limbo');
+        alert(result.error || tMessages('failedToRemoveFromLimbo'));
         return;
       }
 
@@ -50,7 +51,7 @@ export default function RemoveLimboModal({
       setFormData({ stageCode: '', reason: '' });
     } catch (error) {
       console.error('Error removing from limbo:', error);
-      alert('Failed to remove from limbo');
+      alert(tMessages('failedToRemoveFromLimbo'));
     } finally {
       setIsSubmitting(false);
     }
@@ -60,7 +61,7 @@ export default function RemoveLimboModal({
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Remove from Limbo</DialogTitle>
+          <DialogTitle>{tMessages('removeFromLimbo')}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -68,7 +69,7 @@ export default function RemoveLimboModal({
               htmlFor="stageCode"
               className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
             >
-              Target stage
+              {tMessages('targetStage')}{' '}
             </label>
             <select
               id="stageCode"
@@ -79,13 +80,17 @@ export default function RemoveLimboModal({
               className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 mt-2"
               required
             >
-              <option value="">Select stage...</option>
-              <option value="a">A - Pending Application Review</option>
-              <option value="b">B - Awaiting</option>
-              <option value="c">C - Approving Interview Booking</option>
-              <option value="d">D - Awaiting Interview Result</option>
-              <option value="e">E - Choosing Area or Rejection</option>
-              <option value="f">F - Announce the Outcome</option>
+              <option value="">{tMessages('selectStage')}</option>
+              <option value="a">
+                {tMessages('aPendingApplicationReview')}
+              </option>
+              <option value="b">{tMessages('bAwaiting')}</option>
+              <option value="c">
+                {tMessages('cApprovingInterviewBooking')}
+              </option>
+              <option value="d">{tMessages('dAwaitingInterviewResult')}</option>
+              <option value="e">{tMessages('eChoosingAreaOrRejection')}</option>
+              <option value="f">{tMessages('fAnnounceTheOutcome')}</option>
             </select>
           </div>
           <div>
@@ -93,11 +98,11 @@ export default function RemoveLimboModal({
               htmlFor="reason"
               className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
             >
-              Reason
+              {tMessages('reason')}{' '}
             </label>
             <textarea
               id="reason"
-              placeholder="Enter reason for moving from limbo..."
+              placeholder={tMessages('enterReasonForMovingFromLimbo')}
               value={formData.reason}
               onChange={(e) =>
                 setFormData({ ...formData, reason: e.target.value })
@@ -109,14 +114,16 @@ export default function RemoveLimboModal({
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              {tMessages('cancel')}{' '}
             </Button>
             <Button
               type="submit"
               className="bg-blue-600 hover:bg-blue-700"
               disabled={isSubmitting}
             >
-              {isSubmitting ? 'Removing...' : 'Remove from Limbo'}
+              {isSubmitting
+                ? tMessages('removing')
+                : tMessages('removeFromLimbo')}
             </Button>
           </DialogFooter>
         </form>

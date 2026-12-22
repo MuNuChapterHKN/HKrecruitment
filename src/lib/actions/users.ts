@@ -1,5 +1,7 @@
 'use server';
 
+import { getTranslations } from 'next-intl/server';
+
 import { db } from '@/db';
 import { user, usersToRecruitingSessions } from '@/db/schema';
 import { eq } from 'drizzle-orm';
@@ -14,13 +16,14 @@ export async function toggleIsFirstTimeCheckbox(
   currentValue: boolean,
   rid: string
 ) {
+  const tErrors = await getTranslations('ActionErrors');
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return { success: false, error: 'Unauthorized' };
+  if (!session) return { success: false, error: tErrors('unauthorized') };
 
   const { abilityForUserInSession } = await import('@/lib/abilities/server');
   const ability = await abilityForUserInSession(session.user.id, rid);
   if (!ability.can('manage', 'MembersActions')) {
-    return { success: false, error: 'Forbidden' };
+    return { success: false, error: tErrors('forbidden') };
   }
 
   await db
@@ -38,14 +41,15 @@ export async function updateSessionMemberRole(
   role: AuthUserRole,
   rid: string
 ) {
+  const tErrors = await getTranslations('ActionErrors');
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) {
-    return { success: false, error: 'Unauthorized' };
+    return { success: false, error: tErrors('unauthorized') };
   }
 
   const ability = await abilityForUserInSession(session.user.id, rid);
   if (!ability.can('manage', 'MembersActions')) {
-    return { success: false, error: 'Forbidden' };
+    return { success: false, error: tErrors('forbidden') };
   }
 
   await db

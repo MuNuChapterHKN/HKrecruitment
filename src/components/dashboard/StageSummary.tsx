@@ -1,4 +1,5 @@
-import { getStageColor, getStageLabel } from '@/lib/stages';
+import { useTranslations } from 'next-intl';
+import { getStageColor, stageKeysLabel } from '@/lib/stages';
 import type { StageCount } from '@/lib/services/dashboard';
 
 type StageSummaryProps = {
@@ -6,13 +7,19 @@ type StageSummaryProps = {
 };
 
 export function StageSummary({ stageCounts }: StageSummaryProps) {
+  const tMessages = useTranslations('Dashboard');
+  const tStages = useTranslations('Stages');
   const total = stageCounts.reduce((sum, s) => sum + s.count, 0);
 
   return (
     <div className="rounded-lg border bg-card p-4">
-      <h2 className="text-base font-semibold mb-4">Candidates per stage</h2>
+      <h2 className="text-base font-semibold mb-4">
+        {tMessages('candidatesPerStage')}
+      </h2>
       {total === 0 ? (
-        <p className="text-sm text-muted-foreground">No candidates yet.</p>
+        <p className="text-sm text-muted-foreground">
+          {tMessages('noCandidatesYet')}
+        </p>
       ) : (
         <ul className="space-y-3">
           {stageCounts.map(({ stage, count }) => {
@@ -25,7 +32,7 @@ export function StageSummary({ stageCounts }: StageSummaryProps) {
                     style={{ backgroundColor: getStageColor(stage) }}
                   />
                   <span className="flex-1 truncate">
-                    {getStageLabel(stage)}
+                    {tStages(stageKeysLabel[stage])}
                   </span>
                   <span className="font-medium tabular-nums">{count}</span>
                 </div>

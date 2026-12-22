@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -124,6 +124,7 @@ export function WeeklyCalendarNavigation({
   goToNextWeek,
   goToToday,
 }: WeeklyCalendarNavigationProps) {
+  const tMessages = useTranslations('Calendar');
   return (
     <div className="flex items-center justify-center gap-2">
       <Button
@@ -133,7 +134,7 @@ export function WeeklyCalendarNavigation({
         className="size-8"
         onClick={goToPreviousWeek}
         disabled={!canGoPrevious}
-        aria-label="Previous week"
+        aria-label={tMessages('previousWeek')}
       >
         <ChevronLeft className="size-4" />
       </Button>
@@ -142,7 +143,7 @@ export function WeeklyCalendarNavigation({
           month: 'short',
           day: 'numeric',
         })}{' '}
-        -{' '}
+        {'-'}{' '}
         {weekDates[6].toLocaleDateString('it-IT', {
           month: 'short',
           day: 'numeric',
@@ -156,7 +157,7 @@ export function WeeklyCalendarNavigation({
         className="size-8"
         onClick={goToNextWeek}
         disabled={!canGoNext}
-        aria-label="Next week"
+        aria-label={tMessages('nextWeek')}
       >
         <ChevronRight className="size-4" />
       </Button>
@@ -168,7 +169,7 @@ export function WeeklyCalendarNavigation({
         onClick={goToToday}
         disabled={isCurrentWeek}
       >
-        Today
+        {tMessages('today')}{' '}
       </Button>
     </div>
   );
@@ -183,6 +184,7 @@ export function WeeklyCalendarDayHeader({
   date: Date;
   today: Date;
 }) {
+  const tMessages = useTranslations('Calendar');
   const dateLabel = date.toLocaleDateString('it-IT', {
     month: 'short',
     day: 'numeric',
@@ -205,7 +207,7 @@ export function WeeklyCalendarDayHeader({
               </span>
             </TooltipTrigger>
             <TooltipContent side="top" sideOffset={6}>
-              Today
+              {tMessages('today')}{' '}
             </TooltipContent>
           </Tooltip>
         ) : (

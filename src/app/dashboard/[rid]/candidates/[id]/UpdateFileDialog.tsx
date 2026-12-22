@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import {
   Dialog,
@@ -25,6 +25,7 @@ export function UpdateFileDialog({
   fileType,
   fileLabel,
 }: UpdateFileDialogProps) {
+  const tMessages = useTranslations('CandidateDetails');
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -33,7 +34,7 @@ export function UpdateFileDialog({
     const selectedFile = e.target.files?.[0];
     if (selectedFile) {
       if (selectedFile.type !== 'application/pdf') {
-        toast.error('Please select a PDF file');
+        toast.error(tMessages('pleaseSelectAPdfFile'));
         return;
       }
       setFile(selectedFile);
@@ -42,13 +43,18 @@ export function UpdateFileDialog({
 
   const handleSubmit = async () => {
     if (!file) {
-      toast.error('Please select a file');
+      toast.error(tMessages('pleaseSelectAFile'));
       return;
     }
 
     setIsUploading(true);
 
-    const result = await updateApplicantFile(applicantId, file, fileType);
+    const result = await updateApplicantFile(
+      applicantId,
+      file,
+      fileType,
+      tMessages('fileUpdateFailed')
+    );
 
     if (result.isErr()) {
       toast.error(result.error.message);
@@ -56,7 +62,7 @@ export function UpdateFileDialog({
       return;
     }
 
-    toast.success(`${fileLabel} updated successfully`);
+    toast.success(tMessages('fileUpdatedSuccessfully', { name: fileLabel }));
     setOpen(false);
     setFile(null);
     setIsUploading(false);
@@ -76,7 +82,9 @@ export function UpdateFileDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-base">Update {fileLabel}</DialogTitle>
+          <DialogTitle className="text-base">
+            {tMessages('update')} {fileLabel}
+          </DialogTitle>
         </DialogHeader>
         <input
           type="file"
@@ -94,14 +102,14 @@ export function UpdateFileDialog({
             }}
             disabled={isUploading}
           >
-            Cancel
+            {tMessages('cancel')}{' '}
           </Button>
           <Button
             size="sm"
             onClick={handleSubmit}
             disabled={!file || isUploading}
           >
-            {isUploading ? 'Uploading...' : 'Upload'}
+            {isUploading ? tMessages('uploading') : tMessages('upload')}
           </Button>
         </DialogFooter>
       </DialogContent>

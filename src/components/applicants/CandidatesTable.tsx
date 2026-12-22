@@ -1,5 +1,4 @@
 'use client';
-
 import { useMemo, useState } from 'react';
 import {
   createColumnHelper,
@@ -14,9 +13,9 @@ import {
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import type { Applicant } from '@/db/types';
 import { DashboardLink } from '@/components/dashboard/DashboardLink';
-import { getStageColor, getStageLabel } from '@/lib/stages';
+import { getStageColor, stageKeysLabel } from '@/lib/stages';
 import { useTranslations } from 'next-intl';
-import { areaLabels } from '@/lib/areas';
+import { areaLabelKeys } from '@/lib/areas';
 import { cn } from '@/lib/utils';
 import { formatItalianDate } from '@/lib/date';
 import { ArchiveButton } from './ArchiveButton';
@@ -44,6 +43,9 @@ export function CandidatesTable({
   onToggleArchive: (applicantId: string, currentlyArchived: boolean) => void;
 }) {
   const tDegrees = useTranslations('Degrees');
+  const tMessages = useTranslations('Applicants');
+  const tStages = useTranslations('Stages');
+  const tAreas = useTranslations('Areas');
   const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORTING);
 
   const columns = useMemo(
@@ -51,7 +53,7 @@ export function CandidatesTable({
       helper.columns([
         helper.accessor((a) => `${a.name} ${a.surname}`, {
           id: 'candidate',
-          header: 'Candidate',
+          header: tMessages('candidateColumn'),
           sortFn: 'alphanumeric',
           cell: ({ row }) => (
             <DashboardLink
@@ -67,9 +69,9 @@ export function CandidatesTable({
             </DashboardLink>
           ),
         }),
-        helper.accessor((a) => getStageLabel(a.stage), {
+        helper.accessor((a) => tStages(stageKeysLabel[a.stage]), {
           id: 'stage',
-          header: 'Stage',
+          header: tMessages('stageColumn'),
           sortFn: 'alphanumeric',
           cell: ({ row }) => (
             <span className="flex items-center gap-2 whitespace-nowrap">
@@ -77,31 +79,34 @@ export function CandidatesTable({
                 className="w-2.5 h-2.5 rounded-sm shrink-0"
                 style={{ backgroundColor: getStageColor(row.original.stage) }}
               />
-              {getStageLabel(row.original.stage)}
+              {tStages(stageKeysLabel[row.original.stage])}
             </span>
           ),
         }),
         helper.accessor((a) => tDegrees(a.degreeLevel), {
           id: 'degree',
-          header: 'Degree',
+          header: tMessages('degreeColumn'),
           sortFn: 'alphanumeric',
         }),
         helper.accessor('course', {
           id: 'course',
-          header: 'Course',
+          header: tMessages('courseColumn'),
           sortFn: 'alphanumeric',
         }),
-        helper.accessor((a) => (a.chosenArea ? areaLabels[a.chosenArea] : ''), {
-          id: 'area',
-          header: 'Area',
-          sortFn: 'alphanumeric',
-          cell: ({ getValue }) => (
-            <span className="text-muted-foreground">{getValue() || '—'}</span>
-          ),
-        }),
+        helper.accessor(
+          (a) => (a.chosenArea ? tAreas(areaLabelKeys[a.chosenArea]) : ''),
+          {
+            id: 'area',
+            header: tMessages('areaColumn'),
+            sortFn: 'alphanumeric',
+            cell: ({ getValue }) => (
+              <span className="text-muted-foreground">{getValue() || '—'}</span>
+            ),
+          }
+        ),
         helper.accessor('createdAt', {
           id: 'applied',
-          header: 'Applied',
+          header: tMessages('appliedColumn'),
           sortFn: 'datetime',
           cell: ({ row }) => (
             <span className="whitespace-nowrap text-muted-foreground">
@@ -111,7 +116,7 @@ export function CandidatesTable({
         }),
         helper.display({
           id: 'actions',
-          header: () => <span className="sr-only">Actions</span>,
+          header: () => <span className="sr-only">{tMessages('actions')}</span>,
           cell: ({ row }) => (
             <div className="flex justify-end">
               <ArchiveButton
@@ -127,7 +132,7 @@ export function CandidatesTable({
           ),
         }),
       ]),
-    [onToggleArchive, tDegrees]
+    [onToggleArchive, tAreas, tDegrees, tMessages, tStages]
   );
 
   const table = useTable({

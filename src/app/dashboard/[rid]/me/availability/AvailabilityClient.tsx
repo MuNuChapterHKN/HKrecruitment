@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -71,6 +71,7 @@ export function AvailabilityClient({
   onSubmitAction,
   onLoadImpersonatedAction,
 }: AvailabilityClientProps) {
+  const tMessages = useTranslations('MyAvailability');
   const router = useRouter();
   const [now, setNow] = useState<number | null>(null);
   const [allowPastChanges, setAllowPastChanges] = useState(false);
@@ -120,7 +121,7 @@ export function AvailabilityClient({
         setSelectedSlots(refreshed.timeslots);
         setConflictDialogOpen(false);
       } catch {
-        toast.error('Unable to reload the latest availability');
+        toast.error(tMessages('unableToReloadTheLatestAvailability'));
       } finally {
         setIsLoadingTarget(false);
       }
@@ -136,9 +137,7 @@ export function AvailabilityClient({
 
     if (
       hasChanges &&
-      !window.confirm(
-        'Switching users will discard unsaved availability changes. Continue?'
-      )
+      !window.confirm(tMessages('confirmDiscardAvailabilityOnUserSwitch'))
     ) {
       return;
     }
@@ -152,7 +151,7 @@ export function AvailabilityClient({
     }
 
     if (!onLoadImpersonatedAction) {
-      toast.error('Unable to load this user’s availability');
+      toast.error(tMessages('unableToLoadThisUserSAvailability'));
       return;
     }
 
@@ -169,12 +168,11 @@ export function AvailabilityClient({
       setSelectedSlots(result.timeslots);
       setAllowPastChanges(false);
     } catch {
-      toast.error('Unable to load this user’s availability');
+      toast.error(tMessages('unableToLoadThisUserSAvailability'));
     } finally {
       setIsLoadingTarget(false);
     }
   }
-
   async function handleSubmit() {
     if (!onSubmitAction) return;
 
@@ -194,8 +192,10 @@ export function AvailabilityClient({
       if (result.success) {
         toast.success(
           isImpersonating
-            ? `Availability saved for ${activeUserName}`
-            : 'Availability submitted successfully!'
+            ? tMessages('availabilitySavedFor', {
+                name: activeUserName,
+              })
+            : tMessages('availabilitySubmittedSuccessfully')
         );
         if (isImpersonating) {
           setWorkingTimeslots(selectedSlots);
@@ -205,11 +205,11 @@ export function AvailabilityClient({
       } else if (result.conflict) {
         setConflictDialogOpen(true);
       } else {
-        toast.error(result.error || 'Failed to submit availability');
+        toast.error(result.error || tMessages('failedToSubmitAvailability'));
       }
     } catch (error) {
       console.error(error);
-      toast.error('An unexpected error occurred');
+      toast.error(tMessages('anUnexpectedErrorOccurred'));
     } finally {
       setIsSubmitting(false);
     }
@@ -271,36 +271,44 @@ export function AvailabilityClient({
     <div className="flex flex-col items-center gap-4">
       <ConflictDialog
         open={conflictDialogOpen}
-        description={`The availability for ${activeUserName} changed after it was loaded. Your changes were not saved to prevent overwriting the latest data.`}
+        description={tMessages('availabilityChangedSinceLoad', {
+          name: activeUserName,
+        })}
         onReload={() => void reloadAfterConflict()}
       />
       <header className="flex w-full items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            Interview availability
+            {tMessages('interviewAvailability')}{' '}
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
-            Select your weekly availability for interviews.
+            {tMessages('selectYourWeeklyAvailabilityForInterviews')}{' '}
           </p>
         </div>
         {isPlatformAdmin && (
           <button
             type="button"
             aria-label={
-              adminControlsOpen ? 'Close admin controls' : 'Open admin controls'
+              adminControlsOpen
+                ? tMessages('closeAdminControls')
+                : tMessages('openAdminControls')
             }
             aria-pressed={adminControlsOpen}
             aria-controls="availability-admin-controls"
             title={
               isImpersonating
-                ? 'Return to your own availability before closing admin controls'
+                ? tMessages(
+                    'returnToYourOwnAvailabilityBeforeClosingAdminControls'
+                  )
                 : allowPastChanges
-                  ? 'Disable past-timeslot editing before closing admin controls'
+                  ? tMessages(
+                      'disablePastTimeslotEditingBeforeClosingAdminControls'
+                    )
                   : pendingPastAdditions
-                    ? 'Save or remove pending past-slot additions before closing admin controls'
+                    ? tMessages('resolvePastChangesBeforeClosingAdminControls')
                     : adminControlsOpen
-                      ? 'Close admin controls'
-                      : 'Open admin controls'
+                      ? tMessages('closeAdminControls')
+                      : tMessages('openAdminControls')
             }
             disabled={
               adminControlsOpen &&
@@ -325,11 +333,11 @@ export function AvailabilityClient({
             />
             <p>
               <span className="font-bold uppercase tracking-wide">
-                Admin impersonation active.
+                {tMessages('adminImpersonationActive')}{' '}
               </span>{' '}
-              You are viewing and editing the availability of{' '}
-              <strong>{activeUserName}</strong>. Changes will be saved to their
-              account.
+              {tMessages('impersonationDescription', {
+                name: activeUserName,
+              })}{' '}
             </p>
           </div>
           <button
@@ -338,7 +346,7 @@ export function AvailabilityClient({
             disabled={isLoadingTarget || isSubmitting}
             onClick={() => void changeAvailabilityUser(currentUser.id)}
           >
-            Return to my availability
+            {tMessages('returnToMyAvailability')}{' '}
           </button>
         </div>
       )}
@@ -353,14 +361,11 @@ export function AvailabilityClient({
           />
           <p>
             <span className="font-semibold">
-              {blockedAvailabilityCount}{' '}
-              {blockedAvailabilityCount === 1
-                ? 'availability selection is'
-                : 'availability selections are'}{' '}
-              on administrator-blocked timeslots.
+              {tMessages('availabilityConflict', {
+                count: blockedAvailabilityCount,
+              })}{' '}
             </span>{' '}
-            Click the affected cells in the calendar to remove these selections,
-            then save your changes to resolve the conflict.
+            {tMessages('resolveBlockedAvailabilityConflict')}{' '}
           </p>
         </div>
       )}
@@ -388,13 +393,11 @@ export function AvailabilityClient({
             />
             <p>
               <span className="font-semibold">
-                Irreversible change: {removedPastCount}{' '}
-                {removedPastCount === 1
-                  ? 'past availability slot will be removed.'
-                  : 'past availability slots will be removed.'}
+                {tMessages('irreversiblePastRemoval', {
+                  count: removedPastCount,
+                })}
               </span>{' '}
-              Once saved, this availability cannot be added again because the
-              timeslot is in the past.
+              {tMessages('pastAvailabilityRemovalWarning')}{' '}
             </p>
           </div>
         )}
@@ -404,19 +407,20 @@ export function AvailabilityClient({
             className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm"
           >
             <span className="font-medium">
-              Changes to save{isImpersonating ? ` for ${activeUserName}` : ''}:
+              {isImpersonating
+                ? tMessages('changesToSaveForUser', { name: activeUserName })
+                : tMessages('changesToSaveLabel')}{' '}
             </span>
             {addedCount > 0 && (
               <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
                 <Plus className="size-4" aria-hidden="true" />
-                {addedCount} {addedCount === 1 ? 'slot to add' : 'slots to add'}
+                {tMessages('slotsToAdd', { count: addedCount })}
               </span>
             )}
             {removedCount > 0 && (
               <span className="inline-flex items-center gap-1.5 text-rose-700 dark:text-rose-400">
                 <Minus className="size-4" aria-hidden="true" />
-                {removedCount}{' '}
-                {removedCount === 1 ? 'slot to remove' : 'slots to remove'}
+                {tMessages('slotsToRemove', { count: removedCount })}
               </span>
             )}
           </div>
@@ -427,15 +431,18 @@ export function AvailabilityClient({
           disabled={isSubmitting || isLoadingTarget || !hasChanges}
         >
           {isSubmitting
-            ? 'Saving...'
+            ? tMessages('saving')
             : isImpersonating
-              ? `Save for ${activeUserName} (${activeCount} selected)`
-              : `Submit (${activeCount} selected)`}
+              ? tMessages('saveForUserSelected', {
+                  name: activeUserName,
+                  count: activeCount,
+                })
+              : tMessages('submitSelected', { count: activeCount })}
         </button>
 
         {!hasChanges && !isSubmitting && (
           <p className="text-muted-foreground text-sm">
-            Your availability is already up to date.
+            {tMessages('yourAvailabilityIsAlreadyUpToDate')}{' '}
           </p>
         )}
       </div>
@@ -447,7 +454,9 @@ export function AvailabilityClient({
         >
           <div className="space-y-3 rounded-md border p-4">
             <div className="space-y-1">
-              <Label htmlFor="availability-user">View availability for</Label>
+              <Label htmlFor="availability-user">
+                {tMessages('viewAvailabilityFor')}
+              </Label>
               <Popover open={userPickerOpen} onOpenChange={setUserPickerOpen}>
                 <PopoverTrigger asChild>
                   <Button
@@ -475,7 +484,9 @@ export function AvailabilityClient({
                       </Avatar>
                       <span className="min-w-0">
                         <span className="block truncate font-medium">
-                          {isImpersonating ? activeUserName : 'My availability'}
+                          {isImpersonating
+                            ? activeUserName
+                            : tMessages('myAvailability')}
                         </span>
                         {isImpersonating && activeUser?.email && (
                           <span className="block truncate text-xs text-muted-foreground">
@@ -495,9 +506,11 @@ export function AvailabilityClient({
                   className="w-[var(--radix-popover-trigger-width)] p-0"
                 >
                   <Command>
-                    <CommandInput placeholder="Search users by name or email..." />
+                    <CommandInput
+                      placeholder={tMessages('searchUsersByNameOrEmail')}
+                    />
                     <CommandList>
-                      <CommandEmpty>No users found.</CommandEmpty>
+                      <CommandEmpty>{tMessages('noUsersFound')}</CommandEmpty>
                       <CommandItem
                         value={`${currentUser.name} ${currentUser.email}`}
                         onSelect={() => {
@@ -520,7 +533,7 @@ export function AvailabilityClient({
                         </Avatar>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate">
-                            My availability
+                            {tMessages('myAvailability')}{' '}
                           </span>
                           <span className="block truncate text-xs text-muted-foreground">
                             {currentUser.name}
@@ -575,7 +588,7 @@ export function AvailabilityClient({
               </Popover>
               {isLoadingTarget && (
                 <p className="text-sm text-muted-foreground">
-                  Loading selected user’s availability…
+                  {tMessages('loadingSelectedUserSAvailability')}{' '}
                 </p>
               )}
             </div>
@@ -585,11 +598,10 @@ export function AvailabilityClient({
                   htmlFor="allow-past-availability"
                   className="font-medium"
                 >
-                  Allow changes to past timeslots
+                  {tMessages('allowChangesToPastTimeslots')}{' '}
                 </Label>
                 <p className="text-sm text-muted-foreground">
-                  Let platform admins add or remove availability for slots that
-                  have already started.
+                  {tMessages('pastSlotEditingDescription')}{' '}
                 </p>
               </div>
               <Switch
@@ -601,13 +613,14 @@ export function AvailabilityClient({
             </div>
             {pendingPastAdditions && (
               <p className="text-sm text-muted-foreground">
-                Save or discard the pending past-slot additions before disabling
-                this option.
+                {tMessages('resolvePastSlotChangesBeforeDisabling')}{' '}
               </p>
             )}
             {isImpersonating && (
               <p className="text-sm text-muted-foreground">
-                Return to your own availability before closing admin controls.
+                {tMessages(
+                  'returnToYourOwnAvailabilityBeforeClosingAdminControls'
+                )}{' '}
               </p>
             )}
             {allowPastChanges && (
@@ -619,11 +632,7 @@ export function AvailabilityClient({
                   className="mt-0.5 size-4 shrink-0"
                   aria-hidden="true"
                 />
-                <p>
-                  Past-slot editing is enabled. Changes can alter historical
-                  availability; review the calendar and change summary carefully
-                  before saving.
-                </p>
+                <p>{tMessages('pastSlotEditingWarning')} </p>
               </div>
             )}
           </div>

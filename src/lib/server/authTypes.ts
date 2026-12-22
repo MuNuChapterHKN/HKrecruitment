@@ -19,3 +19,10 @@ export const AuthUserRoleName: Record<number, string> = {
   [AuthUserRole.Admin]: 'admin',
   // [AuthUserRole.God]: 'god',    // not currently used, reserved for potential future use
 };
+
+export const authRoleTranslationKeys = {
+  [AuthUserRole.Guest]: 'guest',
+  [AuthUserRole.Member]: 'member',
+  [AuthUserRole.Clerk]: 'clerk',
+  [AuthUserRole.Admin]: 'admin',
+} as const;

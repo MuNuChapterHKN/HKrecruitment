@@ -8,42 +8,48 @@ import { auth } from '@/lib/server/auth';
 import { defineAbilityFor } from '@/lib/abilities/user';
 import { headers } from 'next/headers';
 import { AuthUserRole } from '@/lib/server/authTypes';
+import { getTranslations } from 'next-intl/server';
 
-const createRecruitmentSessionSchema = z
-  .object({
-    year: z.coerce
-      .number()
-      .int('Year must be an integer')
-      .min(2000, 'Year must be at least 2000')
-      .max(3000, 'Year must be at most 3000'),
-    semester: z.coerce
-      .number()
-      .int('Semester must be an integer')
-      .min(1, 'Semester must be at least 1')
-      .max(10, 'Semester must be at most 10'),
-    start_date: z.coerce.date({ message: 'Invalid start date' }),
-    end_date: z.coerce.date({ message: 'Invalid end date' }),
-    startHour: z.coerce
-      .number()
-      .int('Start hour must be an integer')
-      .min(0, 'Start hour must be at least 0')
-      .max(23, 'Start hour must be at most 23')
-      .default(9),
-    endHour: z.coerce
-      .number()
-      .int('End hour must be an integer')
-      .min(0, 'End hour must be at least 0')
-      .max(23, 'End hour must be at most 23')
-      .default(20),
-  })
-  .refine((data) => data.start_date < data.end_date, {
-    message: 'Start date must be before end date',
-    path: ['end_date'],
-  })
-  .refine((data) => data.startHour < data.endHour, {
-    message: 'Start hour must be before end hour',
-    path: ['endHour'],
-  });
+type MessagesTranslator = Awaited<
+  ReturnType<typeof getTranslations<'RecruitmentForm'>>
+>;
+
+const createRecruitmentSessionSchema = (t: MessagesTranslator) =>
+  z
+    .object({
+      year: z.coerce
+        .number()
+        .int(t('yearMustBeAnInteger'))
+        .min(2000, t('yearMustBeAtLeast'))
+        .max(3000, t('yearMustBeAtMost')),
+      semester: z.coerce
+        .number()
+        .int(t('semesterMustBeAnInteger'))
+        .min(1, t('semesterMustBeAtLeast'))
+        .max(10, t('semesterMustBeAtMost')),
+      start_date: z.coerce.date({ message: t('invalidStartDate') }),
+      end_date: z.coerce.date({ message: t('invalidEndDate') }),
+      startHour: z.coerce
+        .number()
+        .int(t('startHourMustBeAnInteger'))
+        .min(0, t('startHourMustBeAtLeast'))
+        .max(23, t('startHourMustBeAtMost'))
+        .default(9),
+      endHour: z.coerce
+        .number()
+        .int(t('endHourMustBeAnInteger'))
+        .min(0, t('endHourMustBeAtLeast'))
+        .max(23, t('endHourMustBeAtMost'))
+        .default(20),
+    })
+    .refine((data) => data.start_date < data.end_date, {
+      message: t('startDateMustBeBeforeEndDate'),
+      path: ['end_date'],
+    })
+    .refine((data) => data.startHour < data.endHour, {
+      message: t('startHourMustBeBeforeEndHour'),
+      path: ['endHour'],
+    });
 
 function generateTimeslots(
   recruitingSessionId: string,
@@ -82,12 +88,15 @@ export async function createRecruitmentSession(
   startHour?: number,
   endHour?: number
 ) {
+  const t = await getTranslations('RecruitmentForm');
+  const tErrors = await getTranslations('ActionErrors');
+  const tRecruitmentActions = await getTranslations('RecruitmentActions');
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return { success: false, error: 'Unauthorized' };
+  if (!session) return { success: false, error: tErrors('unauthorized') };
 
   const ability = defineAbilityFor(session.user);
   if (!ability.can('manage', 'RecruitmentActions')) {
-    return { success: false, error: 'Forbidden' };
+    return { success: false, error: tErrors('forbidden') };
   }
   try {
     const rawData = {
@@ -99,7 +108,7 @@ export async function createRecruitmentSession(
       endHour,
     };
 
-    const validatedData = createRecruitmentSessionSchema.parse(rawData);
+    const validatedData = createRecruitmentSessionSchema(t).parse(rawData);
 
     const id = nanoid();
 
@@ -141,6 +150,9 @@ export async function createRecruitmentSession(
     }
 
     console.error('Error creating recruitment session:', error);
-    return { success: false, error: 'Failed to create recruitment session' };
+    return {
+      success: false,
+      error: tRecruitmentActions('failedToCreateRecruitmentSession'),
+    };
   }
 }

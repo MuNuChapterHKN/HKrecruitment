@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import {
   CartesianGrid,
   Bar,
@@ -20,18 +20,20 @@ type ActivityChartProps = {
   activity: ActivityPoint[];
 };
 
-const chartConfig = {
-  count: {
-    label: 'Applicants',
-    color: 'var(--primary)',
-  },
-} satisfies ChartConfig;
-
 export function ActivityChart({ activity }: ActivityChartProps) {
+  const tMessages = useTranslations('Dashboard');
+  const chartConfig = {
+    count: {
+      label: tMessages('applicantsChartLabel'),
+      color: 'var(--primary)',
+    },
+  } satisfies ChartConfig;
   if (activity.length === 0) {
     return (
       <div className="flex h-40 items-center justify-center rounded-lg border border-dashed">
-        <p className="text-sm text-muted-foreground">No activity data yet.</p>
+        <p className="text-sm text-muted-foreground">
+          {tMessages('noActivityDataYet')}
+        </p>
       </div>
     );
   }

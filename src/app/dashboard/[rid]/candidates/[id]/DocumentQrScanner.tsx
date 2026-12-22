@@ -19,7 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import type { QrCodeResult } from '@/lib/qr/scanPdf';
+import type { QrCodeResult, QrScanErrorCode } from '@/lib/qr/scanPdf';
 
 type ScanStatus = 'idle' | 'scanning' | 'done' | 'error';
 
@@ -90,7 +90,17 @@ export function DocumentQrScanner({ documentUrl }: { documentUrl: string }) {
       setStatus('done');
     } catch (cause) {
       if (controller.signal.aborted) return;
-      setError(cause instanceof Error ? cause.message : t('scanError'));
+      const errorCode =
+        typeof cause === 'object' && cause !== null && 'code' in cause
+          ? (cause as { code?: QrScanErrorCode }).code
+          : undefined;
+      setError(
+        errorCode === 'document_access_failed'
+          ? t('accessError')
+          : errorCode === 'document_processing_failed' || cause instanceof Error
+            ? t('processingError')
+            : t('scanError')
+      );
       setStatus('error');
     } finally {
       if (scanController.current === controller) {

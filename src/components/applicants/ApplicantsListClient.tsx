@@ -1,6 +1,6 @@
 'use client';
-
 import { useDeferredValue, useMemo, useOptimistic, useTransition } from 'react';
+import { useTranslations } from 'next-intl';
 import { useAtomValue } from 'jotai';
 import { useParams } from 'next/navigation';
 import { toast } from 'sonner';
@@ -24,6 +24,7 @@ export function ApplicantsListClient({
 }: {
   applicants: Applicant[];
 }) {
+  const tMessages = useTranslations('Applicants');
   const params = useParams();
   const rid = params.rid as string;
   const filters = useAtomValue(applicantsFiltersAtom);
@@ -49,27 +50,32 @@ export function ApplicantsListClient({
       const result = await action(rid, applicantId);
 
       if (!result.success) {
-        toast.error(result.error ?? 'Something went wrong');
+        toast.error(result.error ?? tMessages('somethingWentWrong'));
         return;
       }
 
-      toast(newArchived ? 'Candidate archived' : 'Candidate unarchived', {
-        action: {
-          label: 'Undo',
-          onClick: () => {
-            startTransition(async () => {
-              updateOptimistic({
-                id: applicantId,
-                archived: currentlyArchived,
+      toast(
+        newArchived
+          ? tMessages('candidateArchived')
+          : tMessages('candidateUnarchived'),
+        {
+          action: {
+            label: tMessages('undo'),
+            onClick: () => {
+              startTransition(async () => {
+                updateOptimistic({
+                  id: applicantId,
+                  archived: currentlyArchived,
+                });
+                const undoAction = newArchived
+                  ? unarchiveApplicantAction
+                  : archiveApplicantAction;
+                await undoAction(rid, applicantId);
               });
-              const undoAction = newArchived
-                ? unarchiveApplicantAction
-                : archiveApplicantAction;
-              await undoAction(rid, applicantId);
-            });
+            },
           },
-        },
-      });
+        }
+      );
     });
   }
 
@@ -112,12 +118,15 @@ export function ApplicantsListClient({
   return (
     <>
       <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold">Candidates</h1>
+        <h1 className="text-2xl font-bold">{tMessages('candidates')}</h1>
         <div className="flex items-center gap-3">
           <div className="text-sm text-muted-foreground">
             {hasAnyFilter
-              ? `${filtered.length} of ${visibleApplicantsCount}`
-              : `${visibleApplicantsCount} candidate${visibleApplicantsCount !== 1 ? 's' : ''}`}
+              ? tMessages('filteredCountOfTotal', {
+                  filtered: filtered.length,
+                  total: visibleApplicantsCount,
+                })
+              : tMessages('candidateCount', { count: visibleApplicantsCount })}
           </div>
           <ViewToggle />
         </div>
@@ -137,8 +146,8 @@ export function ApplicantsListClient({
           ) : (
             <div className="w-full text-center text-muted-foreground py-12">
               {hasAnyFilter
-                ? 'No candidates match the current filters.'
-                : 'No candidates found.'}
+                ? tMessages('noCandidatesMatchTheCurrentFilters')
+                : tMessages('noCandidatesFound')}
             </div>
           )}
         </div>
@@ -163,8 +172,8 @@ export function ApplicantsListClient({
           {filtered.length === 0 && (
             <div className="w-full text-center text-muted-foreground py-12">
               {hasAnyFilter
-                ? 'No candidates match the current filters.'
-                : 'No candidates found.'}
+                ? tMessages('noCandidatesMatchTheCurrentFilters')
+                : tMessages('noCandidatesFound')}
             </div>
           )}
         </div>

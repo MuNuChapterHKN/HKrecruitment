@@ -11,6 +11,7 @@ const LANGUAGE_LEVELS = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2', 'native'] as const;
 
 export default function ApplyPage() {
   const tDegrees = useTranslations('Degrees');
+  const t = useTranslations('Apply');
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +33,7 @@ export default function ApplyPage() {
     }).then(async (res) => {
       const data = await res.json().catch(() => null);
       if (!res.ok) {
-        let message = `Invio fallito (${res.status})`;
+        let message = t('submitFailed', { status: res.status });
         if (data && typeof data.error === 'string') {
           message = data.error;
         } else if (Array.isArray(data?.error)) {
@@ -46,12 +47,9 @@ export default function ApplyPage() {
     });
 
     toast.promise(submitPromise, {
-      loading: 'Invio della candidatura in corso…',
-      success: 'Candidatura inviata con successo.',
-      error: (err) =>
-        err instanceof Error
-          ? err.message
-          : 'Errore di rete. Riprova più tardi.',
+      loading: t('toastLoading'),
+      success: t('toastSuccess'),
+      error: (err) => (err instanceof Error ? err.message : t('networkError')),
     });
 
     try {
@@ -59,11 +57,7 @@ export default function ApplyPage() {
       setSubmitted(true);
     } catch (err) {
       console.error(err);
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Errore di rete. Riprova più tardi.'
-      );
+      setError(err instanceof Error ? err.message : t('networkError'));
     } finally {
       setLoading(false);
     }
@@ -74,30 +68,25 @@ export default function ApplyPage() {
       <div className="max-w-2xl mx-auto">
         <div className="mb-8 text-center">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[10px] uppercase tracking-[0.25em] text-slate-200">
-            Recruitment
+            {t('eyebrow')}
           </p>
           <h1 className="mt-3 text-3xl font-semibold text-white">
-            Modulo di Candidatura
+            {t('title')}
           </h1>
-          <p className="mt-2 text-sm text-slate-300">
-            Compila i dati richiesti e carica i tuoi documenti per completare la
-            candidatura.
-          </p>
+          <p className="mt-2 text-sm text-slate-300">{t('description')}</p>
         </div>
 
         <div className="rounded-3xl bg-white shadow-2xl ring-1 ring-white/10">
           <div className="border-b border-slate-200/70 px-5 py-4">
             <h2 className="text-lg font-semibold text-slate-900">
-              Dati personali e accademici
+              {t('personalDetails')}
             </h2>
-            <p className="mt-1 text-xs text-slate-500">
-              I campi contrassegnati con * sono obbligatori.
-            </p>
+            <p className="mt-1 text-xs text-slate-500">{t('requiredHint')}</p>
           </div>
           <form onSubmit={handleSubmit} className="space-y-5 p-6 mx-auto">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                Nome *
+                {t('name')}
               </label>
               <input
                 type="text"
@@ -110,7 +99,7 @@ export default function ApplyPage() {
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                Cognome *
+                {t('surname')}
               </label>
               <input
                 type="text"
@@ -123,7 +112,7 @@ export default function ApplyPage() {
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                Email *
+                {t('email')}
               </label>
               <input
                 type="email"
@@ -136,7 +125,7 @@ export default function ApplyPage() {
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                Media Voti (18-30) *
+                {t('gpa')}
               </label>
               <input
                 type="number"
@@ -152,7 +141,7 @@ export default function ApplyPage() {
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                Tipo di Corso *
+                {t('degreeType')}
               </label>
               <select
                 name="degreeLevel"
@@ -164,7 +153,7 @@ export default function ApplyPage() {
                 disabled={loading || submitted}
                 className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm transition focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-slate-50 disabled:text-slate-500"
               >
-                <option value="">Seleziona...</option>
+                <option value="">{t('select')}</option>
                 {degreeLevels.map((level) => (
                   <option key={level} value={level}>
                     {tDegrees(level)}
@@ -178,7 +167,7 @@ export default function ApplyPage() {
             ) : (
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                  Corso di Studi *
+                  {t('course')}
                 </label>
                 <select
                   name="course"
@@ -187,9 +176,7 @@ export default function ApplyPage() {
                   className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm transition focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-slate-50 disabled:text-slate-500"
                 >
                   <option value="">
-                    {degreeLevel
-                      ? 'Seleziona...'
-                      : 'Seleziona prima il tipo di laurea'}
+                    {degreeLevel ? t('select') : t('selectDegreeFirst')}
                   </option>
                   {degreeLevel &&
                     coursesByDegree[degreeLevel].map((course) => (
@@ -203,13 +190,13 @@ export default function ApplyPage() {
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                Area del Corso *
+                {t('courseArea')}
               </label>
               <input
                 type="text"
                 name="courseArea"
                 required
-                placeholder="es. AI, Quantum Engineering, Nanotechnologies for ICTs…"
+                placeholder={t('courseAreaPlaceholder')}
                 disabled={loading || submitted}
                 className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm transition focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-slate-50 disabled:text-slate-500"
               />
@@ -217,7 +204,7 @@ export default function ApplyPage() {
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                Livello di Italiano *
+                {t('italianLevel')}
               </label>
               <select
                 name="italianLevel"
@@ -225,7 +212,7 @@ export default function ApplyPage() {
                 disabled={loading || submitted}
                 className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm transition focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-slate-50 disabled:text-slate-500"
               >
-                <option value="">Seleziona...</option>
+                <option value="">{t('select')}</option>
                 {LANGUAGE_LEVELS.map((level) => (
                   <option key={level} value={level}>
                     {level.toUpperCase()}
@@ -236,7 +223,7 @@ export default function ApplyPage() {
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                CV (PDF) *
+                {t('cv')}
               </label>
               <input
                 type="file"
@@ -250,7 +237,7 @@ export default function ApplyPage() {
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                Piano di Studi (PDF) *
+                {t('studyPath')}
               </label>
               <input
                 type="file"
@@ -270,10 +257,10 @@ export default function ApplyPage() {
                     disabled
                     className="w-full rounded-lg bg-emerald-600 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-white shadow-lg cursor-not-allowed"
                   >
-                    ✓ Inviata
+                    {t('submitted')}
                   </button>
                   <p className="text-center text-sm text-emerald-700 font-medium">
-                    Candidatura inviata con successo.
+                    {t('submittedSuccessfully')}
                   </p>
                 </>
               ) : (
@@ -282,7 +269,7 @@ export default function ApplyPage() {
                   disabled={loading}
                   className="w-full rounded-lg bg-slate-900 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-white shadow-lg transition hover:bg-slate-800 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-slate-900"
                 >
-                  {loading ? 'Invio in corso…' : 'Invia Candidatura'}
+                  {loading ? t('sending') : t('submit')}
                 </button>
               )}
 
@@ -305,9 +292,9 @@ export default function ApplyPage() {
                     />
                   </svg>
                   <div>
-                    <p className="font-medium text-red-700">Invio fallito</p>
+                    <p className="font-medium text-red-700">{t('failed')}</p>
                     <p className="mt-0.5 text-red-600">
-                      {error} — riprova più tardi.
+                      {error} {t('tryAgain')}
                     </p>
                   </div>
                 </div>
@@ -315,7 +302,7 @@ export default function ApplyPage() {
             </div>
           </form>
           <div className="border-t border-slate-200/70 px-6 py-4 text-[11px] text-slate-500">
-            I tuoi dati saranno trattati secondo la policy privacy vigente.
+            {t('privacy')}
           </div>
         </div>
       </div>

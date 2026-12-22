@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { listAllUsers } from '@/lib/services/users';
 import { auth } from '@/lib/server/auth';
 import { headers } from 'next/headers';
@@ -7,6 +8,7 @@ import { MembersTable } from './MembersTable';
 export default async function MembersPage({
   params,
 }: PageProps<'/dashboard/[rid]/members'>) {
+  const tMessages = await getTranslations('Members');
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -20,7 +22,7 @@ export default async function MembersPage({
 
   return (
     <main className="p-6">
-      <h1 className="text-2xl font-bold mb-6">Members</h1>
+      <h1 className="text-2xl font-bold mb-6">{tMessages('members')}</h1>
 
       <MembersTable users={users} rid={rid} currentUserId={session.user.id} />
     </main>

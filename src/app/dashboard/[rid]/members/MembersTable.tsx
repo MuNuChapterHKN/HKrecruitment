@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { DataTable, type DataTableColumn } from '@/components';
@@ -43,11 +43,19 @@ const editableRoles = [
   AuthUserRole.Admin,
 ];
 
+const memberRoleLabelKeys = {
+  [AuthUserRole.Guest]: 'roleGuest',
+  [AuthUserRole.Member]: 'roleMember',
+  [AuthUserRole.Clerk]: 'roleClerk',
+  [AuthUserRole.Admin]: 'roleAdmin',
+} as const;
+
 export function MembersTable({
   users: initialUsers,
   rid,
   currentUserId,
 }: MembersTableProps) {
+  const tMessages = useTranslations('Members');
   const [users, setUsers] = useState(initialUsers);
   const [isPending, startTransition] = useTransition();
   const [roleFilter, setRoleFilter] = useState('all');
@@ -65,7 +73,9 @@ export function MembersTable({
         rid
       );
       if (!result.success) {
-        toast.error(result.error ?? 'Could not update first interview status.');
+        toast.error(
+          result.error ?? tMessages('couldNotUpdateFirstInterviewStatus')
+        );
         return;
       }
 
@@ -75,7 +85,7 @@ export function MembersTable({
         )
       );
     } catch {
-      toast.error('Could not update first interview status.');
+      toast.error(tMessages('couldNotUpdateFirstInterviewStatus'));
     } finally {
       setUpdatingFirstInterviewIds((current) => {
         const next = new Set(current);
@@ -88,13 +98,13 @@ export function MembersTable({
   const filteredUsers = users.filter(
     (user) =>
       roleFilter === 'all' ||
-      AuthUserRoleName[user.role ?? AuthUserRole.Guest] === roleFilter
+      String(user.role ?? AuthUserRole.Guest) === roleFilter
   );
 
   const columns: DataTableColumn<UserDB>[] = [
     {
       id: 'profile',
-      header: 'Profile',
+      header: tMessages('profile'),
       cell: (user) => (
         <Avatar className="size-8">
           <AvatarImage src={user.image || undefined} alt={user.name} />
@@ -111,25 +121,27 @@ export function MembersTable({
     },
     {
       id: 'name',
-      header: 'Name',
+      header: tMessages('memberNameColumn'),
       sortValue: (user) => user.name,
       cell: (user) => <span className="font-medium">{user.name}</span>,
     },
     {
       id: 'email',
-      header: 'Email',
+      header: tMessages('memberEmailColumn'),
       sortValue: (user) => user.email,
       cell: (user) => <span>{user.email}</span>,
     },
     {
       id: 'firstInterview',
-      header: 'First Interview',
+      header: tMessages('memberFirstInterviewColumn'),
       cell: (user) => {
         return (
           <Checkbox
             checked={user.isFirstTime}
             loading={updatingFirstInterviewIds.has(user.id)}
-            aria-label={`First interview for ${user.name}`}
+            aria-label={tMessages('firstInterviewCheckboxLabel', {
+              name: user.name,
+            })}
             onCheckedChange={(value) =>
               updateFirstInterview(user, value === true)
             }
@@ -139,7 +151,7 @@ export function MembersTable({
     },
     {
       id: 'role',
-      header: 'Role',
+      header: tMessages('memberRoleColumn'),
       cell: (user) => {
         return (
           <div className="space-y-1">
@@ -167,19 +179,19 @@ export function MembersTable({
               }}
             >
               <SelectTrigger size="sm" className="w-36">
-                <SelectValue placeholder="No role" />
+                <SelectValue placeholder={tMessages('noRole')} />
               </SelectTrigger>
               <SelectContent>
                 {editableRoles.map((role) => (
                   <SelectItem key={role} value={String(role)}>
-                    {AuthUserRoleName[role]}
+                    {tMessages(memberRoleLabelKeys[role])}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             {user.id === currentUserId && (
               <p className="text-[11px] leading-tight text-muted-foreground">
-                You cannot edit your own role.
+                {tMessages('youCannotEditYourOwnRole')}{' '}
               </p>
             )}
           </div>
@@ -193,18 +205,22 @@ export function MembersTable({
       columns={columns}
       data={filteredUsers}
       searchValue={(user) => `${user.name} ${user.email}`}
-      searchPlaceholder="Search members..."
-      emptyMessage="No members found."
+      searchPlaceholder={tMessages('searchMembers')}
+      emptyMessage={tMessages('noMembersFound')}
       toolbarActions={
         <Select value={roleFilter} onValueChange={setRoleFilter}>
-          <SelectTrigger size="sm" className="w-32" aria-label="Filter by role">
-            <SelectValue placeholder="All roles" />
+          <SelectTrigger
+            size="sm"
+            className="w-32"
+            aria-label={tMessages('filterByRole')}
+          >
+            <SelectValue placeholder={tMessages('allRoles')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All roles</SelectItem>
-            {Object.entries(AuthUserRoleName).map(([key, label]) => (
-              <SelectItem key={key} value={label}>
-                {label}
+            <SelectItem value="all">{tMessages('allRoles')}</SelectItem>
+            {Object.entries(AuthUserRoleName).map(([key]) => (
+              <SelectItem key={key} value={key}>
+                {tMessages(memberRoleLabelKeys[Number(key) as AuthUserRole])}
               </SelectItem>
             ))}
           </SelectContent>

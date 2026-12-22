@@ -11,19 +11,37 @@ import {
   CalendarRange,
 } from 'lucide-react';
 
+type SidebarMessageKey =
+  | 'overviewGroup'
+  | 'overview'
+  | 'recruitmentGroup'
+  | 'candidates'
+  | 'templates'
+  | 'leaderboard'
+  | 'availabilityGroup'
+  | 'availabilityOverview'
+  | 'myAvailability'
+  | 'upcomingInterviews'
+  | 'timeslotsGroup'
+  | 'blockedTimeslots'
+  | 'timeslotManagement';
+
 type SidebarLink = {
-  label: string;
+  messageKey: SidebarMessageKey;
   href: string;
   icon?: React.ReactNode;
   subject: AppSubject;
 };
 
-export const LINKS: Record<string, { label: string; links: SidebarLink[] }> = {
+export const LINKS: Record<
+  string,
+  { messageKey: SidebarMessageKey; links: SidebarLink[] }
+> = {
   overview: {
-    label: 'Overview',
+    messageKey: 'overviewGroup',
     links: [
       {
-        label: 'Overview',
+        messageKey: 'overview',
         href: '/',
         icon: <Gauge />,
         subject: 'DashboardOverviewPage',
@@ -31,22 +49,22 @@ export const LINKS: Record<string, { label: string; links: SidebarLink[] }> = {
     ],
   },
   recruitment: {
-    label: 'Recruitment',
+    messageKey: 'recruitmentGroup',
     links: [
       {
-        label: 'Candidates',
+        messageKey: 'candidates',
         href: '/candidates',
         icon: <Users />,
         subject: 'CandidatesPage',
       },
       {
-        label: 'Templates',
+        messageKey: 'templates',
         href: '/templates',
         icon: <FileText />,
         subject: 'TemplatesPage',
       },
       {
-        label: 'Recruiter Leaderboard',
+        messageKey: 'leaderboard',
         href: '/leaderboard',
         icon: <Trophy />,
         subject: 'LeaderboardPage',
@@ -54,22 +72,22 @@ export const LINKS: Record<string, { label: string; links: SidebarLink[] }> = {
     ],
   },
   availability: {
-    label: 'Availability',
+    messageKey: 'availabilityGroup',
     links: [
       {
-        label: 'Availability Overview',
+        messageKey: 'availabilityOverview',
         href: '/availability',
         icon: <CalendarClock />,
         subject: 'AvailabilityOverviewPage',
       },
       {
-        label: 'My Availability',
+        messageKey: 'myAvailability',
         href: '/me/availability',
         icon: <Calendar />,
         subject: 'MyAvailabilityPage',
       },
       {
-        label: 'Upcoming Interviews',
+        messageKey: 'upcomingInterviews',
         href: '/me/interviews',
         icon: <Headset />,
         subject: 'UpcomingInterviewsPage',
@@ -77,16 +95,16 @@ export const LINKS: Record<string, { label: string; links: SidebarLink[] }> = {
     ],
   },
   timeslots: {
-    label: 'Timeslots',
+    messageKey: 'timeslotsGroup',
     links: [
       {
-        label: 'Blocked Timeslots',
+        messageKey: 'blockedTimeslots',
         href: '/availability/blocked',
         icon: <CalendarX />,
         subject: 'BlockedTimeslotsPage',
       },
       {
-        label: 'Timeslot Management',
+        messageKey: 'timeslotManagement',
         href: '/timeslots',
         icon: <CalendarRange />,
         subject: 'TimeslotManagementPage',

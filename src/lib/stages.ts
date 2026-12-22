@@ -6,33 +6,29 @@ export const INTERVIEW_AWAITING_INTERVIEW = 'd';
 export const INTERVIEW_DONE_STAGE = 'e';
 export const REJECTED_STAGE = 'r';
 
-export const labelsStages: Record<string, ApplicationStage> = {
-  'Pending Application Review': 'a',
-  Awaiting: 'b',
-  'Approving Interview Booking': 'c',
-  'Awaiting Interview Result': 'd',
-  'Choosing Area or Rejection': 'e',
-  'Announce the Outcome': 'f',
-  Limbo: 'z',
-  'Approved Member': 's',
-  Rejected: 'r',
-};
+export const stageKeys: ApplicationStage[] = [
+  'a',
+  'b',
+  'c',
+  'd',
+  'e',
+  'f',
+  'z',
+  's',
+  'r',
+];
 
-export const stageLabels: Record<ApplicationStage, string> = {
-  a: 'Pending Application Review',
-  b: 'Awaiting',
-  c: 'Approving Interview Booking',
-  d: 'Awaiting Interview Result',
-  e: 'Choosing Area or Rejection',
-  f: 'Announce the Outcome',
-  z: 'Limbo',
-  s: 'Approved Member',
-  r: 'Rejected',
-};
-
-export function getStageLabel(stage: ApplicationStage): string {
-  return stageLabels[stage];
-}
+export const stageKeysLabel = {
+  a: 'pendingApplicationReview',
+  b: 'awaiting',
+  c: 'approvingInterviewBooking',
+  d: 'awaitingInterviewResult',
+  e: 'choosingAreaOrRejection',
+  f: 'announceTheOutcome',
+  z: 'limbo',
+  s: 'approvedMember',
+  r: 'rejected',
+} as const satisfies Record<ApplicationStage, string>;
 
 export const stageColors: Record<ApplicationStage, string> = {
   a: '#f43f5e',

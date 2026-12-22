@@ -1,5 +1,7 @@
 'use server';
 
+import { getTranslations } from 'next-intl/server';
+
 import { db, schema } from '@/db';
 import { interviewerAvailability } from '@/db/schema';
 import { auth } from '@/lib/server/auth';
@@ -15,19 +17,24 @@ import {
   findTimeslotsWithInterviewsForUser,
 } from '@/lib/services/timeslots';
 
-const availabilityConflictError =
-  'Availability changed since it was loaded. The save was cancelled; the latest data has been reloaded.';
-
 export async function loadAvailabilityForAdmin(
   rid: string,
   targetUserId: string
 ) {
+  const tErrors = await getTranslations('ActionErrors');
   const session = await auth.api.getSession({
     headers: await headers(),
   });
-  if (!session) return { success: false as const, error: 'Unauthorized' };
+  if (!session)
+    return {
+      success: false as const,
+      error: tErrors('unauthorized'),
+    };
   if (session.user.role !== AuthUserRole.Admin) {
-    return { success: false as const, error: 'Forbidden' };
+    return {
+      success: false as const,
+      error: tErrors('forbidden'),
+    };
   }
 
   const target = await db
@@ -39,7 +46,7 @@ export async function loadAvailabilityForAdmin(
   if (!target[0]) {
     return {
       success: false as const,
-      error: 'User not found',
+      error: tErrors('actionUserNotFound'),
     };
   }
 
@@ -72,18 +79,20 @@ export async function submitAvailability(
   allowPastChanges = false,
   targetUserId?: string
 ) {
+  const tErrors = await getTranslations('ActionErrors');
+  const availabilityConflictError = tErrors('actionAvailabilityConflict');
   const session = await auth.api.getSession({
     headers: await headers(),
   });
   if (!session) {
-    return { success: false, error: 'Unauthorized' };
+    return { success: false, error: tErrors('unauthorized') };
   }
   const { user } = session;
   const availabilityUserId = targetUserId ?? user.id;
   const isImpersonating = availabilityUserId !== user.id;
 
   if (isImpersonating && user.role !== AuthUserRole.Admin) {
-    return { success: false, error: 'Forbidden' };
+    return { success: false, error: tErrors('forbidden') };
   }
 
   if (isImpersonating) {
@@ -92,13 +101,17 @@ export async function submitAvailability(
       .from(schema.user)
       .where(eq(schema.user.id, availabilityUserId))
       .limit(1);
-    if (!target[0]) return { success: false, error: 'User not found' };
+    if (!target[0])
+      return {
+        success: false,
+        error: tErrors('actionUserNotFound'),
+      };
   }
   const canChangePastAvailability =
     allowPastChanges && user.role === AuthUserRole.Admin;
 
   if (allowPastChanges && !canChangePastAvailability) {
-    return { success: false, error: 'Forbidden' };
+    return { success: false, error: tErrors('forbidden') };
   }
 
   try {
@@ -109,7 +122,10 @@ export async function submitAvailability(
       .where(inArray(schema.timeslot.id, timeslotIds));
 
     if (timeslotRows.length !== timeslotIds.length) {
-      return { success: false, error: 'Invalid timeslot' };
+      return {
+        success: false,
+        error: tErrors('actionInvalidTimeslot'),
+      };
     }
 
     // Ensure all timeslots belong to the same recruiting session
@@ -122,20 +138,20 @@ export async function submitAvailability(
     if (uniqueSessions.size > 1) {
       return {
         success: false,
-        error: 'Timeslots must belong to the same session',
+        error: tErrors('actionTimeslotsMustBelongToTheSameSession'),
       };
     }
 
     if (uniqueSessions.size === 1 && !uniqueSessions.has(rid)) {
       return {
         success: false,
-        error: 'Timeslots must belong to the requested session',
+        error: tErrors('actionTimeslotsMustBelongToTheRequestedSession'),
       };
     }
 
     const ability = await abilityForUserInSession(availabilityUserId, rid);
     if (!ability.can('submit', 'AvailabilityActions')) {
-      return { success: false, error: 'Forbidden' };
+      return { success: false, error: tErrors('forbidden') };
     }
 
     const lockedError = await db.transaction(async (tx) => {
@@ -285,6 +301,9 @@ export async function submitAvailability(
     return { success: true };
   } catch (error) {
     console.error('Error submitting availability:', error);
-    return { success: false, error: 'Failed to submit availability' };
+    return {
+      success: false,
+      error: tErrors('actionFailedToSubmitAvailability'),
+    };
   }
 }

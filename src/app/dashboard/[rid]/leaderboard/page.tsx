@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import { Award, Medal, Trophy } from 'lucide-react';
 import { headers } from 'next/headers';
 import Link from 'next/link';
@@ -7,21 +9,31 @@ import { requirePageAccess } from '@/lib/helpers/pageAuthorization';
 import { getRecruiterLeaderboard } from '@/lib/services/leaderboard';
 
 function RankIcon({ rank }: { rank: number }) {
+  const tMessages = useTranslations('Leaderboard');
   if (rank === 1) {
     return (
-      <Trophy className="h-6 w-6 text-amber-500" aria-label="First place" />
+      <Trophy
+        className="h-6 w-6 text-amber-500"
+        aria-label={tMessages('firstPlace')}
+      />
     );
   }
 
   if (rank === 2) {
     return (
-      <Medal className="h-6 w-6 text-slate-400" aria-label="Second place" />
+      <Medal
+        className="h-6 w-6 text-slate-400"
+        aria-label={tMessages('secondPlace')}
+      />
     );
   }
 
   if (rank === 3) {
     return (
-      <Award className="h-6 w-6 text-amber-700" aria-label="Third place" />
+      <Award
+        className="h-6 w-6 text-amber-700"
+        aria-label={tMessages('thirdPlace')}
+      />
     );
   }
 
@@ -35,6 +47,7 @@ function RankIcon({ rank }: { rank: number }) {
 export default async function LeaderboardPage({
   params,
 }: PageProps<'/dashboard/[rid]/leaderboard'>) {
+  const tMessages = await getTranslations('Leaderboard');
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -63,11 +76,13 @@ export default async function LeaderboardPage({
 
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">
-              Recruiter Leaderboard
+              {tMessages('recruiterLeaderboard')}{' '}
             </h1>
 
             <p className="mt-1 text-sm text-muted-foreground">
-              Interview activity for the current recruitment session.
+              {tMessages(
+                'interviewActivityForTheCurrentRecruitmentSession'
+              )}{' '}
             </p>
           </div>
         </div>
@@ -75,7 +90,7 @@ export default async function LeaderboardPage({
 
       {leaderboard.length === 0 ? (
         <div className="rounded-lg border p-6 text-center text-sm text-muted-foreground">
-          No interviews have been assigned yet.
+          {tMessages('noInterviewsHaveBeenAssignedYet')}{' '}
         </div>
       ) : (
         <div className="space-y-3">
@@ -99,21 +114,21 @@ export default async function LeaderboardPage({
                       </h2>
 
                       <p className="text-sm text-muted-foreground">
-                        Rank #{rank}
+                        {tMessages('rank')}
+                        {rank}
                       </p>
                     </div>
 
                     <div className="rounded-full border bg-muted px-3 py-1 text-sm font-semibold">
-                      {recruiter.interviewCount}{' '}
-                      {recruiter.interviewCount === 1
-                        ? 'interview'
-                        : 'interviews'}
+                      {tMessages('interviewCount', {
+                        count: recruiter.interviewCount,
+                      })}
                     </div>
                   </div>
 
                   <div className="mt-4">
                     <p className="mb-2 text-sm font-medium">
-                      Candidates interviewed
+                      {tMessages('candidatesInterviewed')}{' '}
                     </p>
 
                     <div className="flex flex-wrap gap-2">

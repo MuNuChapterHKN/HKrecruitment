@@ -1,35 +1,36 @@
+import { getTranslations } from 'next-intl/server';
 import { auth } from '@/lib/server/auth';
 import { headers } from 'next/headers';
 import { requirePageAccess } from '@/lib/helpers/pageAuthorization';
-import { TemplateLinks } from './TemplateLinks';
+import { TemplateLinks, type TemplateLink } from './TemplateLinks';
 
 const googleDocsBaseUrl = 'https://docs.google.com/document/d/';
 const googleFoldersBaseUrl = 'https://drive.google.com/drive/folders/';
 
-const interviewTemplates = [
+const interviewTemplates: TemplateLink[] = [
   {
-    label: 'Candidates folder',
+    labelKey: 'candidatesFolder',
     href: `${googleFoldersBaseUrl}${process.env.CANDIDATES_DIR_ID}`,
   },
   {
-    label: 'Report Folder',
+    labelKey: 'reportFolder',
     href: `${googleFoldersBaseUrl}${process.env.INTERVIEW_REPORTS_FOLDER_ID}`,
   },
   {
-    label: 'Interview Report Template',
+    labelKey: 'interviewReportTemplate',
     href: `${googleDocsBaseUrl}${process.env.INTERVIEW_REPORT_TEMPLATE_ID}`,
     editable: true,
   },
 ];
 
-const emailTemplates = [
+const emailTemplates: TemplateLink[] = [
   {
-    label: 'Template Stage A',
+    labelKey: 'templateStageA',
     href: `${googleDocsBaseUrl}${process.env.STAGE_A_TEMPLATE_ID}`,
     editable: true,
   },
   {
-    label: 'Template Stage B',
+    labelKey: 'templateStageB',
     href: `${googleDocsBaseUrl}${process.env.STAGE_B_TEMPLATE_ID}`,
     editable: true,
   },
@@ -38,6 +39,7 @@ const emailTemplates = [
 export default async function TemplatesPage({
   params,
 }: PageProps<'/dashboard/[rid]/templates'>) {
+  const tMessages = await getTranslations('Templates');
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -51,29 +53,21 @@ export default async function TemplatesPage({
   return (
     <main className="p-6">
       <header className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight">Templates</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {tMessages('templates')}
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Quick access to the templates used during the recruitment process.
+          {tMessages('templateQuickAccessDescription')}{' '}
         </p>
       </header>
 
       <div className="mb-6 rounded-lg border bg-muted/40 p-4">
-        <h2 className="text-sm font-semibold">Important notes</h2>
+        <h2 className="text-sm font-semibold">{tMessages('importantNotes')}</h2>
 
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-          <li>
-            Access to these files is managed through Google Drive and is not
-            controlled by this application, so not every user may have access to
-            view or edit every file.
-          </li>
-          <li>
-            Do not modify templates unless necessary. Changes are applied
-            immediately and without additional confirmation.
-          </li>
-          <li>
-            Template changes only affect future uses of the document and are not
-            applied retroactively.
-          </li>
+          <li>{tMessages('templateAccessDescription')} </li>
+          <li>{tMessages('templateEditingWarning')} </li>
+          <li>{tMessages('templateChangeScope')} </li>
         </ul>
       </div>
 

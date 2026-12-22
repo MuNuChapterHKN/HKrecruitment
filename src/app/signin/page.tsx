@@ -1,10 +1,11 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { authClient } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
 import LogoLong from '@/components/logo/LogoLong';
 
 export default function SignUp() {
+  const tMessages = useTranslations('SignIn');
   const handleLogin = async () => {
     await authClient.signIn.social({
       provider: 'google',
@@ -25,10 +26,10 @@ export default function SignUp() {
 
           <div className="space-y-2 text-center">
             <h1 className="text-2xl font-semibold tracking-tight">
-              Welcome back
+              {tMessages('welcomeBack')}{' '}
             </h1>
             <p className="text-sm text-muted-foreground">
-              Sign in to your account to continue
+              {tMessages('signInToYourAccountToContinue')}{' '}
             </p>
           </div>
         </div>
@@ -57,12 +58,12 @@ export default function SignUp() {
                 fill="#EA4335"
               />
             </svg>
-            Continue with Google
+            {tMessages('continueWithGoogle')}{' '}
           </Button>
         </div>
 
         <p className="text-center text-xs text-muted-foreground">
-          HKN MuNu Recruitment Platform
+          {tMessages('hknMunuRecruitmentPlatform')}{' '}
         </p>
       </div>
     </div>

@@ -1,12 +1,17 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 
-type TemplateLink = {
-  label: string;
+export type TemplateLink = {
+  labelKey:
+    | 'candidatesFolder'
+    | 'reportFolder'
+    | 'interviewReportTemplate'
+    | 'templateStageA'
+    | 'templateStageB';
   href: string;
   editable?: boolean;
 };
@@ -20,6 +25,7 @@ export function TemplateLinks({
   interviewTemplates,
   emailTemplates,
 }: TemplateLinksProps) {
+  const tMessages = useTranslations('Templates');
   const [editMode, setEditMode] = useState(false);
 
   const getHref = (template: TemplateLink) => {
@@ -32,13 +38,13 @@ export function TemplateLinks({
     <div className="mt-4 space-y-2">
       {templates.map((template) => (
         <a
-          key={template.label}
+          key={template.labelKey}
           href={getHref(template)}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center justify-between rounded-md border px-4 py-3 text-sm font-medium transition-colors hover:bg-muted"
         >
-          {template.label}
+          {tMessages(template.labelKey)}
           <ExternalLink className="h-4 w-4 text-muted-foreground" />
         </a>
       ))}
@@ -56,7 +62,7 @@ export function TemplateLinks({
       >
         <div>
           <Label htmlFor="template-edit-mode" className="font-semibold">
-            Template editing mode
+            {tMessages('templateEditingMode')}{' '}
           </Label>
 
           <p
@@ -67,8 +73,8 @@ export function TemplateLinks({
             }
           >
             {editMode
-              ? 'Editing is enabled. Changes to opened templates may be applied immediately.'
-              : 'Templates are opened in preview mode to prevent accidental changes.'}
+              ? tMessages('templateEditingNotice')
+              : tMessages('templatePreviewNotice')}
           </p>
         </div>
 
@@ -82,21 +88,25 @@ export function TemplateLinks({
       <div className="grid gap-6 md:grid-cols-2">
         <section className="rounded-lg border p-5">
           <h2 className="text-lg font-semibold">
-            Candidates and reports files and templates
+            {tMessages('candidatesAndReportsFilesAndTemplates')}{' '}
           </h2>
 
           <p className="mt-1 text-sm text-muted-foreground">
-            Templates and resources used during interviews.
+            {tMessages('templatesAndResourcesUsedDuringInterviews')}{' '}
           </p>
 
           {renderLinks(interviewTemplates)}
         </section>
 
         <section className="rounded-lg border p-5">
-          <h2 className="text-lg font-semibold">Email templates</h2>
+          <h2 className="text-lg font-semibold">
+            {tMessages('emailTemplates')}
+          </h2>
 
           <p className="mt-1 text-sm text-muted-foreground">
-            Templates for recruitment-related email communications.
+            {tMessages(
+              'templatesForRecruitmentRelatedEmailCommunications'
+            )}{' '}
           </p>
 
           {renderLinks(emailTemplates)}

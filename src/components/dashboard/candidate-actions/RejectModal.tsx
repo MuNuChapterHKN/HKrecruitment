@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -18,6 +18,7 @@ export interface RejectFormData {
 }
 
 export function RejectModal({ applicant, onClose }: BaseModalProps) {
+  const tMessages = useTranslations('CandidateActions');
   const router = useRouter();
   const [formData, setFormData] = useState<RejectFormData>({
     description: '',
@@ -56,7 +57,7 @@ export function RejectModal({ applicant, onClose }: BaseModalProps) {
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Reject</DialogTitle>
+          <DialogTitle>{tMessages('reject')}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -64,11 +65,11 @@ export function RejectModal({ applicant, onClose }: BaseModalProps) {
               htmlFor="description"
               className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
             >
-              Rejection reason
+              {tMessages('rejectionReason')}{' '}
             </label>
             <textarea
               id="description"
-              placeholder="Enter reason for rejection..."
+              placeholder={tMessages('enterReasonForRejection')}
               value={formData.description}
               onChange={(e) =>
                 setFormData({ ...formData, description: e.target.value })
@@ -81,14 +82,14 @@ export function RejectModal({ applicant, onClose }: BaseModalProps) {
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              {tMessages('cancel')}{' '}
             </Button>
             <Button
               type="submit"
               className="bg-red-600 hover:bg-red-700"
               disabled={isSubmitting}
             >
-              {isSubmitting ? 'Rejecting...' : 'Reject'}
+              {isSubmitting ? tMessages('rejecting') : tMessages('reject')}
             </Button>
           </DialogFooter>
         </form>

@@ -16,6 +16,7 @@ import { RecruitingSession } from '@/db/types';
 import { ChevronsUpDown, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 export type RecruitmentSwitcherProps = {
   selected: RecruitingSession;
@@ -33,6 +34,7 @@ export default function RecruitmentSwitcher({
 }: RecruitmentSwitcherProps) {
   const { isMobile } = useSidebar();
   const router = useRouter();
+  const t = useTranslations('Recruitment');
 
   const switchTo = (option: RecruitmentSwitcherProps['options'][number]) => {
     router.push(`/dashboard/${option.id}`);
@@ -53,7 +55,10 @@ export default function RecruitmentSwitcher({
 
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">
-                  Y{selected.year} H{selected.semester}
+                  {t('sessionCode', {
+                    year: selected.year,
+                    semester: selected.semester,
+                  })}
                 </span>
                 <span className="truncate text-xs font-mono text-muted-foreground">
                   {selected.id}
@@ -70,7 +75,7 @@ export default function RecruitmentSwitcher({
             sideOffset={4}
           >
             <DropdownMenuLabel className="text-muted-foreground text-xs">
-              Recruitment Sessions
+              {t('sessions')}
             </DropdownMenuLabel>
 
             {options.map((option) => (
@@ -82,7 +87,10 @@ export default function RecruitmentSwitcher({
                 <div className="flex size-6 items-center justify-center rounded-md border">
                   {makeLogo(option)}
                 </div>
-                Y{option.year} H{option.semester}
+                {t('sessionCode', {
+                  year: option.year,
+                  semester: option.semester,
+                })}
               </DropdownMenuItem>
             ))}
 
@@ -95,7 +103,7 @@ export default function RecruitmentSwitcher({
                       <Plus className="size-4" />
                     </div>
                     <div className="text-muted-foreground font-medium">
-                      Add recruitment
+                      {t('add')}
                     </div>
                   </Link>
                 </DropdownMenuItem>

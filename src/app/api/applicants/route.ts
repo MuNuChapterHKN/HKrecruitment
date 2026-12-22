@@ -1,4 +1,5 @@
-﻿import { NextResponse } from 'next/server';
+import { getTranslations } from 'next-intl/server';
+import { NextResponse } from 'next/server';
 import { db } from '@/db';
 import {
   applicant,
@@ -7,7 +8,7 @@ import {
   LANGUAGE_LEVELS,
   STAGES,
 } from '@/db/schema';
-import { insertApplicantSchema } from '@/lib/services/applicants';
+import { createInsertApplicantSchema } from '@/lib/services/applicants';
 import { getFolderByName, createFolder } from '@/lib/google/drive/folders';
 import { uploadFile, shareFileWithGroup } from '@/lib/google/drive/files';
 import { ZodError } from 'zod';
@@ -16,16 +17,17 @@ import { nanoid } from 'nanoid';
 import { emitStageChangedEventForStageStatus } from '@/lib/automation/stageEvents';
 import { recordEmailDispatchFailure } from '@/lib/automation/email';
 import { validatePdf } from '@/lib/validation/pdf';
-
 export async function POST(req: Request) {
+  const tErrors = await getTranslations('ActionErrors');
   try {
+    const t = await getTranslations('ApplicantValidation');
     const form = await req.formData();
 
     const recruiting = await findLatest();
 
     if (!recruiting) {
       return NextResponse.json(
-        { error: 'No recruiting session found' },
+        { error: tErrors('actionNoRecruitingSessionFound') },
         { status: 400 }
       );
     }
@@ -37,8 +39,7 @@ export async function POST(req: Request) {
     if (!isValidWindow)
       return NextResponse.json(
         {
-          error:
-            'Applications are closed. Please apply during the next recruiting session.',
+          error: tErrors('applicationsClosed'),
           session: {
             start_date: recruiting.start_date,
             end_date: recruiting.end_date,
@@ -52,7 +53,9 @@ export async function POST(req: Request) {
 
     if (!(cvFile instanceof File) || !(spFile instanceof File)) {
       return NextResponse.json(
-        { error: 'CV file and StudyPath file are required.' },
+        {
+          error: tErrors('actionCvFileAndStudypathFileAreRequired'),
+        },
         { status: 422 }
       );
     }
@@ -68,7 +71,15 @@ export async function POST(req: Request) {
       italianLevel: form.get('italianLevel')?.toString(),
     };
 
-    const parsed = insertApplicantSchema.parse(data);
+    const parsed = createInsertApplicantSchema({
+      nameRequired: t('nameIsRequired'),
+      surnameRequired: t('surnameIsRequired'),
+      invalidEmail: t('invalidEmail'),
+      gpaMinimum: t('gpaMustBe0OrHigher'),
+      gpaMaximum: t('gpaMustBe30OrLower'),
+      courseRequired: t('courseIsRequired'),
+      courseAreaRequired: t('courseAreaIsRequired'),
+    }).parse(data);
 
     const toInsert = {
       id: nanoid(),
@@ -87,7 +98,11 @@ export async function POST(req: Request) {
       token: nanoid(),
     };
 
-    const cvValidation = await validatePdf(cvFile, 'The CV');
+    const tPdf = await getTranslations('PdfValidation');
+    const cvValidation = await validatePdf(cvFile, {
+      tooLarge: tPdf('tooLarge', { document: tPdf('cvName') }),
+      invalidPdf: tPdf('invalidPdf', { document: tPdf('cvName') }),
+    });
     if (cvValidation.isErr()) {
       return NextResponse.json(
         { error: cvValidation.error.message },
@@ -95,7 +110,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const spValidation = await validatePdf(spFile, 'The study plan');
+    const spValidation = await validatePdf(spFile, {
+      tooLarge: tPdf('tooLarge', { document: tPdf('studyPathName') }),
+      invalidPdf: tPdf('invalidPdf', { document: tPdf('studyPathName') }),
+    });
     if (spValidation.isErr()) {
       return NextResponse.json(
         { error: spValidation.error.message },
@@ -239,7 +257,7 @@ export async function POST(req: Request) {
 
     console.error('[POST /api/applicants] Error:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: tErrors('actionInternalServerError') },
       { status: 500 }
     );
   }

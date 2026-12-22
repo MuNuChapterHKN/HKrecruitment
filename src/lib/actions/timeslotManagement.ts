@@ -1,5 +1,7 @@
 'use server';
 
+import { getTranslations } from 'next-intl/server';
+
 import { db, schema } from '@/db';
 import { abilityForUserInSession } from '@/lib/abilities/server';
 import { auth } from '@/lib/server/auth';
@@ -33,24 +35,35 @@ export async function checkMissingTimeslots(
   rid: string,
   input: { startHour: number; endHour: number }
 ) {
+  const tErrors = await getTranslations('ActionErrors');
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return { success: false as const, error: 'Unauthorized' };
+  if (!session)
+    return {
+      success: false as const,
+      error: tErrors('unauthorized'),
+    };
   const ability = await abilityForUserInSession(session.user.id, rid);
   if (!ability.can('read', 'TimeslotManagementPage')) {
-    return { success: false as const, error: 'Forbidden' };
+    return {
+      success: false as const,
+      error: tErrors('forbidden'),
+    };
   }
 
   const parsed = hoursSchema.safeParse(input);
   if (!parsed.success || parsed.data.startHour > parsed.data.endHour) {
     return {
       success: false as const,
-      error: 'Enter a valid daily hour range.',
+      error: tErrors('actionEnterAValidDailyHourRange'),
     };
   }
 
   const recruitment = await findOne(rid);
   if (!recruitment) {
-    return { success: false as const, error: 'Session not found.' };
+    return {
+      success: false as const,
+      error: tErrors('actionSessionNotFound'),
+    };
   }
   const slots = await findAll(rid);
   const { additions } = previewTimeslotChanges(slots, {
@@ -65,18 +78,26 @@ export async function restoreMissingTimeslots(
   rid: string,
   input: { startHour: number; endHour: number }
 ) {
+  const tErrors = await getTranslations('ActionErrors');
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return { success: false as const, error: 'Unauthorized' };
+  if (!session)
+    return {
+      success: false as const,
+      error: tErrors('unauthorized'),
+    };
   const ability = await abilityForUserInSession(session.user.id, rid);
   if (!ability.can('manage', 'TimeslotManagementPage')) {
-    return { success: false as const, error: 'Forbidden' };
+    return {
+      success: false as const,
+      error: tErrors('forbidden'),
+    };
   }
 
   const parsed = hoursSchema.safeParse(input);
   if (!parsed.success || parsed.data.startHour > parsed.data.endHour) {
     return {
       success: false as const,
-      error: 'Enter a valid daily hour range.',
+      error: tErrors('actionEnterAValidDailyHourRange'),
     };
   }
 
@@ -108,7 +129,10 @@ export async function restoreMissingTimeslots(
   });
 
   if (restored === null) {
-    return { success: false as const, error: 'Session not found.' };
+    return {
+      success: false as const,
+      error: tErrors('actionSessionNotFound'),
+    };
   }
   revalidatePath(`/dashboard/${rid}/timeslots`);
   revalidatePath(`/dashboard/${rid}/availability`);
@@ -117,17 +141,28 @@ export async function restoreMissingTimeslots(
 }
 
 export async function previewTimeslotRange(rid: string, input: TimeslotRange) {
+  const tErrors = await getTranslations('ActionErrors');
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return { success: false as const, error: 'Unauthorized' };
+  if (!session)
+    return {
+      success: false as const,
+      error: tErrors('unauthorized'),
+    };
 
   const ability = await abilityForUserInSession(session.user.id, rid);
   if (!ability.can('read', 'TimeslotManagementPage')) {
-    return { success: false as const, error: 'Forbidden' };
+    return {
+      success: false as const,
+      error: tErrors('forbidden'),
+    };
   }
 
   const parsed = rangeSchema.safeParse(input);
   if (!parsed.success) {
-    return { success: false as const, error: 'Enter valid dates and hours.' };
+    return {
+      success: false as const,
+      error: tErrors('actionEnterValidDatesAndHours'),
+    };
   }
 
   const range = parsed.data;
@@ -136,7 +171,7 @@ export async function previewTimeslotRange(rid: string, input: TimeslotRange) {
   if (!start || !end || start > end || range.startHour > range.endHour) {
     return {
       success: false as const,
-      error: 'The start cannot be after the end of either range.',
+      error: tErrors('actionTheStartCannotBeAfterTheEndOfEitherRange'),
     };
   }
 
@@ -148,12 +183,15 @@ export async function previewTimeslotRange(rid: string, input: TimeslotRange) {
   if (dayCount > 1096) {
     return {
       success: false as const,
-      error: 'The preview supports a maximum range of three years.',
+      error: tErrors('actionThePreviewSupportsAMaximumRangeOfThreeYears'),
     };
   }
 
   if (!(await findOne(rid))) {
-    return { success: false as const, error: 'Session not found.' };
+    return {
+      success: false as const,
+      error: tErrors('actionSessionNotFound'),
+    };
   }
 
   const slots = await findAll(rid);
@@ -270,17 +308,28 @@ export async function previewTimeslotRange(rid: string, input: TimeslotRange) {
 }
 
 export async function applyTimeslotRange(rid: string, input: TimeslotRange) {
+  const tErrors = await getTranslations('ActionErrors');
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return { success: false as const, error: 'Unauthorized' };
+  if (!session)
+    return {
+      success: false as const,
+      error: tErrors('unauthorized'),
+    };
 
   const ability = await abilityForUserInSession(session.user.id, rid);
   if (!ability.can('manage', 'TimeslotManagementPage')) {
-    return { success: false as const, error: 'Forbidden' };
+    return {
+      success: false as const,
+      error: tErrors('forbidden'),
+    };
   }
 
   const parsed = rangeSchema.safeParse(input);
   if (!parsed.success) {
-    return { success: false as const, error: 'Enter valid dates and hours.' };
+    return {
+      success: false as const,
+      error: tErrors('actionEnterValidDatesAndHours'),
+    };
   }
   const start = parseLocalDate(parsed.data.startDate);
   const end = parseLocalDate(parsed.data.endDate);
@@ -292,7 +341,7 @@ export async function applyTimeslotRange(rid: string, input: TimeslotRange) {
   ) {
     return {
       success: false as const,
-      error: 'The start cannot be after the end of either range.',
+      error: tErrors('actionTheStartCannotBeAfterTheEndOfEitherRange'),
     };
   }
   const dayCount =
@@ -303,7 +352,7 @@ export async function applyTimeslotRange(rid: string, input: TimeslotRange) {
   if (dayCount > 1096) {
     return {
       success: false as const,
-      error: 'The session range cannot exceed three years.',
+      error: tErrors('actionTheSessionRangeCannotExceedThreeYears'),
     };
   }
 
@@ -314,7 +363,8 @@ export async function applyTimeslotRange(rid: string, input: TimeslotRange) {
         .select()
         .from(schema.recruitingSession)
         .where(eq(schema.recruitingSession.id, rid));
-      if (!recruitment) return { error: 'Session not found.' } as const;
+      if (!recruitment)
+        return { error: tErrors('actionSessionNotFound') } as const;
 
       const slots = await findAll(rid, tx);
       const { additions, removals } = previewTimeslotChanges(
@@ -352,8 +402,7 @@ export async function applyTimeslotRange(rid: string, input: TimeslotRange) {
         ]);
         if (conflicted.size > 0) {
           return {
-            error:
-              'Some timeslots to remove now contain availability, interviews, blocks, or masks. Generate a new preview and resolve those conflicts first.',
+            error: tErrors('timeslotRemovalConflict'),
           } as const;
         }
 
@@ -398,7 +447,7 @@ export async function applyTimeslotRange(rid: string, input: TimeslotRange) {
     console.error('Error applying timeslot range:', error);
     return {
       success: false as const,
-      error: 'Could not apply the timeslot changes.',
+      error: tErrors('actionCouldNotApplyTheTimeslotChanges'),
     };
   }
 }

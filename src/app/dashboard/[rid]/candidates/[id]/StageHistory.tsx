@@ -1,5 +1,6 @@
+import { useTranslations } from 'next-intl';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui';
-import { getStageLabel } from '@/lib/stages';
+import { stageKeysLabel } from '@/lib/stages';
 import type { ApplicationStage } from '@/db/types';
 import { formatItalianDateTime } from '@/lib/date';
 
@@ -22,10 +23,12 @@ type StageHistoryProps = {
 };
 
 export function StageHistory({ history }: StageHistoryProps) {
+  const tMessages = useTranslations('CandidateDetails');
+  const tStages = useTranslations('Stages');
   if (history.length === 0) {
     return (
       <div className="text-center py-12 text-muted-foreground">
-        No stage history available
+        {tMessages('noStageHistoryAvailable')}{' '}
       </div>
     );
   }
@@ -43,30 +46,30 @@ export function StageHistory({ history }: StageHistoryProps) {
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-2">
                 <h3 className="font-semibold text-lg">
-                  {getStageLabel(item.stage)}
+                  {tStages(stageKeysLabel[item.stage])}
                 </h3>
                 <span className="text-xs px-2 py-1 rounded-full bg-primary/10 text-primary">
-                  Stage {item.stage.toUpperCase()}
+                  {tStages('stageCode', { stage: item.stage.toUpperCase() })}
                 </span>
               </div>
               <div className="text-sm text-muted-foreground space-y-1">
                 <div>
-                  <span className="font-medium">Created:</span>{' '}
+                  <span className="font-medium">{tMessages('created')}</span>{' '}
                   {formatItalianDateTime(new Date(item.createdAt))}
                 </div>
                 {item.deletedAt && (
                   <div>
-                    <span className="font-medium">Deleted:</span>{' '}
+                    <span className="font-medium">{tMessages('deleted')}</span>{' '}
                     {formatItalianDateTime(new Date(item.deletedAt))}
                   </div>
                 )}
                 <div>
-                  <span className="font-medium">Processed:</span>{' '}
-                  {item.processed ? 'Yes' : 'No'}
+                  <span className="font-medium">{tMessages('processed')}</span>{' '}
+                  {item.processed ? tMessages('yes') : tMessages('no')}
                 </div>
                 {item.notes && (
                   <div className="mt-2 pt-2 border-t border-border">
-                    <span className="font-medium">Notes:</span>
+                    <span className="font-medium">{tMessages('notes')}</span>
                     <p className="mt-1 text-foreground whitespace-pre-wrap">
                       {item.notes}
                     </p>
@@ -98,7 +101,7 @@ export function StageHistory({ history }: StageHistoryProps) {
                 </>
               ) : (
                 <span className="text-sm font-medium text-muted-foreground">
-                  SYSTEM
+                  {tMessages('system')}{' '}
                 </span>
               )}
             </div>

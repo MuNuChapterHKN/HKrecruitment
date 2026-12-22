@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { ExternalLink, LoaderCircle, Pencil, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -39,6 +39,7 @@ export function TimeslotManagementClient({
   currentSlotCount: number;
   initialMissing: Date[];
 }) {
+  const tMessages = useTranslations('TimeslotManagement');
   const router = useRouter();
   const { focusTimeslot, getRangeDraft, saveRangeDraft, clearRangeDraft } =
     useTimeslotFocus();
@@ -103,7 +104,9 @@ export function TimeslotManagementClient({
         }
         setMissing([]);
         setPreview(null);
-        toast.success(`${result.restored} timeslots restored.`);
+        toast.success(
+          tMessages('timeslotsRestored', { count: result.restored })
+        );
         router.refresh();
       } catch {
         setCheckError('Could not restore the missing timeslots.');
@@ -185,12 +188,17 @@ export function TimeslotManagementClient({
         setPreview(null);
         clearRangeDraft(rid);
         toast.success(
-          `Timeslot range updated: ${result.additionCount} added, ${result.removalCount} removed.`
+          tMessages('timeslotRangeUpdated', {
+            added: result.additionCount,
+            removed: result.removalCount,
+          })
         );
         router.refresh();
       } catch {
-        setError('Could not apply the timeslot changes.');
-        toast.error('Could not apply the timeslot changes.');
+        const message = tMessages('couldNotApplyTheTimeslotChanges');
+        setError(message);
+        toast.error(message);
+        toast.error(tMessages('couldNotApplyTheTimeslotChanges'));
       }
     });
   }
@@ -198,10 +206,12 @@ export function TimeslotManagementClient({
   return (
     <div className="space-y-6">
       <section className="rounded-xl border bg-card p-5">
-        <h2 className="font-semibold">Current session</h2>
+        <h2 className="font-semibold">{tMessages('currentSession')}</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <div>
-            <p className="text-xs text-muted-foreground">Date range</p>
+            <p className="text-xs text-muted-foreground">
+              {tMessages('dateRange')}
+            </p>
             <p className="mt-1 font-medium">
               {formatItalianDate(
                 new Date(`${currentRange.startDate}T00:00:00`)
@@ -211,42 +221,43 @@ export function TimeslotManagementClient({
             </p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Daily hours</p>
+            <p className="text-xs text-muted-foreground">
+              {tMessages('dailyHours')}
+            </p>
             <p className="mt-1 font-medium">
-              {String(currentRange.startHour).padStart(2, '0')}:00 –{' '}
-              {String(currentRange.endHour).padStart(2, '0')}:00
+              {String(currentRange.startHour).padStart(2, '0')}
+              :00 – {String(currentRange.endHour).padStart(2, '0')}
+              :00{' '}
             </p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Existing timeslots</p>
+            <p className="text-xs text-muted-foreground">
+              {tMessages('existingTimeslots')}
+            </p>
             <p className="mt-1 font-medium">{currentSlotCount}</p>
           </div>
         </div>
         <p className="mt-4 text-xs text-muted-foreground">
-          Daily hours are inferred from existing timeslots. The preview also
-          identifies any missing timeslots inside the proposed range.
+          {tMessages('dailyHoursInferenceDescription')}{' '}
         </p>
       </section>
 
       <section className="space-y-5 rounded-xl border-2 border-primary/20 bg-card p-5">
         <header>
-          <h2 className="text-lg font-semibold">Manage timeslots</h2>
+          <h2 className="text-lg font-semibold">
+            {tMessages('manageTimeslots')}
+          </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Use these tools to restore missing timeslots or preview changes to
-            the session range. Restoring missing timeslots writes to the
-            database; changing the session range is currently a preview only.
+            {tMessages('timeslotManagementDescription')}{' '}
           </p>
         </header>
 
         <section className="rounded-lg border p-4">
           <h3 className="font-semibold">
-            Missing timeslots in the current session
+            {tMessages('missingTimeslotsInTheCurrentSession')}{' '}
           </h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            The check uses the start and end dates stored for this recruitment
-            session and the earliest and latest hours found among its existing
-            timeslots. It then verifies that every hourly timeslot in that date
-            and time range exists.
+            {tMessages('timeslotCompletenessCheckDescription')}{' '}
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Button
@@ -256,7 +267,7 @@ export function TimeslotManagementClient({
               onClick={checkCurrentRange}
             >
               {isChecking && <LoaderCircle className="size-4 animate-spin" />}
-              Check timeslots
+              {tMessages('checkTimeslots')}{' '}
             </Button>
           </div>
           {checkError && (
@@ -266,19 +277,17 @@ export function TimeslotManagementClient({
           )}
           {missing === null ? (
             <p className="mt-4 text-sm text-muted-foreground">
-              Check the selected hours to see which timeslots are missing.
+              {tMessages('missingTimeslotsCheckPrompt')}{' '}
             </p>
           ) : missing.length === 0 ? (
             <p className="mt-4 text-sm text-emerald-700 dark:text-emerald-400">
-              Every hourly timeslot exists for all dates stored in the
-              recruitment session, from the earliest to the latest hour found in
-              its existing timeslots.
+              {tMessages('allExpectedTimeslotsExist')}{' '}
             </p>
           ) : (
             <div className="mt-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-3 py-1 text-sm font-semibold text-destructive">
-                  {missing.length} missing timeslots
+                  {missing.length} {tMessages('missingTimeslots')}{' '}
                 </p>
                 <Button
                   type="button"
@@ -288,7 +297,7 @@ export function TimeslotManagementClient({
                   {isRestoring && (
                     <LoaderCircle className="size-4 animate-spin" />
                   )}
-                  Restore missing timeslots
+                  {tMessages('restoreMissingTimeslots')}{' '}
                 </Button>
               </div>
               <ul className="max-h-64 space-y-1 overflow-y-auto rounded-lg border p-3">
@@ -310,10 +319,9 @@ export function TimeslotManagementClient({
         <section className="rounded-lg border p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="font-semibold">Proposed range</h3>
+              <h3 className="font-semibold">{tMessages('proposedRange')}</h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                Adjust the recruitment dates or daily hours, then preview the
-                timeslot changes.
+                {tMessages('proposedRangeInstructions')}{' '}
               </p>
             </div>
             <Button
@@ -327,14 +335,16 @@ export function TimeslotManagementClient({
               ) : (
                 <Pencil className="size-4" aria-hidden="true" />
               )}
-              {isEditingRange ? 'Close range editor' : 'Edit session range'}
+              {isEditingRange
+                ? tMessages('closeRangeEditor')
+                : tMessages('editSessionRange')}
             </Button>
           </div>
           {isEditingRange && (
             <form onSubmit={submit} className="mt-4 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <label className="space-y-1.5 text-sm font-medium">
-                  <span>Start date</span>
+                  <span>{tMessages('startDate')}</span>
                   <Input
                     type="date"
                     lang="it-IT"
@@ -347,7 +357,7 @@ export function TimeslotManagementClient({
                   />
                 </label>
                 <label className="space-y-1.5 text-sm font-medium">
-                  <span>End date</span>
+                  <span>{tMessages('endDate')}</span>
                   <Input
                     type="date"
                     lang="it-IT"
@@ -360,7 +370,7 @@ export function TimeslotManagementClient({
                   />
                 </label>
                 <label className="space-y-1.5 text-sm font-medium">
-                  <span>First daily hour</span>
+                  <span>{tMessages('firstDailyHour')}</span>
                   <Input
                     type="number"
                     min={0}
@@ -375,7 +385,7 @@ export function TimeslotManagementClient({
                   />
                 </label>
                 <label className="space-y-1.5 text-sm font-medium">
-                  <span>Last daily hour</span>
+                  <span>{tMessages('lastDailyHour')}</span>
                   <Input
                     type="number"
                     min={0}
@@ -392,13 +402,13 @@ export function TimeslotManagementClient({
               </div>
               <Button type="submit" disabled={isPending || rangeMatchesCurrent}>
                 {isPending && <LoaderCircle className="size-4 animate-spin" />}
-                Preview changes
+                {tMessages('previewChanges')}{' '}
               </Button>
             </form>
           )}
           {isEditingRange && rangeMatchesCurrent && (
             <p className="mt-3 text-xs text-muted-foreground">
-              Change at least one date or hour to preview the proposed range.
+              {tMessages('proposedRangeUnchanged')}{' '}
             </p>
           )}
           {isEditingRange && error && (
@@ -412,17 +422,21 @@ export function TimeslotManagementClient({
           <section className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2" aria-live="polite">
               <div className="rounded-xl border bg-card p-5">
-                <p className="text-sm text-muted-foreground">Timeslots added</p>
+                <p className="text-sm text-muted-foreground">
+                  {tMessages('timeslotsAdded')}
+                </p>
                 <p className="mt-1 text-3xl font-semibold text-emerald-700 dark:text-emerald-400">
-                  +{preview.additionCount}
+                  {'+'}
+                  {preview.additionCount}
                 </p>
               </div>
               <div className="rounded-xl border bg-card p-5">
                 <p className="text-sm text-muted-foreground">
-                  Timeslots removed
+                  {tMessages('timeslotsRemoved')}{' '}
                 </p>
                 <p className="mt-1 text-3xl font-semibold text-destructive">
-                  −{preview.removalCount}
+                  {'−'}
+                  {preview.removalCount}
                 </p>
               </div>
             </div>
@@ -430,7 +444,9 @@ export function TimeslotManagementClient({
             {preview.affected.length === 0 && (
               <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-emerald-600/30 bg-emerald-500/10 p-4 text-emerald-800 dark:text-emerald-300">
                 <p className="text-sm font-medium">
-                  No conflicts found. These changes can be applied safely.
+                  {tMessages(
+                    'noConflictsFoundTheseChangesCanBeAppliedSafely'
+                  )}{' '}
                 </p>
                 <Button
                   type="button"
@@ -440,7 +456,7 @@ export function TimeslotManagementClient({
                   {isApplying && (
                     <LoaderCircle className="size-4 animate-spin" />
                   )}
-                  Apply changes
+                  {tMessages('applyChanges')}{' '}
                 </Button>
               </div>
             )}
@@ -454,33 +470,38 @@ export function TimeslotManagementClient({
             {preview.affected.length > 0 && (
               <div className="rounded-xl border bg-card p-5">
                 <h2 className="font-semibold">
-                  Data in timeslots to be removed
+                  {tMessages('dataInTimeslotsToBeRemoved')}{' '}
                 </h2>
                 <div className="mt-4 grid gap-4 lg:grid-cols-3">
                   {[
                     {
-                      title: 'Recruiter availability',
+                      title: tMessages('recruiterAvailabilityColumn'),
                       slots: affectedAvailability,
-                      empty: 'No recruiter availability in removed timeslots.',
+                      empty: tMessages(
+                        'noRecruiterAvailabilityInRemovedTimeslots'
+                      ),
                       content: (slot: (typeof preview.affected)[number]) =>
                         slot.recruiters.join(', '),
                     },
                     {
-                      title: 'Scheduled interviews',
+                      title: tMessages('scheduledInterviewsColumn'),
                       slots: affectedInterviews,
-                      empty: 'No scheduled interviews in removed timeslots.',
+                      empty: tMessages(
+                        'noScheduledInterviewsInRemovedTimeslots'
+                      ),
                       content: (slot: (typeof preview.affected)[number]) =>
                         slot.candidates.join(', '),
                     },
                     {
-                      title: 'Blocked or masked timeslots',
+                      title: tMessages('blockedOrMaskedTimeslotsColumn'),
                       slots: affectedBlocked,
-                      empty:
-                        'No blocked or masked timeslots are being removed.',
+                      empty: tMessages(
+                        'noBlockedOrMaskedTimeslotsAreBeingRemoved'
+                      ),
                       content: (slot: (typeof preview.affected)[number]) =>
                         [
-                          slot.adminBlocked && 'Blocked',
-                          slot.masked && 'Masked',
+                          slot.adminBlocked && tMessages('blocked'),
+                          slot.masked && tMessages('masked'),
                         ]
                           .filter(Boolean)
                           .join(' · '),
@@ -518,7 +539,9 @@ export function TimeslotManagementClient({
                                   size="icon"
                                   variant="ghost"
                                   className="size-7 shrink-0"
-                                  aria-label="View conflict in availability overview"
+                                  aria-label={tMessages(
+                                    'viewConflictInAvailabilityOverview'
+                                  )}
                                 >
                                   <DashboardLink
                                     href="/availability"
@@ -551,12 +574,7 @@ export function TimeslotManagementClient({
                 className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200"
                 role="alert"
               >
-                <p>
-                  This range cannot be applied while conflicts remain. Resolve
-                  the listed recruiter availability, scheduled interviews,
-                  blocks, or masks, then generate a new preview before applying
-                  the change.
-                </p>
+                <p>{tMessages('rangeConflictsMustBeResolved')} </p>
               </div>
             )}
           </section>

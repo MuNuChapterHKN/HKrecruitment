@@ -1,5 +1,6 @@
 import { Avatar, AvatarFallback } from '@/components/ui';
-import { getStageColor, getStageLabel } from '@/lib/stages';
+import { useTranslations } from 'next-intl';
+import { getStageColor, stageKeysLabel } from '@/lib/stages';
 import type { Applicant } from '@/db/types';
 import { formatItalianDate } from '@/lib/date';
 
@@ -12,6 +13,7 @@ function getInitials(name: string, surname: string): string {
 }
 
 export function ApplicantCard({ applicant }: ApplicantCardProps) {
+  const tStages = useTranslations('Stages');
   return (
     <div className="w-64 shrink-0 rounded-lg border bg-card p-4 space-y-3">
       <div className="flex items-center gap-3">
@@ -36,7 +38,7 @@ export function ApplicantCard({ applicant }: ApplicantCardProps) {
             style={{ backgroundColor: getStageColor(applicant.stage) }}
           />
           <span className="text-xs text-muted-foreground">
-            {getStageLabel(applicant.stage)}
+            {tStages(stageKeysLabel[applicant.stage])}
           </span>
         </div>
         {applicant.createdAt && (

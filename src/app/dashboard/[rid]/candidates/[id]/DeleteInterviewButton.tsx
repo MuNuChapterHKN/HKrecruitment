@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -11,6 +11,7 @@ type DeleteInterviewButtonProps = {
 export function DeleteInterviewButton({
   deleteAction,
 }: DeleteInterviewButtonProps) {
+  const tMessages = useTranslations('CandidateDetails');
   const [isDeleting, setIsDeleting] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,7 +44,7 @@ export function DeleteInterviewButton({
           onClick={() => setError(null)}
           className="text-destructive hover:text-destructive"
         >
-          Dismiss
+          {tMessages('dismiss')}{' '}
         </Button>
       </div>
     );
@@ -52,14 +53,16 @@ export function DeleteInterviewButton({
   if (showConfirm) {
     return (
       <div className="flex items-center gap-2">
-        <span className="text-sm text-muted-foreground">Are you sure?</span>
+        <span className="text-sm text-muted-foreground">
+          {tMessages('areYouSure')}
+        </span>
         <Button
           size="sm"
           variant="destructive"
           onClick={handleDelete}
           disabled={isDeleting}
         >
-          {isDeleting ? 'Deleting...' : 'Yes'}
+          {isDeleting ? tMessages('deleting') : tMessages('yes')}
         </Button>
         <Button
           size="sm"
@@ -67,7 +70,7 @@ export function DeleteInterviewButton({
           onClick={() => setShowConfirm(false)}
           disabled={isDeleting}
         >
-          No
+          {tMessages('no')}{' '}
         </Button>
       </div>
     );

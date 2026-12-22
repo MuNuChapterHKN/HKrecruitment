@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import {
   Tooltip,
@@ -55,6 +55,7 @@ type AggregatedAvailabilityTableProps = {
 export function AggregatedAvailabilityTable({
   timeslots,
 }: AggregatedAvailabilityTableProps) {
+  const tMessages = useTranslations('Availability');
   const { focusedTimeslotId } = useTimeslotFocus();
   const initialTimeslot = timeslots.find(
     (timeslot) => timeslot.id === focusedTimeslotId
@@ -103,7 +104,7 @@ export function AggregatedAvailabilityTable({
           <table className="border text-sm min-w-[700px] md:min-w-full table-fixed">
             <thead>
               <tr>
-                <th className="p-2 border min-w-[60px]">Hour</th>
+                <th className="p-2 border min-w-[60px]">{tMessages('hour')}</th>
                 {WEEK_DAYS.map((day, index) => (
                   <th className="p-2 border min-w-[110px]" key={day}>
                     <WeeklyCalendarDayHeader
@@ -119,7 +120,8 @@ export function AggregatedAvailabilityTable({
               {hours.map((hour) => (
                 <tr key={hour}>
                   <td className="p-2 border min-w-[60px] text-center tabular-nums">
-                    {hour.toString().padStart(2, '0')}:00
+                    {hour.toString().padStart(2, '0')}
+                    :00{' '}
                   </td>
                   {WEEK_DAYS.map((_, dayIndex) => {
                     const weekDate = weekDates[dayIndex];
@@ -133,7 +135,7 @@ export function AggregatedAvailabilityTable({
                           key={cellKey}
                           className="border bg-muted text-center"
                         >
-                          -
+                          {'-'}{' '}
                         </td>
                       );
                     }
@@ -189,7 +191,11 @@ export function AggregatedAvailabilityTable({
                             <button
                               type="button"
                               className="flex w-full cursor-pointer items-center justify-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                              aria-label={`View details for ${timeslot.startingFrom.toLocaleString('it-IT')}`}
+                              aria-label={tMessages('viewDetailsFor', {
+                                name: timeslot.startingFrom.toLocaleString(
+                                  'it-IT'
+                                ),
+                              })}
                             >
                               <X className="w-4 h-4 text-muted-foreground" />
                             </button>
@@ -206,15 +212,17 @@ export function AggregatedAvailabilityTable({
                             {idx > 0 && <hr className="border-border" />}
                             <div className="space-y-2">
                               <div className="text-muted-foreground text-xs font-semibold uppercase tracking-wide">
-                                Interview{' '}
-                                {timeslot.interviews.length > 1
-                                  ? `#${idx + 1}`
-                                  : ''}
+                                {tMessages('interviewHeading', {
+                                  number:
+                                    timeslot.interviews.length > 1
+                                      ? ` #${idx + 1}`
+                                      : '',
+                                })}
                               </div>
                               <div className="space-y-2">
                                 <div>
                                   <div className="text-muted-foreground mb-0.5 text-xs">
-                                    Applicant
+                                    {tMessages('applicant')}{' '}
                                   </div>
                                   <div className="font-semibold text-base text-white">
                                     {interview.applicant.name}{' '}
@@ -223,7 +231,7 @@ export function AggregatedAvailabilityTable({
                                 </div>
                                 <div>
                                   <div className="text-muted-foreground mb-0.5 text-xs">
-                                    Interviewers
+                                    {tMessages('interviewers')}{' '}
                                   </div>
                                   <div className="space-y-0.5">
                                     {interview.interviewers.map(
@@ -246,7 +254,7 @@ export function AggregatedAvailabilityTable({
                                   rel="noopener noreferrer"
                                   className="inline-block mt-2 text-xs font-medium bg-blue-600 text-white px-3 py-1.5 rounded hover:bg-blue-700 transition-colors"
                                 >
-                                  Join Meeting
+                                  {tMessages('joinMeeting')}{' '}
                                 </a>
                               )}
                             </div>
@@ -276,7 +284,9 @@ export function AggregatedAvailabilityTable({
                         <button
                           type="button"
                           className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                          aria-label={`View details for ${timeslot.startingFrom.toLocaleString('it-IT')}`}
+                          aria-label={tMessages('viewDetailsFor', {
+                            name: timeslot.startingFrom.toLocaleString('it-IT'),
+                          })}
                         >
                           {timeslot.adminBlocked && (
                             <Tooltip>
@@ -286,9 +296,11 @@ export function AggregatedAvailabilityTable({
                                 </span>
                               </TooltipTrigger>
                               <TooltipContent>
-                                Blocked by an administrator
+                                {tMessages('blockedByAnAdministrator')}{' '}
                                 {hasAdminBlockConflict
-                                  ? ': existing availability or booking requires resolution'
+                                  ? tMessages(
+                                      'existingAvailabilityOrBookingRequiresResolution'
+                                    )
                                   : ''}
                               </TooltipContent>
                             </Tooltip>
@@ -297,10 +309,13 @@ export function AggregatedAvailabilityTable({
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <span className="cursor-help">
-                                  {timeslot.totalUsers}
-                                  {timeslot.firstTimeUsers > 0
-                                    ? ` (${timeslot.firstTimeUsers})`
-                                    : ''}
+                                  {tMessages(
+                                    'availabilityAndFirstInterviewCount',
+                                    {
+                                      total: timeslot.totalUsers,
+                                      firstInterviews: timeslot.firstTimeUsers,
+                                    }
+                                  )}
                                 </span>
                               </TooltipTrigger>
                               <TooltipContent>{tooltipContent}</TooltipContent>
@@ -346,25 +361,25 @@ export function AggregatedAvailabilityTable({
 
                                         <div className="space-y-2">
                                           <div className="text-muted-foreground text-xs font-semibold uppercase tracking-wide">
-                                            Blocked
-                                            {isIndirectlyBlocked
-                                              ? ' (due to adjacent block)'
-                                              : ' (due to candidate reservation)'}
-                                            {blockedBy.length > 1
-                                              ? ` #${idx + 1}`
-                                              : ''}
+                                            {tMessages(
+                                              'blockedReservationHeading',
+                                              {
+                                                reservationType:
+                                                  isIndirectlyBlocked
+                                                    ? 'adjacent'
+                                                    : 'candidate',
+                                                count: idx + 1,
+                                              }
+                                            )}
                                           </div>
                                           <div className="text-muted-foreground text-xs">
-                                            Reserved until the interview is
-                                            confirmed, to avoid overbooking. In
-                                            order to unlock it, go to the
-                                            candidates page and confirm the
-                                            meeting by choosing the
-                                            interviewers.
+                                            {tMessages(
+                                              'candidateReservationInstructions'
+                                            )}{' '}
                                           </div>
                                           <div>
                                             <div className="text-muted-foreground mb-0.5 text-xs">
-                                              Applicant
+                                              {tMessages('applicant')}{' '}
                                             </div>
                                             <div className="font-semibold text-base text-white">
                                               {applicant.name}{' '}
@@ -375,7 +390,9 @@ export function AggregatedAvailabilityTable({
                                             href={`/candidates/${applicant.id}`}
                                             className="inline-block mt-2 text-xs font-medium bg-blue-600 text-white px-3 py-1.5 rounded hover:bg-blue-700 transition-colors"
                                           >
-                                            Open candidate details
+                                            {tMessages(
+                                              'openCandidateDetails'
+                                            )}{' '}
                                           </DashboardLink>
                                         </div>
                                       </div>
