@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import '@fontsource-variable/outfit/wght.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -49,6 +50,9 @@ html {
 }
 
 :root {
+  --font-outfit: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-geist-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);

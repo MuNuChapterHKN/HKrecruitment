@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Geist_Mono, Outfit } from 'next/font/google';
 import { Toaster } from '@/components/ui/sonner';
 import { ThemeProvider } from '@/components/theme-provider';
 import { NextIntlClientProvider } from 'next-intl';
@@ -7,17 +6,6 @@ import { getLocale, getTranslations } from 'next-intl/server';
 
 import './globals.css';
 import { stageColors } from '@/lib/stages';
-
-const outfit = Outfit({
-  variable: '--font-outfit',
-  weight: ['400', '500', '600'],
-  subsets: ['latin'],
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Metadata');
@@ -41,10 +29,7 @@ export default async function RootLayout({
 
   return (
     <html lang={locale}>
-      <body
-        className={`${outfit.variable} ${geistMono.variable} antialiased`}
-        style={stageColorsVars}
-      >
+      <body className="antialiased" style={stageColorsVars}>
         <NextIntlClientProvider>
           <ThemeProvider>
             {children}
