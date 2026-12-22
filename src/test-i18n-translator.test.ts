@@ -13,8 +13,10 @@ const t = createTranslator({
 
 describe('next-intl message handling', () => {
   it('formats ICU plural messages', () => {
-    expect(t('slotsToAdd', { count: 1 })).toBe('1 Slot to add');
+    expect(t('slotsToAdd', { count: 1 })).toBe('1 slot to add');
     expect(t('slotsToAdd', { count: 3 })).toBe('3 slots to add');
+    expect(t('slotsToRemove', { count: 1 })).toBe('1 slot to remove');
+    expect(t('slotsToRemove', { count: 3 })).toBe('3 slots to remove');
   });
 
   it('fails on missing translation keys', () => {

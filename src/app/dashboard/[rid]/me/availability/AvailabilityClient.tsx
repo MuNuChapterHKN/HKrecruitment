@@ -335,9 +335,10 @@ export function AvailabilityClient({
               <span className="font-bold uppercase tracking-wide">
                 {tMessages('adminImpersonationActive')}{' '}
               </span>{' '}
-              {tMessages('impersonationDescription', {
+              {tMessages.rich('impersonationDescription', {
                 name: activeUserName,
-              })}{' '}
+                user: (chunks) => <strong>{chunks}</strong>,
+              })}
             </p>
           </div>
           <button

@@ -231,7 +231,7 @@ export function AggregatedAvailabilityTable({
                                 </div>
                                 <div>
                                   <div className="text-muted-foreground mb-0.5 text-xs">
-                                    {tMessages('interviewers')}{' '}
+                                    {tMessages('interviewersWithoutColon')}
                                   </div>
                                   <div className="space-y-0.5">
                                     {interview.interviewers.map(
@@ -296,12 +296,9 @@ export function AggregatedAvailabilityTable({
                                 </span>
                               </TooltipTrigger>
                               <TooltipContent>
-                                {tMessages('blockedByAnAdministrator')}{' '}
                                 {hasAdminBlockConflict
-                                  ? tMessages(
-                                      'existingAvailabilityOrBookingRequiresResolution'
-                                    )
-                                  : ''}
+                                  ? tMessages('adminBlockConflictTooltip')
+                                  : tMessages('adminBlockTooltip')}
                               </TooltipContent>
                             </Tooltip>
                           )}
@@ -309,13 +306,9 @@ export function AggregatedAvailabilityTable({
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <span className="cursor-help">
-                                  {tMessages(
-                                    'availabilityAndFirstInterviewCount',
-                                    {
-                                      total: timeslot.totalUsers,
-                                      firstInterviews: timeslot.firstTimeUsers,
-                                    }
-                                  )}
+                                  {timeslot.totalUsers}
+                                  {timeslot.firstTimeUsers > 0 &&
+                                    ` (${timeslot.firstTimeUsers})`}
                                 </span>
                               </TooltipTrigger>
                               <TooltipContent>{tooltipContent}</TooltipContent>
@@ -361,16 +354,15 @@ export function AggregatedAvailabilityTable({
 
                                         <div className="space-y-2">
                                           <div className="text-muted-foreground text-xs font-semibold uppercase tracking-wide">
-                                            {tMessages(
-                                              'blockedReservationHeading',
-                                              {
-                                                reservationType:
-                                                  isIndirectlyBlocked
-                                                    ? 'adjacent'
-                                                    : 'candidate',
-                                                count: idx + 1,
-                                              }
-                                            )}
+                                            {isIndirectlyBlocked
+                                              ? tMessages(
+                                                  'blockedDueToAdjacentBlock'
+                                                )
+                                              : tMessages(
+                                                  'blockedDueToCandidateReservation'
+                                                )}
+                                            {blockedBy.length > 1 &&
+                                              ` #${idx + 1}`}
                                           </div>
                                           <div className="text-muted-foreground text-xs">
                                             {tMessages(

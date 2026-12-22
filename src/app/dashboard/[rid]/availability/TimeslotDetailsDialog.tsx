@@ -114,7 +114,7 @@ export function TimeslotDetailsDialog({
                       }
                     >
                       {timeslot.adminBlockConflict
-                        ? tMessages('adminBlockConflict')
+                        ? tMessages('adminBlockConflictBadge')
                         : tMessages('blockedByAdministrator')}
                     </Badge>
                   )}
@@ -160,8 +160,8 @@ export function TimeslotDetailsDialog({
                 {timeslot.adminBlocked && (
                   <p className="text-muted-foreground">
                     {timeslot.adminBlockConflict
-                      ? tMessages('adminBlockConflict')
-                      : tMessages('blockedByAnAdministrator')}
+                      ? tMessages('adminBlockConflictDescription')
+                      : tMessages('adminBlockDescription')}
                   </p>
                 )}
               </section>
