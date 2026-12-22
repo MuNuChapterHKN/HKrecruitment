@@ -44,10 +44,12 @@ export function ApplicantCard({
         </div>
         <div className="space-y-1.5 text-sm">
           <div className="text-foreground font-medium">
-            {t('degreeAndCourse', {
-              degree: tDegrees(applicant.degreeLevel),
-              course: applicant.course,
-            })}
+            {applicant.degreeLevel === 'phd'
+              ? tDegrees('phd')
+              : t('degreeAndCourse', {
+                  degree: tDegrees(applicant.degreeLevel),
+                  course: applicant.course,
+                })}
           </div>
           <div className="text-sm text-muted-foreground">{applicant.email}</div>
           <div className="text-xs text-muted-foreground pt-1">

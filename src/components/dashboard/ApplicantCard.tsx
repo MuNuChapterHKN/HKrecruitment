@@ -14,6 +14,7 @@ function getInitials(name: string, surname: string): string {
 
 export function ApplicantCard({ applicant }: ApplicantCardProps) {
   const tStages = useTranslations('Stages');
+  const tDegrees = useTranslations('Degrees');
   return (
     <div className="w-64 shrink-0 rounded-lg border bg-card p-4 space-y-3">
       <div className="flex items-center gap-3">
@@ -27,7 +28,9 @@ export function ApplicantCard({ applicant }: ApplicantCardProps) {
             {applicant.name} {applicant.surname}
           </p>
           <p className="text-xs text-muted-foreground truncate">
-            {applicant.course}
+            {applicant.degreeLevel === 'phd'
+              ? tDegrees('phd')
+              : applicant.course}
           </p>
         </div>
       </div>

@@ -8,6 +8,7 @@ type CourseSummaryProps = {
 
 export function CourseSummary({ courseCounts, limit = 8 }: CourseSummaryProps) {
   const tMessages = useTranslations('Dashboard');
+  const tDegrees = useTranslations('Degrees');
   const total = courseCounts.reduce((sum, c) => sum + c.count, 0);
   const visible = courseCounts.slice(0, limit);
   const hidden = courseCounts.length - visible.length;
@@ -25,12 +26,14 @@ export function CourseSummary({ courseCounts, limit = 8 }: CourseSummaryProps) {
         <>
           <ul className="space-y-3">
             {visible.map(({ course, count }) => {
+              const courseLabel =
+                course.toLowerCase() === 'phd' ? tDegrees('phd') : course;
               const pct = total > 0 ? (count / total) * 100 : 0;
               return (
                 <li key={course} className="space-y-1">
                   <div className="flex items-center gap-2 text-sm">
-                    <span className="flex-1 truncate" title={course}>
-                      {course}
+                    <span className="flex-1 truncate" title={courseLabel}>
+                      {courseLabel}
                     </span>
                     <span className="font-medium tabular-nums">{count}</span>
                   </div>
