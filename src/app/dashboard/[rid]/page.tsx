@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { auth } from '@/lib/server/auth';
 import { headers } from 'next/headers';
 import { findUserRoleForSession } from '@/lib/services/recruitmentSessions';
@@ -13,6 +14,7 @@ import { LatestApplicantsSection } from '@/components/dashboard/LatestApplicants
 export default async function Dashboard({
   params,
 }: PageProps<'/dashboard/[rid]'>) {
+  const tMessages = await getTranslations('Dashboard');
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -41,16 +43,18 @@ export default async function Dashboard({
     <main className="px-6 py-4 space-y-6">
       <header>
         <h1 className="text-2xl font-bold">
-          Recruitment {recruitmentSession.year} · Semester{' '}
-          {recruitmentSession.semester}
+          {tMessages('recruitment')} {recruitmentSession.year}{' '}
+          {tMessages('semester')} {recruitmentSession.semester}
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Overview of activity and pipeline for the current session.
+          {tMessages('dashboardOverviewDescription')}{' '}
         </p>
       </header>
 
       <section className="rounded-lg border bg-card p-4">
-        <h2 className="text-base font-semibold mb-4">Applicant activity</h2>
+        <h2 className="text-base font-semibold mb-4">
+          {tMessages('applicantActivity')}
+        </h2>
         <ActivityChart activity={activity} />
       </section>
 

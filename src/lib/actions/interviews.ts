@@ -8,6 +8,7 @@ import { revalidatePath } from 'next/cache';
 import { INTERVIEW_AWAITING_INTERVIEW } from '@/lib/stages';
 import { switchStage } from '@/lib/services/stages';
 import { getApplicantById } from '@/lib/services/applicants';
+import { getTranslations } from 'next-intl/server';
 
 export type ApproveInterviewState = {
   message: string;
@@ -18,11 +19,12 @@ export async function approveInterview(
   prevState: ApproveInterviewState,
   formData: FormData
 ) {
+  const t = await getTranslations('ActionErrors');
   const session = await auth.api.getSession({
     headers: await headers(),
   });
   if (!session) {
-    return { message: 'Unauthorized', success: false };
+    return { message: t('unauthorized'), success: false };
   }
   const { user } = session;
 
@@ -31,19 +33,22 @@ export async function approveInterview(
   const interviewerIds = formData.getAll('interviewerIds') as string[];
 
   if (!applicantId || !interviewId) {
-    return { message: 'Invalid applicant or interview data', success: false };
+    return {
+      message: t('invalidApplicantOrInterviewData'),
+      success: false,
+    };
   }
 
   if (interviewerIds.length === 0) {
     return {
-      message: 'At least one interviewer is required',
+      message: t('atLeastOneInterviewerIsRequired'),
       success: false,
     };
   }
 
   try {
     const applicant = await getApplicantById(applicantId);
-    if (!applicant) return { message: 'Applicant not found', success: false };
+    if (!applicant) return { message: t('applicantNotFound'), success: false };
 
     const { abilityForUserInSession } = await import('@/lib/abilities/server');
     const ability = await abilityForUserInSession(
@@ -51,7 +56,7 @@ export async function approveInterview(
       applicant.recruitingSessionId
     );
     if (!ability.can('manage', 'CandidatesActions')) {
-      return { message: 'Forbidden', success: false };
+      return { message: t('forbidden'), success: false };
     }
 
     await db.transaction(async (tx) => {
@@ -79,9 +84,9 @@ export async function approveInterview(
 
     revalidatePath('/dashboard/[rid]/candidates');
 
-    return { message: 'Interview approved successfully', success: true };
+    return { message: t('interviewApprovedSuccessfully'), success: true };
   } catch (error) {
     console.error('Error approving interview:', error);
-    return { message: 'Failed to approve interview', success: false };
+    return { message: t('failedToApproveInterview'), success: false };
   }
 }

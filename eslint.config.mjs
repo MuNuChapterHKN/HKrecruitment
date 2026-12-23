@@ -23,6 +23,18 @@ const eslintConfig = [
     ],
     rules: {
       '@typescript-eslint/no-explicit-any': 'warn',
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'next/font/google',
+              message:
+                'Use local fonts instead. Remote font downloads make production builds unreliable.',
+            },
+          ],
+        },
+      ],
     },
   },
 ];

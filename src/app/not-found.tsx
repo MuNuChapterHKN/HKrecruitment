@@ -1,11 +1,12 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 
 export default function NotFound() {
+  const tMessages = useTranslations('NavigationErrors');
   const pathname = usePathname();
   const candidateRid = pathname.match(
     /(?:^|\/)dashboard\/([^/]+)(?:\/|$)/
@@ -52,17 +53,19 @@ export default function NotFound() {
       <div className="max-w-md space-y-4 text-center">
         <p className="text-sm font-semibold text-muted-foreground">404</p>
         <h1 className="text-3xl font-semibold tracking-tight">
-          Page not found
+          {tMessages('pageNotFound')}{' '}
         </h1>
         <p className="text-sm text-muted-foreground">
-          The page you are looking for does not exist.
+          {tMessages('thePageYouAreLookingForDoesNotExist')}{' '}
         </p>
         {checking ? (
-          <Button disabled>Checking session...</Button>
+          <Button disabled>{tMessages('checkingSession')}</Button>
         ) : (
           <Button asChild>
             <Link href={rid ? `/dashboard/${rid}` : '/dashboard'}>
-              {rid ? 'Back to session overview' : 'Back to dashboard'}
+              {rid
+                ? tMessages('backToSessionOverview')
+                : tMessages('backToDashboard')}
             </Link>
           </Button>
         )}

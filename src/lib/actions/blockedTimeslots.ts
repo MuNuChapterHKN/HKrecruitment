@@ -1,5 +1,7 @@
 'use server';
 
+import { getTranslations } from 'next-intl/server';
+
 import { db, schema } from '@/db';
 import { abilityForUserInSession } from '@/lib/abilities/server';
 import { auth } from '@/lib/server/auth';
@@ -7,20 +9,21 @@ import { eq, inArray, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 
-const blockedTimeslotsConflictError =
-  'Blocked timeslots changed since they were loaded. The save was cancelled.';
-
 export async function submitBlockedTimeslots(
   rid: string,
   timeslotIds: string[],
   expectedBlockedTimeslotIds: string[]
 ) {
+  const tErrors = await getTranslations('ActionErrors');
+  const blockedTimeslotsConflictError = tErrors(
+    'actionBlockedTimeslotsConflict'
+  );
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return { success: false, error: 'Unauthorized' };
+  if (!session) return { success: false, error: tErrors('unauthorized') };
 
   const ability = await abilityForUserInSession(session.user.id, rid);
   if (!ability.can('manage', 'BlockedTimeslotsActions')) {
-    return { success: false, error: 'Forbidden' };
+    return { success: false, error: tErrors('forbidden') };
   }
 
   try {
@@ -48,7 +51,7 @@ export async function submitBlockedTimeslots(
         new Set(timeslotIds).size !== timeslotIds.length ||
         timeslotIds.some((id) => !validIds.has(id))
       ) {
-        return 'Invalid timeslot';
+        return tErrors('actionInvalidTimeslot');
       }
 
       const selectedIds = new Set(timeslotIds);
@@ -87,6 +90,9 @@ export async function submitBlockedTimeslots(
     return { success: true };
   } catch (error) {
     console.error('Error submitting blocked timeslots:', error);
-    return { success: false, error: 'Failed to save blocked timeslots' };
+    return {
+      success: false,
+      error: tErrors('actionFailedToSaveBlockedTimeslots'),
+    };
   }
 }

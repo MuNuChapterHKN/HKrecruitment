@@ -1,5 +1,5 @@
 'use client';
-
+import { useFormatter, useTranslations } from 'next-intl';
 import {
   CartesianGrid,
   Bar,
@@ -20,18 +20,21 @@ type ActivityChartProps = {
   activity: ActivityPoint[];
 };
 
-const chartConfig = {
-  count: {
-    label: 'Applicants',
-    color: 'var(--primary)',
-  },
-} satisfies ChartConfig;
-
 export function ActivityChart({ activity }: ActivityChartProps) {
+  const tMessages = useTranslations('Dashboard');
+  const format = useFormatter();
+  const chartConfig = {
+    count: {
+      label: tMessages('applicantsChartLabel'),
+      color: 'var(--primary)',
+    },
+  } satisfies ChartConfig;
   if (activity.length === 0) {
     return (
       <div className="flex h-40 items-center justify-center rounded-lg border border-dashed">
-        <p className="text-sm text-muted-foreground">No activity data yet.</p>
+        <p className="text-sm text-muted-foreground">
+          {tMessages('noActivityDataYet')}
+        </p>
       </div>
     );
   }
@@ -39,10 +42,7 @@ export function ActivityChart({ activity }: ActivityChartProps) {
   const formatted = activity.map((p) => ({
     date: p.date,
     count: p.count,
-    label: new Intl.DateTimeFormat('it-IT', {
-      day: 'numeric',
-      month: 'short',
-    }).format(new Date(p.date)),
+    label: format.dateTime(new Date(p.date), 'shortDate'),
   }));
   const today = new Date();
   today.setHours(0, 0, 0, 0);

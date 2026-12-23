@@ -1,5 +1,6 @@
 'use client';
-
+import { useFormatter, useTranslations } from 'next-intl';
+import { formatTime } from '@/lib/date';
 import { useEffect, useRef, useState } from 'react';
 import { Calendar, CalendarX, Check, Copy } from 'lucide-react';
 import { toast } from 'sonner';
@@ -27,6 +28,8 @@ export function TimeslotDetailsDialog({
   timeslot,
   onClose,
 }: TimeslotDetailsDialogProps) {
+  const tMessages = useTranslations('Availability');
+  const format = useFormatter();
   const { focusTimeslot } = useTimeslotFocus();
   const [copied, setCopied] = useState(false);
   const resetCopyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -59,7 +62,7 @@ export function TimeslotDetailsDialog({
         resetCopyTimer.current = null;
       }, 2000);
     } catch {
-      toast.error('Could not copy the slot ID');
+      toast.error(tMessages('couldNotCopyTheSlotId'));
     }
   }
 
@@ -79,27 +82,21 @@ export function TimeslotDetailsDialog({
         {timeslot && (
           <>
             <DialogHeader>
-              <DialogTitle>Timeslot details</DialogTitle>
+              <DialogTitle>{tMessages('timeslotDetails')}</DialogTitle>
               <DialogDescription>
-                {timeslot.startingFrom.toLocaleDateString('it-IT', {
-                  weekday: 'long',
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric',
-                })}{' '}
-                dalle ore{' '}
-                <span className="tabular-nums">
-                  {timeslot.startingFrom.toLocaleTimeString('it-IT', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </span>
+                {tMessages.rich('timeslotDateTime', {
+                  date: format.dateTime(timeslot.startingFrom, 'fullDate'),
+                  timeValue: formatTime(timeslot.startingFrom),
+                  time: (chunks) => (
+                    <span className="tabular-nums">{chunks}</span>
+                  ),
+                })}
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-5 text-sm">
               <section className="space-y-2">
-                <h3 className="font-medium">Status</h3>
+                <h3 className="font-medium">{tMessages('status')}</h3>
                 <div className="flex flex-wrap gap-2">
                   {timeslot.adminBlocked && (
                     <Badge
@@ -111,8 +108,8 @@ export function TimeslotDetailsDialog({
                       }
                     >
                       {timeslot.adminBlockConflict
-                        ? 'Admin block · conflict'
-                        : 'Blocked by administrator'}
+                        ? tMessages('adminBlockConflictBadge')
+                        : tMessages('blockedByAdministrator')}
                     </Badge>
                   )}
                   {timeslot.blockedBy.length > 0 && (
@@ -120,7 +117,7 @@ export function TimeslotDetailsDialog({
                       variant="secondary"
                       className="bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-slate-100"
                     >
-                      Pending candidate reservation
+                      {tMessages('pendingCandidateReservation')}{' '}
                     </Badge>
                   )}
                   {timeslot.interviews.length > 0 && (
@@ -128,7 +125,7 @@ export function TimeslotDetailsDialog({
                       variant="secondary"
                       className="bg-blue-500 text-white"
                     >
-                      Interview scheduled
+                      {tMessages('interviewScheduled')}{' '}
                     </Badge>
                   )}
                   {timeslot.totalUsers > 0 && (
@@ -141,30 +138,33 @@ export function TimeslotDetailsDialog({
                       }
                     >
                       {effectiveRecruiters >= 2
-                        ? 'Recruiter coverage available'
-                        : 'Recruiter coverage limited'}
+                        ? tMessages('recruiterCoverageAvailable')
+                        : tMessages('recruiterCoverageLimited')}
                     </Badge>
                   )}
                   {!timeslot.adminBlocked &&
                     timeslot.blockedBy.length === 0 &&
                     timeslot.interviews.length === 0 &&
                     timeslot.totalUsers === 0 && (
-                      <Badge variant="outline">No availability</Badge>
+                      <Badge variant="outline">
+                        {tMessages('noAvailability')}
+                      </Badge>
                     )}
                 </div>
                 {timeslot.adminBlocked && (
                   <p className="text-muted-foreground">
-                    Blocked by an administrator
                     {timeslot.adminBlockConflict
-                      ? ': existing availability or booking requires resolution.'
-                      : '.'}
+                      ? tMessages('adminBlockConflictDescription')
+                      : tMessages('adminBlockDescription')}
                   </p>
                 )}
               </section>
 
               <section className="space-y-2 border-t pt-4">
                 <h3 className="font-medium">
-                  Recruiter availability ({timeslot.totalUsers})
+                  {tMessages('recruiterAvailabilityHeading', {
+                    count: timeslot.totalUsers,
+                  })}
                 </h3>
                 {timeslot.userNames.length > 0 ? (
                   <ul className="space-y-2">
@@ -183,17 +183,21 @@ export function TimeslotDetailsDialog({
                           {name}
                         </span>
                         {timeslot.firstTimeUserNames.includes(name) && (
-                          <Badge variant="outline">First interview</Badge>
+                          <Badge variant="outline">
+                            {tMessages('firstInterview')}
+                          </Badge>
                         )}
                         {interviewersInMeeting.has(name) && (
-                          <Badge variant="secondary">In interview</Badge>
+                          <Badge variant="secondary">
+                            {tMessages('inInterview')}
+                          </Badge>
                         )}
                       </li>
                     ))}
                   </ul>
                 ) : (
                   <p className="text-muted-foreground">
-                    No recruiters available.
+                    {tMessages('noRecruitersAvailable')}{' '}
                   </p>
                 )}
               </section>
@@ -201,7 +205,9 @@ export function TimeslotDetailsDialog({
               {timeslot.interviews.length > 0 && (
                 <section className="space-y-3 border-t pt-4">
                   <h3 className="font-medium">
-                    Interview scheduled ({timeslot.interviews.length})
+                    {tMessages('scheduledInterviewsHeading', {
+                      count: timeslot.interviews.length,
+                    })}
                   </h3>
                   {timeslot.interviews.map((interview, index) => (
                     <div
@@ -212,8 +218,9 @@ export function TimeslotDetailsDialog({
                         {interview.applicant.name} {interview.applicant.surname}
                       </p>
                       <p className="text-muted-foreground">
-                        Interviewers:{' '}
-                        {interview.interviewers.join(', ') || 'None assigned'}
+                        {tMessages('interviewers')}{' '}
+                        {interview.interviewers.join(', ') ||
+                          tMessages('noneAssigned')}
                       </p>
                       {interview.meetingId && (
                         <Button asChild size="sm" variant="outline">
@@ -222,7 +229,7 @@ export function TimeslotDetailsDialog({
                             target="_blank"
                             rel="noopener noreferrer"
                           >
-                            Join Meeting
+                            {tMessages('joinMeeting')}{' '}
                           </a>
                         </Button>
                       )}
@@ -233,7 +240,9 @@ export function TimeslotDetailsDialog({
 
               {timeslot.blockedBy.length > 0 && (
                 <section className="space-y-3 border-t pt-4">
-                  <h3 className="font-medium">Candidate reservations</h3>
+                  <h3 className="font-medium">
+                    {tMessages('candidateReservations')}
+                  </h3>
                   {timeslot.blockedBy.map((applicant) => (
                     <div
                       key={`${applicant.id}-${applicant.causeTimeslotId}`}
@@ -244,15 +253,15 @@ export function TimeslotDetailsDialog({
                       </p>
                       <p className="text-muted-foreground">
                         {applicant.causeTimeslotId !== timeslot.id
-                          ? 'Blocked due to an adjacent reservation.'
-                          : 'Blocked due to this candidate reservation.'}{' '}
-                        Reserved until the interview is confirmed to avoid
-                        overbooking. Confirm the meeting and choose interviewers
-                        on the candidate page to unlock it.
+                          ? tMessages('blockedDueToAnAdjacentReservation')
+                          : tMessages(
+                              'blockedDueToThisCandidateReservation'
+                            )}{' '}
+                        {tMessages('candidateReservationDetails')}{' '}
                       </p>
                       <Button asChild size="sm" variant="outline">
                         <DashboardLink href={`/candidates/${applicant.id}`}>
-                          Open candidate details
+                          {tMessages('openCandidateDetails')}{' '}
                         </DashboardLink>
                       </Button>
                     </div>
@@ -263,7 +272,7 @@ export function TimeslotDetailsDialog({
               <section className="border-t pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                    <span className="font-medium">Slot ID</span>
+                    <span className="font-medium">{tMessages('slotId')}</span>
                     <code className="break-all font-mono text-[11px]">
                       {timeslot.id}
                     </code>
@@ -273,7 +282,11 @@ export function TimeslotDetailsDialog({
                       size="icon"
                       className="size-6 shrink-0"
                       onClick={copySlotId}
-                      aria-label={copied ? 'Slot ID copied' : 'Copy slot ID'}
+                      aria-label={
+                        copied
+                          ? tMessages('slotIdCopied')
+                          : tMessages('copySlotId')
+                      }
                     >
                       {copied ? (
                         <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -290,7 +303,7 @@ export function TimeslotDetailsDialog({
                           onClick={() => focusTimeslot(timeslot.id)}
                         >
                           <Calendar className="size-4" aria-hidden="true" />
-                          My availability
+                          {tMessages('myAvailability')}{' '}
                         </DashboardLink>
                       </Button>
                     </Can>
@@ -301,7 +314,7 @@ export function TimeslotDetailsDialog({
                           onClick={() => focusTimeslot(timeslot.id)}
                         >
                           <CalendarX className="size-4" aria-hidden="true" />
-                          Blocked timeslots
+                          {tMessages('blockedTimeslots')}{' '}
                         </DashboardLink>
                       </Button>
                     </Can>

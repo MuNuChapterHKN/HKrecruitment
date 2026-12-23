@@ -41,13 +41,10 @@ import {
   Users,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import {
-  AuthUser,
-  AuthUserRole,
-  AuthUserRoleName,
-  authClient,
-} from '@/lib/auth';
+import { AuthUser, AuthUserRole, authClient } from '@/lib/auth';
+import { authRoleTranslationKeys } from '@/lib/server/authTypes';
 import { cn } from '@/lib/utils';
 import RecruitmentSwitcher from './RecruitmentSwitcher';
 import { RecruitingSession } from '@/db/types';
@@ -70,6 +67,8 @@ export function DashboardSidebar({
 }: DashboardSidebarProps) {
   const { state } = useSidebar();
   const { theme, setTheme } = useTheme();
+  const t = useTranslations('Sidebar');
+  const tRoles = useTranslations('Roles');
   const [commitCopied, setCommitCopied] = useState(false);
   const commitHash = process.env.NEXT_PUBLIC_COMMIT_SHA ?? 'unknown';
   const initials = user.name
@@ -109,7 +108,7 @@ export function DashboardSidebar({
       setCommitCopied(true);
     } catch {
       setCommitCopied(false);
-      toast.error('Unable to copy the commit hash');
+      toast.error(t('copyCommitError'));
     }
   }
 
@@ -124,17 +123,17 @@ export function DashboardSidebar({
       </SidebarHeader>
       <SidebarContent>
         {Object.values(LINKS).map((group) => (
-          <SidebarGroup key={group.label}>
-            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+          <SidebarGroup key={group.messageKey}>
+            <SidebarGroupLabel>{t(group.messageKey)}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {group.links.map((link) => (
-                  <Can I="read" a={link.subject} key={link.label}>
-                    <SidebarMenuItem key={link.label}>
+                  <Can I="read" a={link.subject} key={link.messageKey}>
+                    <SidebarMenuItem key={link.messageKey}>
                       <SidebarMenuButton asChild>
                         <DashboardLink href={link.href}>
                           {link.icon}
-                          <span>{link.label}</span>
+                          <span>{t(link.messageKey)}</span>
                         </DashboardLink>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -152,7 +151,7 @@ export function DashboardSidebar({
               <SidebarMenuButton asChild>
                 <DashboardLink href={'/members'}>
                   <Users />
-                  <span>Members</span>
+                  <span>{t('members')}</span>
                 </DashboardLink>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -161,7 +160,7 @@ export function DashboardSidebar({
             <SidebarMenuButton asChild>
               <DashboardLink href="/account">
                 <UserRound />
-                <span>Account</span>
+                <span>{t('account')}</span>
               </DashboardLink>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -179,14 +178,19 @@ export function DashboardSidebar({
                         <span>{user.name}</span>
                         <div className="flex items-center gap-1.5">
                           <span className="text-xs text-zinc-400 capitalize">
-                            {AuthUserRoleName[user.role ?? AuthUserRole.Guest]}
+                            {tRoles(
+                              authRoleTranslationKeys[
+                                (user.role ??
+                                  AuthUserRole.Guest) as AuthUserRole
+                              ]
+                            )}
                           </span>
                           {isPlatformAdmin && (
                             <Badge
                               variant="outline"
                               className="rounded-full border-zinc-300 bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200"
                             >
-                              Admin
+                              {t('admin')}
                             </Badge>
                           )}
                         </div>
@@ -200,27 +204,27 @@ export function DashboardSidebar({
                 side="top"
                 className="w-(--radix-popper-anchor-width)"
               >
-                <DropdownMenuLabel>Appearance</DropdownMenuLabel>
+                <DropdownMenuLabel>{t('appearance')}</DropdownMenuLabel>
                 <DropdownMenuRadioGroup
                   value={theme ?? 'system'}
                   onValueChange={handleThemeChange}
                 >
                   <DropdownMenuRadioItem value="system">
                     <Monitor aria-hidden="true" />
-                    System
+                    {t('system')}
                   </DropdownMenuRadioItem>
                   <DropdownMenuRadioItem value="light">
                     <Sun aria-hidden="true" />
-                    Light
+                    {t('light')}
                   </DropdownMenuRadioItem>
                   <DropdownMenuRadioItem value="dark">
                     <Moon aria-hidden="true" />
-                    Dark
+                    {t('dark')}
                   </DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuLabel className="text-muted-foreground font-normal">
-                  Application version
+                  {t('applicationVersion')}
                 </DropdownMenuLabel>
                 <div className="flex items-center justify-between gap-3 px-2 py-1.5 text-sm">
                   <span className="text-muted-foreground flex items-center gap-2">
@@ -228,7 +232,7 @@ export function DashboardSidebar({
                       className="size-4"
                       aria-hidden="true"
                     />
-                    Commit
+                    {t('commit')}
                   </span>
                   <span className="flex min-w-0 items-center gap-2">
                     <code
@@ -236,20 +240,16 @@ export function DashboardSidebar({
                       title={commitHash}
                     >
                       {commitHash === 'unknown'
-                        ? 'unknown'
+                        ? t('unknown')
                         : commitHash.slice(0, 7)}
                     </code>
                     <button
                       type="button"
                       aria-label={
-                        commitCopied
-                          ? 'Commit hash copied'
-                          : 'Copy full commit hash'
+                        commitCopied ? t('commitCopied') : t('copyCommitHash')
                       }
                       title={
-                        commitCopied
-                          ? 'Commit hash copied'
-                          : 'Copy full commit hash'
+                        commitCopied ? t('commitCopied') : t('copyCommitHash')
                       }
                       disabled={commitHash === 'unknown'}
                       onClick={() => void copyCommitHash()}
@@ -271,7 +271,7 @@ export function DashboardSidebar({
                   className="text-red-700"
                   onClick={handleSignOut}
                 >
-                  <span>Sign out</span>
+                  <span>{t('signOut')}</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

@@ -1,3 +1,5 @@
+import { getTranslations } from 'next-intl/server';
+import { formatDateTime } from '@/lib/date';
 import { FileText, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { headers } from 'next/headers';
@@ -13,18 +15,10 @@ import { findOne } from '@/lib/services/interviews';
 
 const googleDocumentBaseUrl = 'https://docs.google.com/document/d/';
 
-const dateTimeFormatter = new Intl.DateTimeFormat('it-IT', {
-  timeZone: 'Europe/Rome',
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-});
-
 export default async function UpcomingInterviewsPage({
   params,
 }: PageProps<'/dashboard/[rid]/me/interviews'>) {
+  const tMessages = await getTranslations('Dashboard');
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -99,7 +93,7 @@ export default async function UpcomingInterviewsPage({
             className="w-full rounded-lg border border-border bg-card p-4 shadow-sm transition-shadow hover:shadow-md"
           >
             <h3>
-              Interview with{' '}
+              {tMessages('interviewWith')}{' '}
               <strong>
                 {applicant.name} {applicant.surname}
               </strong>
@@ -107,12 +101,12 @@ export default async function UpcomingInterviewsPage({
 
             <div className="mt-2 space-y-2">
               <p>
-                <strong>Date:</strong>{' '}
-                {dateTimeFormatter.format(interview.startingFrom)}
+                <strong>{tMessages('date')}</strong>{' '}
+                {formatDateTime(interview.startingFrom, 'Europe/Rome')}
               </p>
 
               <p>
-                <strong>Interviewers:</strong>{' '}
+                <strong>{tMessages('interviewers')}</strong>{' '}
                 {interviewElement.interviewers.join(', ')}
               </p>
 
@@ -124,7 +118,7 @@ export default async function UpcomingInterviewsPage({
                   className="flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <FileText className="h-5 w-5" />
-                  Curriculum
+                  {tMessages('curriculum')}{' '}
                 </a>
               )}
 
@@ -136,7 +130,7 @@ export default async function UpcomingInterviewsPage({
                   className="flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <FileText className="h-5 w-5" />
-                  Study Path
+                  {tMessages('studyPath')}{' '}
                 </a>
               )}
 
@@ -148,7 +142,7 @@ export default async function UpcomingInterviewsPage({
                   className="flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <FileText className="h-5 w-5" />
-                  Report
+                  {tMessages('report')}{' '}
                 </a>
               )}
 
@@ -159,7 +153,7 @@ export default async function UpcomingInterviewsPage({
                 className="flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
               >
                 <UserRound className="h-5 w-5" />
-                Show candidate page
+                {tMessages('showCandidatePage')}{' '}
               </Link>
             </div>
           </div>
@@ -175,34 +169,25 @@ export default async function UpcomingInterviewsPage({
       <header className="mb-6">
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-semibold tracking-tight">
-            Upcoming interviews
+            {tMessages('upcomingInterviews')}{' '}
           </h1>
 
           <span className="rounded-full border bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-            Beta
+            {tMessages('beta')}{' '}
           </span>
         </div>
 
         <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-          This feature is still under development and may not always provide
-          complete or fully accurate information. Use it as a convenient
-          overview, but not as the authoritative source of interview data.
+          {tMessages('dashboardDataDisclaimer')}{' '}
         </p>
       </header>
 
       <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-200">
-        <p className="font-medium">Access and permissions</p>
+        <p className="font-medium">{tMessages('accessAndPermissions')}</p>
 
-        <p className="mt-1">
-          Some features and files available through this platform depend on your
-          specific user permissions.
-        </p>
+        <p className="mt-1">{tMessages('permissionsDescription')} </p>
 
-        <p className="mt-1">
-          If you cannot access one of the candidate files, ask someone with the
-          appropriate Google Drive permissions to grant you access for this
-          candidate.
-        </p>
+        <p className="mt-1">{tMessages('googleDriveAccessHelp')} </p>
       </div>
 
       <div className="w-full space-y-4">

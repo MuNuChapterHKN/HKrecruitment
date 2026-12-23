@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { useState, useEffect, useActionState } from 'react';
 import {
   Dialog,
@@ -30,6 +30,7 @@ export default function ApproveInterviewModal({
   applicant,
   onClose,
 }: BaseModalProps) {
+  const tMessages = useTranslations('CandidateActions');
   const [formData, setFormData] = useState<InterviewFormData>({
     interviewers: [],
   });
@@ -81,7 +82,7 @@ export default function ApproveInterviewModal({
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Approve Interview</DialogTitle>
+          <DialogTitle>{tMessages('approveInterview')}</DialogTitle>
         </DialogHeader>
         <form action={formAction} className="space-y-4">
           <input type="hidden" name="applicantId" value={applicant?.id || ''} />
@@ -100,15 +101,15 @@ export default function ApproveInterviewModal({
           ))}
           <div>
             <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 block mb-2">
-              Select Interviewers
+              {tMessages('selectInterviewers')}{' '}
             </label>
             {isLoading ? (
               <div className="text-sm text-muted-foreground">
-                Loading available interviewers...
+                {tMessages('loadingAvailableInterviewers')}{' '}
               </div>
             ) : availableInterviewers.length === 0 ? (
               <div className="text-sm text-muted-foreground">
-                No interviewers available for this timeslot
+                {tMessages('noInterviewersAvailableForThisTimeslot')}{' '}
               </div>
             ) : (
               <>
@@ -118,13 +119,14 @@ export default function ApproveInterviewModal({
                     setFormData({ ...formData, interviewers: values });
                   }}
                   defaultValue={formData.interviewers}
-                  placeholder="Choose interviewers..."
+                  placeholder={tMessages('chooseInterviewers')}
                   maxCount={2}
                 />
                 {formData.interviewers.length > 0 && (
                   <p className="text-xs text-muted-foreground mt-1">
-                    {formData.interviewers.length} interviewer
-                    {formData.interviewers.length !== 1 ? 's' : ''} selected
+                    {tMessages('interviewerCountSelected', {
+                      count: formData.interviewers.length,
+                    })}
                   </p>
                 )}
               </>
@@ -140,7 +142,7 @@ export default function ApproveInterviewModal({
           )}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              {tMessages('cancel')}{' '}
             </Button>
             <Button
               type="submit"
@@ -149,7 +151,7 @@ export default function ApproveInterviewModal({
                 isLoading || pending || availableInterviewers.length === 0
               }
             >
-              {pending ? 'Approving...' : 'Approve Interview'}
+              {pending ? tMessages('approving') : tMessages('approveInterview')}
             </Button>
           </DialogFooter>
         </form>

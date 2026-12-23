@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { NextResponse } from 'next/server';
 import { headers } from 'next/headers';
 import { db } from '@/db';
@@ -17,10 +18,14 @@ export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const tErrors = await getTranslations('ActionErrors');
   try {
     const session = await auth.api.getSession({ headers: await headers() });
     if (!session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json(
+        { error: tErrors('unauthorized') },
+        { status: 401 }
+      );
     }
     const { user } = session;
 
@@ -29,7 +34,7 @@ export async function PATCH(
     const currentApplicant = await getApplicantById(id);
     if (!currentApplicant) {
       return NextResponse.json(
-        { error: 'Applicant not found' },
+        { error: tErrors('actionApplicantNotFound') },
         { status: 404 }
       );
     }
@@ -39,7 +44,10 @@ export async function PATCH(
       currentApplicant.recruitingSessionId
     );
     if (!ability.can('manage', 'CandidatesActions')) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+      return NextResponse.json(
+        { error: tErrors('forbidden') },
+        { status: 403 }
+      );
     }
 
     const form = await req.formData();
@@ -48,20 +56,24 @@ export async function PATCH(
 
     if (!fileType || !(file instanceof File)) {
       return NextResponse.json(
-        { error: 'fileType and file are required' },
+        { error: tErrors('actionFiletypeAndFileAreRequired') },
         { status: 422 }
       );
     }
 
     if (fileType !== 'cv' && fileType !== 'sp') {
       return NextResponse.json(
-        { error: 'fileType must be either "cv" or "sp"' },
+        { error: tErrors('actionFiletypeMustBeEitherCvOrSp') },
         { status: 422 }
       );
     }
 
-    const fileLabel = fileType === 'cv' ? 'The CV' : 'The study plan';
-    const pdfValidation = await validatePdf(file, fileLabel);
+    const tPdf = await getTranslations('PdfValidation');
+    const document = fileType === 'cv' ? tPdf('cvName') : tPdf('studyPathName');
+    const pdfValidation = await validatePdf(file, {
+      tooLarge: tPdf('tooLarge', { document }),
+      invalidPdf: tPdf('invalidPdf', { document }),
+    });
     if (pdfValidation.isErr()) {
       return NextResponse.json(
         { error: pdfValidation.error.message },
@@ -75,7 +87,9 @@ export async function PATCH(
     const oldFileMetadata = await getFileMetadata(oldFileId);
     if (oldFileMetadata.isErr()) {
       return NextResponse.json(
-        { error: 'Could not retrieve existing file metadata' },
+        {
+          error: tErrors('actionCouldNotRetrieveExistingFileMetadata'),
+        },
         { status: 500 }
       );
     }
@@ -83,7 +97,7 @@ export async function PATCH(
     const parentFolderId = oldFileMetadata.value.parents?.[0];
     if (!parentFolderId) {
       return NextResponse.json(
-        { error: 'Could not determine parent folder' },
+        { error: tErrors('actionCouldNotDetermineParentFolder') },
         { status: 500 }
       );
     }
@@ -134,7 +148,7 @@ export async function PATCH(
   } catch (error) {
     console.error('[PATCH /api/applicants/[id]/files] Error:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: tErrors('actionInternalServerError') },
       { status: 500 }
     );
   }

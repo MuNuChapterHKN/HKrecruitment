@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import {
   ArrowDown,
@@ -55,6 +55,7 @@ export function DataTable<TData extends { id: string }>({
   defaultPageSize = 10,
   pageSizeOptions = [10, 25, 50],
 }: DataTableProps<TData>) {
+  const tMessages = useTranslations('DataTable');
   const [search, setSearch] = useState('');
   const [sorting, setSorting] = useState<{
     id: string;
@@ -108,7 +109,7 @@ export function DataTable<TData extends { id: string }>({
               setPageIndex(0);
             }}
             placeholder={searchPlaceholder}
-            aria-label="Search table"
+            aria-label={tMessages('searchTable')}
             className="pl-9"
           />
         </div>
@@ -118,7 +119,7 @@ export function DataTable<TData extends { id: string }>({
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm">
                 <Columns3 className="size-4" />
-                Columns
+                {tMessages('columns')}{' '}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -182,7 +183,9 @@ export function DataTable<TData extends { id: string }>({
                           setPageIndex(0);
                         }}
                         className="inline-flex items-center gap-1.5 rounded-sm text-left hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                        aria-label={`Sort by ${column.header}`}
+                        aria-label={tMessages('sortBy', {
+                          column: column.header,
+                        })}
                       >
                         {column.header}
                         {sorting?.id === column.id ? (
@@ -230,12 +233,12 @@ export function DataTable<TData extends { id: string }>({
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="text-muted-foreground">
-          {filteredData.length} row{filteredData.length === 1 ? '' : 's'}
+          {tMessages('rowCount', { count: filteredData.length })}
         </span>
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
             <span className="whitespace-nowrap text-muted-foreground">
-              Rows per page
+              {tMessages('rowsPerPage')}{' '}
             </span>
             <Select
               value={String(pageSize)}
@@ -247,7 +250,7 @@ export function DataTable<TData extends { id: string }>({
               <SelectTrigger
                 size="sm"
                 className="w-[4.5rem]"
-                aria-label="Rows per page"
+                aria-label={tMessages('rowsPerPage')}
               >
                 <SelectValue />
               </SelectTrigger>
@@ -261,7 +264,10 @@ export function DataTable<TData extends { id: string }>({
             </Select>
           </div>
           <span className="whitespace-nowrap">
-            Page {visiblePageIndex + 1} of {pageCount}
+            {tMessages('pagination', {
+              page: visiblePageIndex + 1,
+              pageCount,
+            })}
           </span>
           <div className="flex items-center gap-1">
             <Button
@@ -270,7 +276,7 @@ export function DataTable<TData extends { id: string }>({
               className="size-8"
               onClick={() => setPageIndex(visiblePageIndex - 1)}
               disabled={visiblePageIndex === 0}
-              aria-label="Previous page"
+              aria-label={tMessages('previousPage')}
             >
               <ChevronLeft className="size-4" />
             </Button>
@@ -280,7 +286,7 @@ export function DataTable<TData extends { id: string }>({
               className="size-8"
               onClick={() => setPageIndex(visiblePageIndex + 1)}
               disabled={visiblePageIndex >= pageCount - 1}
-              aria-label="Next page"
+              aria-label={tMessages('nextPage')}
             >
               <ChevronRight className="size-4" />
             </Button>

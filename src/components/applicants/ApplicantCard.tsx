@@ -1,9 +1,9 @@
 import type { Applicant } from '@/db/types';
 import { DashboardLink } from '@/components/dashboard/DashboardLink';
-import { getStageLabel, getStageColor } from '@/lib/stages';
-import { getDegreeLabel } from '@/lib/degrees';
+import { stageKeysLabel, getStageColor } from '@/lib/stages';
+import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
-import { formatItalianDate } from '@/lib/date';
+import { formatDate } from '@/lib/date';
 import { ArchiveButton } from './ArchiveButton';
 
 export function ApplicantCard({
@@ -15,6 +15,10 @@ export function ApplicantCard({
   archived: boolean;
   onToggleArchive: () => void;
 }) {
+  const t = useTranslations('ApplicantCard');
+  const tDegrees = useTranslations('Degrees');
+  const tStages = useTranslations('Stages');
+
   return (
     <DashboardLink href={`/candidates/${applicant.id}`} className="block">
       <div
@@ -33,19 +37,24 @@ export function ApplicantCard({
               {applicant.name} {applicant.surname}
             </div>
             <div className="text-sm text-muted-foreground mt-0.5">
-              {getStageLabel(applicant.stage)}
+              {tStages(stageKeysLabel[applicant.stage])}
             </div>
           </div>
           <ArchiveButton archived={archived} onToggle={onToggleArchive} />
         </div>
         <div className="space-y-1.5 text-sm">
           <div className="text-foreground font-medium">
-            {getDegreeLabel(applicant.degreeLevel)} of {applicant.course}
+            {applicant.degreeLevel === 'phd'
+              ? tDegrees('phd')
+              : t('degreeAndCourse', {
+                  degree: tDegrees(applicant.degreeLevel),
+                  course: applicant.course,
+                })}
           </div>
           <div className="text-sm text-muted-foreground">{applicant.email}</div>
           <div className="text-xs text-muted-foreground pt-1">
             {applicant.createdAt
-              ? formatItalianDate(new Date(applicant.createdAt))
+              ? formatDate(new Date(applicant.createdAt))
               : ''}
           </div>
         </div>

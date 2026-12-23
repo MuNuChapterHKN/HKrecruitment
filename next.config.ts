@@ -1,5 +1,8 @@
 import { execSync } from 'node:child_process';
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
+
+const withNextIntl = createNextIntlPlugin();
 
 function resolveCommitHash() {
   const providedHash =
@@ -45,4 +48,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

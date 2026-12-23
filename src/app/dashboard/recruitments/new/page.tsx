@@ -1,6 +1,6 @@
 'use client';
-
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { createRecruitmentSession } from '@/lib/actions/recruitmentSessions';
 
 export default function RecruitmentsNewPage() {
+  const tMessages = useTranslations('Dashboard');
   const router = useRouter();
   const [error, setError] = React.useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -25,10 +26,10 @@ export default function RecruitmentsNewPage() {
       if (result.success) {
         router.push(`/dashboard/${result.id}`);
       } else {
-        setError(result.error || 'Failed to create recruitment session');
+        setError(result.error || tMessages('failedToCreateRecruitmentSession'));
       }
     } catch (err) {
-      setError('An unexpected error occurred');
+      setError(tMessages('anUnexpectedErrorOccurred'));
       console.error(err);
     } finally {
       setIsSubmitting(false);
@@ -41,17 +42,17 @@ export default function RecruitmentsNewPage() {
         <div className="rounded-lg border bg-card p-8 shadow-lg">
           <div className="mb-8 text-center">
             <h1 className="text-3xl font-bold tracking-tight">
-              Create New Recruitment Session
+              {tMessages('createNewRecruitmentSession')}{' '}
             </h1>
             <p className="text-muted-foreground mt-2">
-              Set up a new recruitment session with dates and details.
+              {tMessages('setUpANewRecruitmentSessionWithDatesAndDetails')}{' '}
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-2">
-                <Label htmlFor="year">Year</Label>
+                <Label htmlFor="year">{tMessages('year')}</Label>
                 <Input
                   type="number"
                   id="year"
@@ -64,7 +65,7 @@ export default function RecruitmentsNewPage() {
               </div>
 
               <div className="flex flex-col gap-2">
-                <Label htmlFor="semester">Semester</Label>
+                <Label htmlFor="semester">{tMessages('semester')}</Label>
                 <Input
                   type="number"
                   id="semester"
@@ -78,15 +79,15 @@ export default function RecruitmentsNewPage() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="start_date">Start Date</Label>
+              <Label htmlFor="start_date">{tMessages('startDate')}</Label>
               <Input type="date" id="start_date" name="start_date" required />
             </div>
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="end_date">End Date</Label>
+              <Label htmlFor="end_date">{tMessages('endDate')}</Label>
               <Input type="date" id="end_date" name="end_date" required />
               <p className="text-muted-foreground text-xs">
-                Must be after start date
+                {tMessages('mustBeAfterStartDate')}{' '}
               </p>
             </div>
 
@@ -105,15 +106,17 @@ export default function RecruitmentsNewPage() {
                     d="M9 5l7 7-7 7"
                   />
                 </svg>
-                <span className="text-sm font-medium">Advanced Options</span>
+                <span className="text-sm font-medium">
+                  {tMessages('advancedOptions')}
+                </span>
               </summary>
               <div className="mt-4 space-y-4 rounded-md border bg-muted/30 p-4">
                 <p className="text-muted-foreground mb-3 text-xs">
-                  Configure interview timeslot hours (defaults: 9:00 to 20:00)
+                  {tMessages('defaultTimeslotHoursDescription')}{' '}
                 </p>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-2">
-                    <Label htmlFor="startHour">Start Hour</Label>
+                    <Label htmlFor="startHour">{tMessages('startHour')}</Label>
                     <Input
                       type="number"
                       id="startHour"
@@ -125,7 +128,7 @@ export default function RecruitmentsNewPage() {
                     />
                   </div>
                   <div className="flex flex-col gap-2">
-                    <Label htmlFor="endHour">End Hour</Label>
+                    <Label htmlFor="endHour">{tMessages('endHour')}</Label>
                     <Input
                       type="number"
                       id="endHour"
@@ -148,7 +151,9 @@ export default function RecruitmentsNewPage() {
 
             <div className="flex gap-3 pt-2">
               <Button type="submit" disabled={isSubmitting} className="flex-1">
-                {isSubmitting ? 'Creating...' : 'Create Session'}
+                {isSubmitting
+                  ? tMessages('creating')
+                  : tMessages('createSession')}
               </Button>
               <Button
                 type="button"
@@ -156,7 +161,7 @@ export default function RecruitmentsNewPage() {
                 onClick={() => router.back()}
                 disabled={isSubmitting}
               >
-                Cancel
+                {tMessages('cancel')}{' '}
               </Button>
             </div>
           </form>

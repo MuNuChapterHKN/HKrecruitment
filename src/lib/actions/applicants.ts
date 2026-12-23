@@ -1,5 +1,7 @@
 'use server';
 
+import { getTranslations } from 'next-intl/server';
+
 import { auth } from '@/lib/server/auth';
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
@@ -23,24 +25,29 @@ function isArea(value: string): value is Area {
 }
 
 export async function acceptApplication(applicantId: string) {
+  const tErrors = await getTranslations('ActionErrors');
   const session = await auth.api.getSession({
     headers: await headers(),
   });
   if (!session) {
-    return { success: false, error: 'Unauthorized' };
+    return { success: false, error: tErrors('unauthorized') };
   }
   const { user } = session;
 
   try {
     const applicant = await getApplicantById(applicantId);
-    if (!applicant) return { success: false, error: 'Applicant not found' };
+    if (!applicant)
+      return {
+        success: false,
+        error: tErrors('actionApplicantNotFound'),
+      };
 
     const ability = await abilityForUserInSession(
       user.id,
       applicant.recruitingSessionId
     );
     if (!ability.can('manage', 'CandidatesActions')) {
-      return { success: false, error: 'Forbidden' };
+      return { success: false, error: tErrors('forbidden') };
     }
 
     await switchStage(applicantId, INTERVIEW_BOOKING_STAGE, false, user.id);
@@ -50,29 +57,37 @@ export async function acceptApplication(applicantId: string) {
     return { success: true };
   } catch (error) {
     console.error('Error accepting application:', error);
-    return { success: false, error: 'Failed to accept application' };
+    return {
+      success: false,
+      error: tErrors('actionFailedToAcceptApplication'),
+    };
   }
 }
 
 export async function submitInterviewReport(applicantId: string) {
+  const tErrors = await getTranslations('ActionErrors');
   const session = await auth.api.getSession({
     headers: await headers(),
   });
   if (!session) {
-    return { success: false, error: 'Unauthorized' };
+    return { success: false, error: tErrors('unauthorized') };
   }
   const { user } = session;
 
   try {
     const applicant = await getApplicantById(applicantId);
-    if (!applicant) return { success: false, error: 'Applicant not found' };
+    if (!applicant)
+      return {
+        success: false,
+        error: tErrors('actionApplicantNotFound'),
+      };
 
     const ability = await abilityForUserInSession(
       user.id,
       applicant.recruitingSessionId
     );
     if (!ability.can('manage', 'CandidatesActions')) {
-      return { success: false, error: 'Forbidden' };
+      return { success: false, error: tErrors('forbidden') };
     }
 
     await switchStage(applicantId, INTERVIEW_DONE_STAGE, false, user.id);
@@ -82,29 +97,37 @@ export async function submitInterviewReport(applicantId: string) {
     return { success: true };
   } catch (error) {
     console.error('Error submitting interview report:', error);
-    return { success: false, error: 'Failed to submit interview report' };
+    return {
+      success: false,
+      error: tErrors('actionFailedToSubmitInterviewReport'),
+    };
   }
 }
 
 export async function moveToLimbo(applicantId: string) {
+  const tErrors = await getTranslations('ActionErrors');
   const session = await auth.api.getSession({
     headers: await headers(),
   });
   if (!session) {
-    return { success: false, error: 'Unauthorized' };
+    return { success: false, error: tErrors('unauthorized') };
   }
   const { user } = session;
 
   try {
     const applicant = await getApplicantById(applicantId);
-    if (!applicant) return { success: false, error: 'Applicant not found' };
+    if (!applicant)
+      return {
+        success: false,
+        error: tErrors('actionApplicantNotFound'),
+      };
 
     const ability = await abilityForUserInSession(
       user.id,
       applicant.recruitingSessionId
     );
     if (!ability.can('manage', 'CandidatesActions')) {
-      return { success: false, error: 'Forbidden' };
+      return { success: false, error: tErrors('forbidden') };
     }
 
     await switchToLimbo(applicantId, user.id);
@@ -114,7 +137,10 @@ export async function moveToLimbo(applicantId: string) {
     return { success: true };
   } catch (error) {
     console.error('Error moving to limbo:', error);
-    return { success: false, error: 'Failed to move to limbo' };
+    return {
+      success: false,
+      error: tErrors('actionFailedToMoveToLimbo'),
+    };
   }
 }
 
@@ -123,24 +149,29 @@ export async function removeFromLimbo(
   targetStage: string,
   notes: string
 ) {
+  const tErrors = await getTranslations('ActionErrors');
   const session = await auth.api.getSession({
     headers: await headers(),
   });
   if (!session) {
-    return { success: false, error: 'Unauthorized' };
+    return { success: false, error: tErrors('unauthorized') };
   }
   const { user } = session;
 
   try {
     const applicant = await getApplicantById(applicantId);
-    if (!applicant) return { success: false, error: 'Applicant not found' };
+    if (!applicant)
+      return {
+        success: false,
+        error: tErrors('actionApplicantNotFound'),
+      };
 
     const ability = await abilityForUserInSession(
       user.id,
       applicant.recruitingSessionId
     );
     if (!ability.can('manage', 'CandidatesActions')) {
-      return { success: false, error: 'Forbidden' };
+      return { success: false, error: tErrors('forbidden') };
     }
 
     await switchStage(
@@ -156,33 +187,41 @@ export async function removeFromLimbo(
     return { success: true };
   } catch (error) {
     console.error('Error removing from limbo:', error);
-    return { success: false, error: 'Failed to remove from limbo' };
+    return {
+      success: false,
+      error: tErrors('actionFailedToRemoveFromLimbo'),
+    };
   }
 }
 
 export async function assignArea(applicantId: string, area: string) {
+  const tErrors = await getTranslations('ActionErrors');
   const session = await auth.api.getSession({
     headers: await headers(),
   });
   if (!session) {
-    return { success: false, error: 'Unauthorized' };
+    return { success: false, error: tErrors('unauthorized') };
   }
   const { user } = session;
 
   try {
     const applicant = await getApplicantById(applicantId);
-    if (!applicant) return { success: false, error: 'Applicant not found' };
+    if (!applicant)
+      return {
+        success: false,
+        error: tErrors('actionApplicantNotFound'),
+      };
 
     const ability = await abilityForUserInSession(
       user.id,
       applicant.recruitingSessionId
     );
     if (!ability.can('manage', 'CandidatesActions')) {
-      return { success: false, error: 'Forbidden' };
+      return { success: false, error: tErrors('forbidden') };
     }
 
     if (!isArea(area)) {
-      return { success: false, error: 'Invalid area' };
+      return { success: false, error: tErrors('actionInvalidArea') };
     }
 
     await db
@@ -198,41 +237,51 @@ export async function assignArea(applicantId: string, area: string) {
     return { success: true };
   } catch (error) {
     console.error('Error assigning area:', error);
-    return { success: false, error: 'Failed to assign area' };
+    return {
+      success: false,
+      error: tErrors('actionFailedToAssignArea'),
+    };
   }
 }
 
 export async function rejectCandidate(applicantId: string, reason: string) {
+  const tErrors = await getTranslations('ActionErrors');
   const session = await auth.api.getSession({
     headers: await headers(),
   });
   if (!session) {
-    return { success: false, error: 'Unauthorized' };
+    return { success: false, error: tErrors('unauthorized') };
   }
   const { user } = session;
 
   try {
     const applicant = await getApplicantById(applicantId);
-    if (!applicant) return { success: false, error: 'Applicant not found' };
+    if (!applicant)
+      return {
+        success: false,
+        error: tErrors('actionApplicantNotFound'),
+      };
 
     const ability = await abilityForUserInSession(
       user.id,
       applicant.recruitingSessionId
     );
     if (!ability.can('manage', 'CandidatesActions')) {
-      return { success: false, error: 'Forbidden' };
+      return { success: false, error: tErrors('forbidden') };
     }
 
     const trimmedReason = typeof reason === 'string' ? reason.trim() : '';
     if (!trimmedReason) {
-      return { success: false, error: 'Rejection reason is required' };
+      return {
+        success: false,
+        error: tErrors('actionRejectionReasonIsRequired'),
+      };
     }
 
     if (applicant.stage !== INTERVIEW_DONE_STAGE) {
       return {
         success: false,
-        error:
-          'Candidate can only be rejected from Choosing Area or Rejection stage',
+        error: tErrors('candidateCannotBeRejectedFromCurrentStage'),
       };
     }
 
@@ -249,40 +298,51 @@ export async function rejectCandidate(applicantId: string, reason: string) {
     return { success: true };
   } catch (error) {
     console.error('Error rejecting candidate:', error);
-    return { success: false, error: 'Failed to reject candidate' };
+    return {
+      success: false,
+      error: tErrors('actionFailedToRejectCandidate'),
+    };
   }
 }
 
 export async function undoRejection(applicantId: string, reason: string) {
+  const tErrors = await getTranslations('ActionErrors');
   const session = await auth.api.getSession({
     headers: await headers(),
   });
   if (!session) {
-    return { success: false, error: 'Unauthorized' };
+    return { success: false, error: tErrors('unauthorized') };
   }
   const { user } = session;
 
   try {
     const applicant = await getApplicantById(applicantId);
-    if (!applicant) return { success: false, error: 'Applicant not found' };
+    if (!applicant)
+      return {
+        success: false,
+        error: tErrors('actionApplicantNotFound'),
+      };
 
     const ability = await abilityForUserInSession(
       user.id,
       applicant.recruitingSessionId
     );
     if (!ability.can('manage', 'CandidatesActions')) {
-      return { success: false, error: 'Forbidden' };
+      return { success: false, error: tErrors('forbidden') };
     }
 
     const trimmedReason = typeof reason === 'string' ? reason.trim() : '';
     if (!trimmedReason) {
-      return { success: false, error: 'Reason is required' };
+      return {
+        success: false,
+        error: tErrors('actionReasonIsRequired'),
+      };
     }
 
     if (applicant.stage !== REJECTED_STAGE) {
       return {
         success: false,
-        error: 'Candidate is not in the Rejected stage',
+        error: tErrors('actionCandidateIsNotInTheRejectedStage'),
       };
     }
 
@@ -299,19 +359,27 @@ export async function undoRejection(applicantId: string, reason: string) {
     return { success: true };
   } catch (error) {
     console.error('Error undoing rejection:', error);
-    return { success: false, error: 'Failed to undo rejection' };
+    return {
+      success: false,
+      error: tErrors('actionFailedToUndoRejection'),
+    };
   }
 }
 
 export async function archiveApplicantAction(rid: string, applicantId: string) {
+  const tErrors = await getTranslations('ActionErrors');
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return { success: false, error: 'Unauthorized' };
+  if (!session) return { success: false, error: tErrors('unauthorized') };
 
   const { user } = session;
 
   try {
     const applicant = await getApplicantById(applicantId);
-    if (!applicant) return { success: false, error: 'Applicant not found' };
+    if (!applicant)
+      return {
+        success: false,
+        error: tErrors('actionApplicantNotFound'),
+      };
 
     const ability = await abilityForUserInSession(
       user.id,
@@ -319,7 +387,7 @@ export async function archiveApplicantAction(rid: string, applicantId: string) {
     );
 
     if (!ability.can('manage', 'CandidatesActions')) {
-      return { success: false, error: 'Forbidden' };
+      return { success: false, error: tErrors('forbidden') };
     }
 
     await setApplicantArchived(rid, applicantId, true);
@@ -327,7 +395,10 @@ export async function archiveApplicantAction(rid: string, applicantId: string) {
     return { success: true };
   } catch (error) {
     console.error('Error archiving applicant:', error);
-    return { success: false, error: 'Failed to archive applicant' };
+    return {
+      success: false,
+      error: tErrors('actionFailedToArchiveApplicant'),
+    };
   }
 }
 
@@ -335,14 +406,19 @@ export async function unarchiveApplicantAction(
   rid: string,
   applicantId: string
 ) {
+  const tErrors = await getTranslations('ActionErrors');
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return { success: false, error: 'Unauthorized' };
+  if (!session) return { success: false, error: tErrors('unauthorized') };
 
   const { user } = session;
 
   try {
     const applicant = await getApplicantById(applicantId);
-    if (!applicant) return { success: false, error: 'Applicant not found' };
+    if (!applicant)
+      return {
+        success: false,
+        error: tErrors('actionApplicantNotFound'),
+      };
 
     const ability = await abilityForUserInSession(
       user.id,
@@ -350,7 +426,7 @@ export async function unarchiveApplicantAction(
     );
 
     if (!ability.can('manage', 'CandidatesActions')) {
-      return { success: false, error: 'Forbidden' };
+      return { success: false, error: tErrors('forbidden') };
     }
 
     await setApplicantArchived(rid, applicantId, false);
@@ -358,6 +434,9 @@ export async function unarchiveApplicantAction(
     return { success: true };
   } catch (error) {
     console.error('Error unarchiving applicant:', error);
-    return { success: false, error: 'Failed to unarchive applicant' };
+    return {
+      success: false,
+      error: tErrors('actionFailedToUnarchiveApplicant'),
+    };
   }
 }

@@ -13,12 +13,12 @@ export interface PdfValidationError {
 
 export async function validatePdf(
   file: File,
-  label = 'The file'
+  messages: { tooLarge: string; invalidPdf: string }
 ): Promise<Result<void, PdfValidationError>> {
   if (file.size > MAX_PDF_SIZE_BYTES) {
     return err({
       reason: 'too_large',
-      message: `${label} must be a PDF of at most 10 MB`,
+      message: messages.tooLarge,
     });
   }
 
@@ -33,7 +33,7 @@ export async function validatePdf(
   if (!hasPdfMagicBytes) {
     return err({
       reason: 'invalid_pdf',
-      message: `${label} must be a valid PDF of at most 10 MB`,
+      message: messages.invalidPdf,
     });
   }
 

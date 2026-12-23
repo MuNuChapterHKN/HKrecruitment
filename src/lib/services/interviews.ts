@@ -45,7 +45,17 @@ export const findInterviewers = async (interviewId: string) => {
 export const bookInterview = async (
   applicantId: string,
   timeslotId: string,
-  options: { token?: string } = {}
+  options: {
+    token?: string;
+    messages: {
+      applicantNotFound: string;
+      invalidBookingToken: string;
+      applicantAlreadyBooked: string;
+      timeslotNotFound: string;
+      wrongSession: string;
+      timeslotUnavailable: string;
+    };
+  }
 ) => {
   const applicantRows = await db
     .select()
@@ -55,17 +65,17 @@ export const bookInterview = async (
   const applicant = applicantRows[0];
 
   if (!applicant) {
-    throw new Error('Applicant not found');
+    throw new Error(options.messages.applicantNotFound);
   }
 
   if (options.token !== undefined) {
     if (!applicant.token || !(await compare(options.token, applicant.token))) {
-      throw new Error('Invalid booking token');
+      throw new Error(options.messages.invalidBookingToken);
     }
   }
 
   if (applicant.interviewId) {
-    throw new Error('Applicant already has an interview');
+    throw new Error(options.messages.applicantAlreadyBooked);
   }
 
   const timeslotRows = await db
@@ -76,11 +86,11 @@ export const bookInterview = async (
   const timeslot = timeslotRows[0];
 
   if (!timeslot) {
-    throw new Error('Timeslot not found');
+    throw new Error(options.messages.timeslotNotFound);
   }
 
   if (timeslot.recruitingSessionId !== applicant.recruitingSessionId) {
-    throw new Error('Timeslot does not belong to the applicant session');
+    throw new Error(options.messages.wrongSession);
   }
 
   const interviewId = nanoid();
@@ -96,7 +106,7 @@ export const bookInterview = async (
     );
 
     if (!availableTimeslots.some((ts) => ts.id === timeslotId)) {
-      throw new Error('Timeslot is not available for booking');
+      throw new Error(options.messages.timeslotUnavailable);
     }
 
     await tx.insert(schema.interview).values({
@@ -121,7 +131,7 @@ export const bookInterview = async (
       .returning({ id: schema.applicant.id });
 
     if (updatedApplicants.length === 0) {
-      throw new Error('Applicant already has an interview');
+      throw new Error(options.messages.applicantAlreadyBooked);
     }
   });
 
@@ -130,7 +140,10 @@ export const bookInterview = async (
   return interviewId;
 };
 
-export const deleteInterview = async (applicantId: string) => {
+export const deleteInterview = async (
+  applicantId: string,
+  applicantNotFoundMessage: string
+) => {
   const applicant = await db
     .select()
     .from(schema.applicant)
@@ -138,7 +151,7 @@ export const deleteInterview = async (applicantId: string) => {
     .limit(1);
 
   if (!applicant[0] || !applicant[0].interviewId) {
-    throw new Error('Applicant has no interview to delete');
+    throw new Error(applicantNotFoundMessage);
   }
 
   const interviewId = applicant[0].interviewId;

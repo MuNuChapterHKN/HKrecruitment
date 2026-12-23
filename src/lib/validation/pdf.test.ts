@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_PDF_SIZE_BYTES, validatePdf } from './pdf';
 
+const messages = {
+  tooLarge: 'The CV must be a PDF of at most 10 MB',
+  invalidPdf: 'The CV must be a valid PDF of at most 10 MB',
+};
+
 describe('validatePdf', () => {
   it('accepts a valid PDF file within the size limit', async () => {
     const file = new File(['%PDF-1.7\n1 0 obj\n<<>>\nendobj'], 'cv.pdf', {
       type: 'application/pdf',
     });
 
-    const result = await validatePdf(file, 'The CV');
+    const result = await validatePdf(file, messages);
 
     expect(result.isOk()).toBe(true);
   });
@@ -17,7 +22,7 @@ describe('validatePdf', () => {
     data.set([0x25, 0x50, 0x44, 0x46, 0x2d], 0);
     const file = new File([data], 'exact.pdf', { type: 'application/pdf' });
 
-    const result = await validatePdf(file, 'The CV');
+    const result = await validatePdf(file, messages);
 
     expect(result.isOk()).toBe(true);
   });
@@ -27,7 +32,7 @@ describe('validatePdf', () => {
     data.set([0x25, 0x50, 0x44, 0x46, 0x2d], 0);
     const file = new File([data], 'large.pdf', { type: 'application/pdf' });
 
-    const result = await validatePdf(file, 'The CV');
+    const result = await validatePdf(file, messages);
 
     expect(result.isErr()).toBe(true);
     if (result.isErr()) {
@@ -43,7 +48,10 @@ describe('validatePdf', () => {
       type: 'application/pdf',
     });
 
-    const result = await validatePdf(file, 'The study plan');
+    const result = await validatePdf(file, {
+      ...messages,
+      invalidPdf: 'The study plan must be a valid PDF of at most 10 MB',
+    });
 
     expect(result.isErr()).toBe(true);
     if (result.isErr()) {
@@ -62,8 +70,8 @@ describe('validatePdf', () => {
       { type: 'application/pdf' }
     );
 
-    const emptyResult = await validatePdf(emptyFile);
-    const truncatedResult = await validatePdf(truncatedHeaderFile);
+    const emptyResult = await validatePdf(emptyFile, messages);
+    const truncatedResult = await validatePdf(truncatedHeaderFile, messages);
 
     expect(emptyResult.isErr()).toBe(true);
     expect(truncatedResult.isErr()).toBe(true);

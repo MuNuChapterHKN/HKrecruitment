@@ -1,14 +1,19 @@
 import type { Area } from '@/state/applicantsFiltersAtoms';
 
-export const areaLabels: Record<Area, string> = {
-  it: 'IT',
-  hr: 'HR',
-  tutoring: 'Tutoring',
-  comms: 'Communications',
-  training: 'Training',
-  events: 'Events',
-};
+export const areaKeys: Area[] = [
+  'it',
+  'hr',
+  'tutoring',
+  'comms',
+  'training',
+  'events',
+];
 
-export function getAreaLabel(area: Area): string {
-  return areaLabels[area];
-}
+export const areaLabelKeys = {
+  it: 'it',
+  hr: 'hr',
+  tutoring: 'tutoring',
+  comms: 'communications',
+  training: 'training',
+  events: 'events',
+} as const satisfies Record<Area, string>;

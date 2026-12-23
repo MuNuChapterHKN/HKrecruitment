@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { AlertTriangle } from 'lucide-react';
 import {
   Dialog,
@@ -22,6 +22,7 @@ export function ConflictDialog({
   description,
   onReload,
 }: ConflictDialogProps) {
+  const tMessages = useTranslations('Dialogs');
   return (
     <Dialog
       open={open}
@@ -34,12 +35,12 @@ export function ConflictDialog({
           <div className="mb-1 flex size-11 items-center justify-center rounded-full bg-destructive/10 text-destructive">
             <AlertTriangle className="size-5" aria-hidden="true" />
           </div>
-          <DialogTitle>Changes not saved</DialogTitle>
+          <DialogTitle>{tMessages('changesNotSaved')}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button type="button" onClick={onReload}>
-            Reload latest data
+            {tMessages('reloadLatestData')}{' '}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,12 +1,12 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import {
   Badge,
   Tooltip,
   TooltipTrigger,
   TooltipContent,
 } from '@/components/ui';
-import { stageLabels, getStageColor } from '@/lib/stages';
+import { stageKeys, stageKeysLabel, getStageColor } from '@/lib/stages';
 import type { ApplicationStage } from '@/db/types';
 
 type StageBadgeProps = {
@@ -16,6 +16,8 @@ type StageBadgeProps = {
 const stageOrder = ['a', 'b', 'c', 'd', 'e', 'f', 's'];
 
 export function StageBadge({ stage }: StageBadgeProps) {
+  const tMessages = useTranslations('CandidateDetails');
+  const tStages = useTranslations('Stages');
   const currentStageIndex = stageOrder.indexOf(stage);
 
   const isPreviousStage = (stageKey: string) => {
@@ -24,12 +26,8 @@ export function StageBadge({ stage }: StageBadgeProps) {
     return stageIndex !== -1 && stageIndex < currentStageIndex;
   };
 
-  const regularStages = Object.entries(stageLabels).filter(
-    ([key]) => key !== 'z' && key !== 'r'
-  );
-  const specialStages = Object.entries(stageLabels).filter(
-    ([key]) => key === 'r' || key === 'z'
-  );
+  const regularStages = stageKeys.filter((key) => key !== 'z' && key !== 'r');
+  const specialStages = stageKeys.filter((key) => key === 'r' || key === 'z');
 
   return (
     <Tooltip>
@@ -38,13 +36,15 @@ export function StageBadge({ stage }: StageBadgeProps) {
           className="px-4 py-2 text-sm font-medium rounded-full cursor-help"
           style={{ backgroundColor: getStageColor(stage) }}
         >
-          Stage {stage.toUpperCase()}
+          {tStages('stageCode', { stage: stage.toUpperCase() })}
         </Badge>
       </TooltipTrigger>
       <TooltipContent className="max-w-xs p-4">
         <div className="space-y-2.5">
-          <div className="font-semibold text-sm mb-3">All Stages:</div>
-          {regularStages.map(([stageKey, label]) => {
+          <div className="font-semibold text-sm mb-3">
+            {tMessages('allStages')}
+          </div>
+          {regularStages.map((stageKey) => {
             const isGrayedOut = isPreviousStage(stageKey);
             return (
               <div
@@ -63,7 +63,7 @@ export function StageBadge({ stage }: StageBadgeProps) {
                 >
                   {stageKey.toUpperCase()}
                 </span>
-                <span>{label}</span>
+                <span>{tStages(stageKeysLabel[stageKey])}</span>
               </div>
             );
           })}
@@ -71,7 +71,7 @@ export function StageBadge({ stage }: StageBadgeProps) {
           {specialStages.length > 0 && (
             <>
               <div className="border-t border-border/50 my-3" />
-              {specialStages.map(([stageKey, label]) => (
+              {specialStages.map((stageKey) => (
                 <div
                   key={stageKey}
                   className={`flex items-center gap-2.5 text-xs ${
@@ -88,7 +88,7 @@ export function StageBadge({ stage }: StageBadgeProps) {
                   >
                     {stageKey.toUpperCase()}
                   </span>
-                  <span>{label}</span>
+                  <span>{tStages(stageKeysLabel[stageKey])}</span>
                 </div>
               ))}
             </>

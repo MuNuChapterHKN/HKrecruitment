@@ -11,7 +11,12 @@ export type StageCount = { stage: ApplicationStage; count: number };
 export type CourseCount = { course: string; count: number };
 export type AutomationRun = {
   id: string;
-  name: string;
+  nameKey:
+    | 'stageAutomation'
+    | 'stageA'
+    | 'stageB'
+    | 'notify'
+    | 'emailFormatter';
   status: 'success' | 'running' | 'failed';
   lastRunAt: Date;
   durationMs: number;
@@ -81,35 +86,35 @@ function buildMockAutomations(): AutomationRun[] {
   return [
     {
       id: 'main',
-      name: 'Stage Automation',
+      nameKey: 'stageAutomation',
       status: 'success',
       lastRunAt: new Date(now.getTime() - 5 * 60_000),
       durationMs: 1240,
     },
     {
       id: 'a',
-      name: 'Stage A',
+      nameKey: 'stageA',
       status: 'success',
       lastRunAt: new Date(now.getTime() - 12 * 60_000),
       durationMs: 870,
     },
     {
       id: 'b',
-      name: 'Stage B',
+      nameKey: 'stageB',
       status: 'running',
       lastRunAt: new Date(now.getTime() - 60_000),
       durationMs: 0,
     },
     {
       id: 'notify',
-      name: 'Notify',
+      nameKey: 'notify',
       status: 'success',
       lastRunAt: new Date(now.getTime() - 30 * 60_000),
       durationMs: 320,
     },
     {
       id: 'email-formatter',
-      name: 'Email Formatter',
+      nameKey: 'emailFormatter',
       status: 'failed',
       lastRunAt: new Date(now.getTime() - 45 * 60_000),
       durationMs: 150,

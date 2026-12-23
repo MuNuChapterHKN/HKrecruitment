@@ -1,10 +1,11 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Info } from 'lucide-react';
 import { Badge, Tooltip, TooltipContent, TooltipTrigger } from '@/components';
 
 export function FirstInterviewBadge({ isFirstTime }: { isFirstTime: boolean }) {
+  const tMessages = useTranslations('Account');
   const [open, setOpen] = useState(false);
 
   return (
@@ -26,14 +27,15 @@ export function FirstInterviewBadge({ isFirstTime }: { isFirstTime: boolean }) {
                 : 'border-emerald-300 text-emerald-800 dark:border-emerald-800 dark:text-emerald-300'
             }
           >
-            {isFirstTime ? 'First interview' : 'Not first interview'}
+            {isFirstTime
+              ? tMessages('firstInterview')
+              : tMessages('notFirstInterview')}
             <Info className="size-3" aria-hidden="true" />
           </Badge>
         </button>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={8} className="max-w-72">
-        This setting applies to all recruitment sessions. To change it, please
-        ask a session administrator for support.
+        {tMessages('firstInterviewChangeRequiresAdmin')}{' '}
       </TooltipContent>
     </Tooltip>
   );

@@ -10,6 +10,7 @@ import {
 } from '@/lib/services/interviews';
 import { revalidatePath } from 'next/cache';
 import { INTERVIEW_BOOKING_STAGE } from '@/lib/stages';
+import { getTranslations } from 'next-intl/server';
 
 export type TimeslotPeek = {
   id: string;
@@ -81,7 +82,19 @@ export default async function InterviewBookingPage({
   async function handleBooking(timeslotId: string) {
     'use server';
 
-    await bookInterview(aid, timeslotId, { token: bookingToken });
+    const tInterviewService = await getTranslations('InterviewService');
+
+    await bookInterview(aid, timeslotId, {
+      token: bookingToken,
+      messages: {
+        applicantNotFound: tInterviewService('applicantNotFound'),
+        invalidBookingToken: tInterviewService('invalidBookingToken'),
+        applicantAlreadyBooked: tInterviewService('applicantAlreadyBooked'),
+        timeslotNotFound: tInterviewService('timeslotNotFound'),
+        wrongSession: tInterviewService('wrongSession'),
+        timeslotUnavailable: tInterviewService('timeslotUnavailable'),
+      },
+    });
     revalidatePath(`/interview/book/${aid}`);
   }
 

@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Mail } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -19,6 +19,7 @@ export function CandidateTabs({
   bookingContent,
   documentsContent,
 }: CandidateTabsProps) {
+  const tMessages = useTranslations('CandidateDetails');
   const [activeTab, setActiveTab] = useState<Tab>('details');
   const [documentsOpened, setDocumentsOpened] = useState(false);
   const tabClassName = (tab: Tab) =>
@@ -38,14 +39,14 @@ export function CandidateTabs({
             onClick={() => setActiveTab('details')}
             className={tabClassName('details')}
           >
-            Details
+            {tMessages('details')}{' '}
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('history')}
             className={tabClassName('history')}
           >
-            Stage History
+            {tMessages('stageHistory')}{' '}
           </button>
           {bookingContent && (
             <button
@@ -53,7 +54,7 @@ export function CandidateTabs({
               onClick={() => setActiveTab('booking')}
               className={tabClassName('booking')}
             >
-              Manual Booking
+              {tMessages('manualBooking')}{' '}
             </button>
           )}
           <button
@@ -64,14 +65,14 @@ export function CandidateTabs({
             }}
             className={tabClassName('documents')}
           >
-            Documents
+            {tMessages('documents')}{' '}
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('correspondence')}
             className={tabClassName('correspondence')}
           >
-            Correspondence
+            {tMessages('correspondence')}{' '}
           </button>
         </nav>
       </div>
@@ -89,10 +90,11 @@ export function CandidateTabs({
               className="mx-auto mb-3 size-8 text-muted-foreground"
               aria-hidden="true"
             />
-            <h2 className="font-semibold">Email correspondence</h2>
+            <h2 className="font-semibold">
+              {tMessages('emailCorrespondence')}
+            </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              This feature is under development. Exchanged emails will appear
-              here when it is available.
+              {tMessages('correspondenceUnderDevelopmentNotice')}{' '}
             </p>
           </div>
         )}

@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import * as React from 'react';
 import { X, Search, Check } from 'lucide-react';
 import { Badge } from '@/components';
@@ -23,10 +23,12 @@ export function MultiSelect({
   options,
   onValueChange,
   defaultValue = [],
-  placeholder = 'Select items',
+  placeholder,
   maxCount = 3,
   className,
 }: MultiSelectProps) {
+  const tMessages = useTranslations('MultiSelect');
+  const resolvedPlaceholder = placeholder ?? tMessages('selectItems');
   const [selectedValues, setSelectedValues] =
     React.useState<string[]>(defaultValue);
   const [isOpen, setIsOpen] = React.useState(false);
@@ -105,12 +107,13 @@ export function MultiSelect({
               ))}
               {selectedOptions.length > maxCount && (
                 <Badge variant="secondary" className="text-xs">
-                  +{selectedOptions.length - maxCount} more
+                  {'+'}
+                  {selectedOptions.length - maxCount} {tMessages('more')}{' '}
                 </Badge>
               )}
             </>
           ) : (
-            <span className="text-muted-foreground">{placeholder}</span>
+            <span className="text-muted-foreground">{resolvedPlaceholder}</span>
           )}
         </div>
 
@@ -130,7 +133,7 @@ export function MultiSelect({
               isOpen && 'rotate-180'
             )}
           >
-            ▼
+            {'▼'}{' '}
           </div>
         </div>
       </div>
@@ -144,7 +147,7 @@ export function MultiSelect({
               <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
               <input
                 type="text"
-                placeholder="Search interviewers..."
+                placeholder={tMessages('searchInterviewers')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
@@ -174,7 +177,7 @@ export function MultiSelect({
                     <Check className="h-3 w-3" />
                   )}
                 </div>
-                <span className="font-medium">(Select All)</span>
+                <span className="font-medium">{tMessages('selectAll')}</span>
               </div>
 
               {/* Individual options */}
@@ -206,7 +209,7 @@ export function MultiSelect({
                 })
               ) : (
                 <div className="px-2 py-4 text-sm text-muted-foreground text-center">
-                  No interviewers found
+                  {tMessages('noInterviewersFound')}{' '}
                 </div>
               )}
             </div>
@@ -217,7 +220,7 @@ export function MultiSelect({
                 onClick={() => setIsOpen(false)}
                 className="w-full px-3 py-1 text-xs bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors"
               >
-                Done ({selectedValues.length} selected)
+                {tMessages('selectedCount', { count: selectedValues.length })}
               </button>
             </div>
           </div>

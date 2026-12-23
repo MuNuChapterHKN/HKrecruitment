@@ -1,8 +1,8 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui';
 import { getMeetingLink } from '@/lib/utils';
-import { formatItalianDateTime } from '@/lib/date';
+import { formatDateTime } from '@/lib/date';
 
 type Interviewer = {
   id: string;
@@ -27,6 +27,7 @@ export function InterviewCard({
   interviewers = [],
   variant = 'default',
 }: InterviewCardProps) {
+  const tMessages = useTranslations('InterviewCard');
   const labelClass =
     variant === 'compact'
       ? 'font-semibold'
@@ -41,17 +42,19 @@ export function InterviewCard({
       }
     >
       {variant === 'default' && (
-        <h2 className="mb-3 text-lg font-semibold">Your Interview Details</h2>
+        <h2 className="mb-3 text-lg font-semibold">
+          {tMessages('yourInterviewDetails')}
+        </h2>
       )}
       <div
         className={variant === 'compact' ? 'space-y-3' : 'space-y-2 text-sm'}
       >
         <div className="flex items-start gap-2">
-          <span className={labelClass}>Date & Time:</span>
-          <span>{formatItalianDateTime(new Date(interview.startingFrom))}</span>
+          <span className={labelClass}>{tMessages('dateTime')}</span>
+          <span>{formatDateTime(new Date(interview.startingFrom))}</span>
         </div>
         <div className="flex items-start gap-2">
-          <span className={labelClass}>Status:</span>
+          <span className={labelClass}>{tMessages('status')}</span>
           <span
             className={
               interview.confirmed
@@ -59,12 +62,14 @@ export function InterviewCard({
                 : 'text-yellow-600 dark:text-yellow-400'
             }
           >
-            {interview.confirmed ? 'Confirmed' : 'Pending confirmation'}
+            {interview.confirmed
+              ? tMessages('confirmed')
+              : tMessages('pendingConfirmation')}
           </span>
         </div>
         {interviewers.length > 0 && (
           <div className="flex items-start gap-2">
-            <span className={labelClass}>Interviewers:</span>
+            <span className={labelClass}>{tMessages('interviewers')}</span>
             <div className="flex items-center gap-3">
               {interviewers.map((interviewer) => (
                 <div key={interviewer.id} className="flex items-center gap-2">
@@ -91,14 +96,14 @@ export function InterviewCard({
         )}
         {interview.meetingId && (
           <div className="flex items-start gap-2">
-            <span className={labelClass}>Meeting Link:</span>
+            <span className={labelClass}>{tMessages('meetingLink')}</span>
             <a
               href={getMeetingLink(interview.meetingId)}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary hover:underline"
             >
-              Join interview
+              {tMessages('joinInterview')}{' '}
             </a>
           </div>
         )}

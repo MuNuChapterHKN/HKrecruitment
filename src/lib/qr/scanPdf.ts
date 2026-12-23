@@ -3,13 +3,30 @@ export type QrCodeResult = {
   content: string;
 };
 
+export type QrScanErrorCode =
+  | 'document_access_failed'
+  | 'document_processing_failed';
+
+export class QrScanError extends Error {
+  constructor(readonly code: QrScanErrorCode) {
+    super(code);
+    this.name = 'QrScanError';
+  }
+}
+
 export async function scanPdfForQrCodes(
   url: string,
   signal: AbortSignal,
   onProgress: (page: number, total: number) => void
 ): Promise<QrCodeResult[]> {
-  const response = await fetch(url, { signal, cache: 'no-store' });
-  if (!response.ok) throw new Error('Unable to access the document.');
+  let response: Response;
+  try {
+    response = await fetch(url, { signal, cache: 'no-store' });
+  } catch (error) {
+    if (signal.aborted) throw error;
+    throw new QrScanError('document_access_failed');
+  }
+  if (!response.ok) throw new QrScanError('document_access_failed');
 
   const [pdfjs, { default: jsQR }] = await Promise.all([
     import('pdfjs-dist'),
@@ -30,7 +47,7 @@ export async function scanPdfForQrCodes(
   const results: QrCodeResult[] = [];
 
   try {
-    if (!context) throw new Error('Unable to process the document.');
+    if (!context) throw new QrScanError('document_processing_failed');
     const pdf = await loadingTask.promise;
 
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
@@ -64,6 +81,11 @@ export async function scanPdfForQrCodes(
     }
 
     return results;
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError')
+      throw error;
+    if (error instanceof QrScanError) throw error;
+    throw new QrScanError('document_processing_failed');
   } finally {
     canvas.width = 0;
     canvas.height = 0;

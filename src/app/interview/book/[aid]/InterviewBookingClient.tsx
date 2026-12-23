@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { AvailabilitiesTable } from '@/app/dashboard/[rid]/me/availability/AvailabilitiesTable';
 import { Button } from '@/components/ui';
 import { InterviewCard } from '@/components/dashboard';
@@ -26,6 +26,7 @@ export function InterviewBookingClient({
   interview,
   onSubmitAction,
 }: InterviewBookingClientProps) {
+  const tMessages = useTranslations('InterviewBooking');
   const [selectedSlots, setSelectedSlots] = useState<TimeslotPeek[]>(timeslots);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +34,7 @@ export function InterviewBookingClient({
   const handleSubmit = async () => {
     const selected = selectedSlots.find((slot) => slot.active);
     if (!selected) {
-      setError('Please select a timeslot');
+      setError(tMessages('selectTimeslotError'));
       return;
     }
 
@@ -42,7 +43,7 @@ export function InterviewBookingClient({
     try {
       await onSubmitAction(selected.id);
     } catch (err) {
-      setError('Failed to book interview. Please try again.');
+      setError(tMessages('bookingError'));
       console.error(err);
     } finally {
       setIsSubmitting(false);
@@ -56,11 +57,10 @@ export function InterviewBookingClient({
           {!interview && (
             <div className="mb-6 sm:mb-8">
               <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                Book Your Interview
+                {tMessages('bookYourInterview')}{' '}
               </h1>
               <p className="text-muted-foreground mt-2 text-sm sm:text-base">
-                Hello {applicantName}, please select a timeslot for your
-                interview.
+                {tMessages('instructions', { name: applicantName })}
               </p>
             </div>
           )}
@@ -102,7 +102,9 @@ export function InterviewBookingClient({
                     disabled={isSubmitting}
                     className="w-full sm:w-auto"
                   >
-                    {isSubmitting ? 'Booking...' : 'Confirm Booking'}
+                    {isSubmitting
+                      ? tMessages('booking')
+                      : tMessages('confirmBooking')}
                   </Button>
                 </div>
               </>

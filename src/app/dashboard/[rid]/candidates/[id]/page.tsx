@@ -12,7 +12,7 @@ import { getStageHistory } from '@/lib/services/stages';
 import { CandidateTabs } from './CandidateTabs';
 import { StageHistory } from './StageHistory';
 import { StageBadge } from './StageBadge';
-import { degreeLevelMap } from '@/lib/degrees';
+import { getTranslations } from 'next-intl/server';
 import { getFileViewUrl } from '@/lib/google/drive/files';
 import { findOne as findRecruitmentSession } from '@/lib/services/recruitmentSessions';
 import { Mail, ExternalLink } from 'lucide-react';
@@ -28,11 +28,12 @@ import { requirePageAccess } from '@/lib/helpers/pageAuthorization';
 import { abilityForUserInSession } from '@/lib/abilities/server';
 import { notFound } from 'next/navigation';
 import { CandidateDocuments } from './CandidateDocuments';
-import { formatItalianDate } from '@/lib/date';
+import { formatDate } from '@/lib/date';
 
 export default async function CandidateDetailsPage({
   params,
 }: PageProps<'/dashboard/[rid]/candidates/[id]'>) {
+  const tMessages = await getTranslations('CandidateDetails');
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -90,7 +91,18 @@ export default async function CandidateDetailsPage({
     );
     if (!ability.can('manage', 'CandidatesActions')) return;
 
-    await bookInterview(id, timeslotId);
+    const tInterviewService = await getTranslations('InterviewService');
+
+    await bookInterview(id, timeslotId, {
+      messages: {
+        applicantNotFound: tInterviewService('applicantNotFound'),
+        invalidBookingToken: tInterviewService('invalidBookingToken'),
+        applicantAlreadyBooked: tInterviewService('applicantAlreadyBooked'),
+        timeslotNotFound: tInterviewService('timeslotNotFound'),
+        wrongSession: tInterviewService('wrongSession'),
+        timeslotUnavailable: tInterviewService('timeslotUnavailable'),
+      },
+    });
     revalidatePath(
       `/dashboard/${currentApplicant.recruitingSessionId}/candidates/${id}`
     );
@@ -102,7 +114,9 @@ export default async function CandidateDetailsPage({
     const currentApplicant = await getApplicantById(id);
     if (!currentApplicant) return;
 
-    await deleteInterview(id);
+    const tInterviewService = await getTranslations('InterviewService');
+
+    await deleteInterview(id, tInterviewService('noInterviewToDelete'));
     revalidatePath(
       `/dashboard/${currentApplicant.recruitingSessionId}/candidates/${id}`
     );
@@ -118,43 +132,49 @@ export default async function CandidateDetailsPage({
     cc: 'board@hknpolito.org,hr@hknpolito.org',
   }).toString()}`;
 
+  const tDegrees = await getTranslations('Degrees');
+
   const detailsContent = (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div key="quick-view">
         <h2 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
-          Quick View
+          {tMessages('quickView')}{' '}
         </h2>
         <div className="bg-muted/30 rounded-lg border p-6 space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <span className="font-semibold">Email:</span> {applicant.email}
+              <span className="font-semibold">{tMessages('email')}</span>{' '}
+              {applicant.email}
             </div>
             <Button size="sm" variant="outline" asChild>
               <a
                 href={emailUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="Compose in Gmail"
-                aria-label="Compose in Gmail (opens in a new tab)"
+                title={tMessages('composeInGmail')}
+                aria-label={tMessages('composeInGmailOpensInANewTab')}
               >
                 <Mail className="size-4" />
-                Compose
+                {tMessages('compose')}{' '}
                 <ExternalLink className="size-3 text-muted-foreground" />
               </a>
             </Button>
           </div>
           <div>
-            <span className="font-semibold">Degree Level:</span>{' '}
-            {degreeLevelMap[applicant.degreeLevel]}
+            <span className="font-semibold">{tMessages('degreeLevel')}</span>{' '}
+            {tDegrees(applicant.degreeLevel)}
           </div>
           <div>
-            <span className="font-semibold">Course:</span> {applicant.course}
+            <span className="font-semibold">{tMessages('course')}</span>{' '}
+            {applicant.course}
           </div>
           <div>
-            <span className="font-semibold">GPA:</span> {applicant.gpa}/30
+            <span className="font-semibold">{tMessages('gpa')}</span>{' '}
+            {applicant.gpa}
+            /30{' '}
           </div>
           <div>
-            <span className="font-semibold">Italian Level:</span>{' '}
+            <span className="font-semibold">{tMessages('italianLevel')}</span>{' '}
             {applicant.italianLevel.toUpperCase()}
           </div>
         </div>
@@ -162,7 +182,7 @@ export default async function CandidateDetailsPage({
 
       <div key="quick-actions">
         <h2 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
-          Quick Actions
+          {tMessages('quickActions')}{' '}
         </h2>
         <ActionButtons applicant={applicant} />
       </div>
@@ -171,7 +191,7 @@ export default async function CandidateDetailsPage({
         <div key="interview-details">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-              Interview Details
+              {tMessages('interviewDetails')}{' '}
             </h2>
             <DeleteInterviewButton deleteAction={handleDeleteInterview} />
           </div>
@@ -189,7 +209,7 @@ export default async function CandidateDetailsPage({
 
       <div key="attachments">
         <h2 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
-          Attachments
+          {tMessages('attachments')}{' '}
         </h2>
         <div className="flex gap-4">
           <div key="cv-file" className="relative">
@@ -210,7 +230,7 @@ export default async function CandidateDetailsPage({
                   clipRule="evenodd"
                 />
               </svg>
-              <p className="font-medium text-sm">CV</p>
+              <p className="font-medium text-sm">{tMessages('cv')}</p>
             </a>
             <UpdateFileDialog
               applicantId={applicant.id}
@@ -237,7 +257,7 @@ export default async function CandidateDetailsPage({
                   clipRule="evenodd"
                 />
               </svg>
-              <p className="font-medium text-sm">StudyPath</p>
+              <p className="font-medium text-sm">{tMessages('studypath')}</p>
             </a>
             <UpdateFileDialog
               applicantId={applicant.id}
@@ -265,7 +285,9 @@ export default async function CandidateDetailsPage({
                   clipRule="evenodd"
                 />
               </svg>
-              <p className="font-medium text-sm">Interview Report</p>
+              <p className="font-medium text-sm">
+                {tMessages('interviewReport')}
+              </p>
             </a>
           )}
         </div>
@@ -283,11 +305,10 @@ export default async function CandidateDetailsPage({
     ) : (
       <div className="rounded-lg border bg-muted/30 p-6">
         <h2 className="text-lg font-semibold mb-2">
-          Booking Not Available Yet
+          {tMessages('bookingNotAvailableYet')}{' '}
         </h2>
         <p className="text-sm text-muted-foreground">
-          This candidate has not reached the interview booking stage yet. Please
-          advance their stage before attempting to book an interview.
+          {tMessages('candidateNotReadyForBooking')}{' '}
         </p>
       </div>
     );
@@ -302,7 +323,7 @@ export default async function CandidateDetailsPage({
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {applicant.createdAt
-                ? formatItalianDate(new Date(applicant.createdAt))
+                ? formatDate(new Date(applicant.createdAt))
                 : ''}
             </p>
           </div>

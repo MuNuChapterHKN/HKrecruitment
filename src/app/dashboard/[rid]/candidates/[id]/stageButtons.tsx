@@ -1,4 +1,5 @@
 import type { ApplicationStage, Applicant } from '@/db/types';
+import type { useTranslations } from 'next-intl';
 import { dismissModal, openModal } from '@/components/modals';
 
 import {
@@ -15,25 +16,33 @@ import {
 } from '@/lib/actions/applicants';
 
 export interface StageButton {
-  text: string;
+  messageKey: Parameters<
+    ReturnType<typeof useTranslations<'CandidateActions'>>
+  >[0];
   className: string;
-  callback: (applicant: Applicant) => void;
+  callback: (
+    applicant: Applicant,
+    t: ReturnType<typeof useTranslations<'CandidateActions'>>
+  ) => void;
 }
 
 const limboButton: StageButton = {
-  text: 'Move to Limbo',
+  messageKey: 'moveToLimbo',
   className: 'bg-yellow-600 hover:bg-yellow-700',
-  callback: async (applicant: Applicant) => {
+  callback: async (applicant: Applicant, t) => {
     if (
       !confirm(
-        `Are you sure you want to move ${applicant.name} ${applicant.surname} to Limbo?`
+        t('confirmMovingApplicantToLimbo', {
+          name: applicant.name,
+          surname: applicant.surname,
+        })
       )
     ) {
       return;
     }
     const result = await moveToLimbo(applicant.id);
     if (!result.success) {
-      alert(result.error || 'Failed to move to limbo');
+      alert(result.error || t('failedToMoveToLimbo'));
     }
   },
 };
@@ -41,19 +50,22 @@ const limboButton: StageButton = {
 export const stageButtons: Record<ApplicationStage, StageButton[]> = {
   a: [
     {
-      text: 'Accept Application',
+      messageKey: 'acceptApplication',
       className: 'bg-green-600 hover:bg-green-700',
-      callback: async (applicant) => {
+      callback: async (applicant, t) => {
         if (
           !confirm(
-            `Are you sure you want to accept the application from ${applicant.name} ${applicant.surname}?`
+            t('confirmAcceptingApplicationFromApplicant', {
+              name: applicant.name,
+              surname: applicant.surname,
+            })
           )
         ) {
           return;
         }
         const result = await acceptApplication(applicant.id);
         if (!result.success) {
-          alert(result.error || 'Failed to accept application');
+          alert(result.error || t('failedToAcceptApplication'));
         }
       },
     },
@@ -62,7 +74,7 @@ export const stageButtons: Record<ApplicationStage, StageButton[]> = {
   b: [limboButton],
   c: [
     {
-      text: 'Approve Interview',
+      messageKey: 'approveInterview',
       className: 'bg-blue-600 hover:bg-blue-700',
       callback: (applicant) =>
         openModal(
@@ -76,19 +88,22 @@ export const stageButtons: Record<ApplicationStage, StageButton[]> = {
   ],
   d: [
     {
-      text: 'Submit Interview Report',
+      messageKey: 'submitInterviewReport',
       className: 'bg-purple-600 hover:bg-purple-700',
-      callback: async (applicant) => {
+      callback: async (applicant, t) => {
         if (
           !confirm(
-            `Are you sure you want to submit the interview report for ${applicant.name} ${applicant.surname}?`
+            t('confirmSubmittingInterviewReportForApplicant', {
+              name: applicant.name,
+              surname: applicant.surname,
+            })
           )
         ) {
           return;
         }
         const result = await submitInterviewReport(applicant.id);
         if (!result.success) {
-          alert(result.error || 'Failed to submit interview report');
+          alert(result.error || t('failedToSubmitInterviewReport'));
         }
       },
     },
@@ -96,7 +111,7 @@ export const stageButtons: Record<ApplicationStage, StageButton[]> = {
   ],
   e: [
     {
-      text: 'Assign to Area',
+      messageKey: 'assignToArea',
       className: 'bg-green-600 hover:bg-green-700',
       callback: (applicant) =>
         openModal(
@@ -107,7 +122,7 @@ export const stageButtons: Record<ApplicationStage, StageButton[]> = {
         ),
     },
     {
-      text: 'Reject',
+      messageKey: 'reject',
       className: 'bg-red-600 hover:bg-red-700',
       callback: (applicant) =>
         openModal(
@@ -119,7 +134,7 @@ export const stageButtons: Record<ApplicationStage, StageButton[]> = {
   f: [limboButton],
   z: [
     {
-      text: 'Remove from Limbo',
+      messageKey: 'removeFromLimbo',
       className: 'bg-blue-600 hover:bg-blue-700',
       callback: (applicant) =>
         openModal(
@@ -132,7 +147,7 @@ export const stageButtons: Record<ApplicationStage, StageButton[]> = {
   ],
   r: [
     {
-      text: 'Undo rejection',
+      messageKey: 'undoRejection',
       className: 'bg-blue-600 hover:bg-blue-700',
       callback: (applicant) =>
         openModal(

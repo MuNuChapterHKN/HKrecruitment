@@ -9,20 +9,25 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:pseudo": "I18N_PSEUDO=1 pnpm dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint src",
-    "typecheck": "tsc --noEmit",
-    "pretty": "prettier --check \"src/**/*\" \"*.{ts,mjs,js}\"",
+    "lint": "eslint src scripts",
+    "typecheck": "next typegen && tsc --noEmit",
+    "pretty": "prettier --check \"src/**/*\" \"scripts/**/*.{ts,mjs,js}\" \"*.{ts,mjs,js}\" \"messages/**/*.json\"",
     "check": "pnpm lint && pnpm typecheck && pnpm pretty",
-    "pretty:fix": "prettier --write \"src/**/*\" \"*.{ts,mjs,js}\"",
+    "pretty:fix": "prettier --write \"src/**/*\" \"scripts/**/*.{ts,mjs,js}\" \"*.{ts,mjs,js}\" \"messages/**/*.json\"",
     "db:push": "drizzle-kit push",
     "db:gen": "drizzle-kit generate",
     "db:migrate": "node scripts/migrate.mjs",
     "db:seed": "pnpm exec tsx src/db/seed.ts",
     "db:reset": "pnpm dlx tsx src/db/reset.ts",
     "prepare": "husky",
-    "test": "vitest run"
+    "test": "vitest run",
+    "i18n:scan": "node scripts/i18n-scan.mjs",
+    "i18n:validate": "node scripts/i18n-scan.mjs --validate --strict",
+    "check:push": "pnpm check && pnpm i18n:validate && pnpm test",
+    "check:full": "pnpm check:push && pnpm build"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs}": [
@@ -36,6 +41,7 @@
   "dependencies": {
     "@casl/ability": "^6.7.3",
     "@casl/react": "^5.0.0",
+    "@fontsource-variable/outfit": "^5.3.1",
     "@radix-ui/react-avatar": "^1.1.10",
     "@radix-ui/react-checkbox": "^1.3.3",
     "@radix-ui/react-dialog": "^1.1.15",
@@ -63,6 +69,7 @@
     "nanoid": "^5.1.6",
     "neverthrow": "^8.2.0",
     "next": "15.5.26",
+    "next-intl": "^4.17.4",
     "next-themes": "^0.4.6",
     "nunjucks": "^3.2.4",
     "pdfjs-dist": "^6.5.438",
@@ -78,6 +85,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@formatjs/icu-messageformat-parser": "3.5.23",
     "@next/eslint-plugin-next": "^15.5.25",
     "@tailwindcss/postcss": "^4",
     "@types/bcrypt": "^6.0.0",

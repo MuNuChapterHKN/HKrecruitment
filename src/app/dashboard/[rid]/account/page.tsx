@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
@@ -10,7 +11,7 @@ import {
   Button,
 } from '@/components';
 import { auth } from '@/lib/server/auth';
-import { AuthUserRole, AuthUserRoleName } from '@/lib/server/authTypes';
+import { AuthUserRole, authRoleTranslationKeys } from '@/lib/server/authTypes';
 import {
   findForUser,
   findOne,
@@ -22,6 +23,8 @@ import { FirstInterviewBadge } from './FirstInterviewBadge';
 export default async function AccountPage({
   params,
 }: PageProps<'/dashboard/[rid]/account'>) {
+  const tMessages = await getTranslations('Account');
+  const tRoles = await getTranslations('Roles');
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return null;
 
@@ -44,17 +47,19 @@ export default async function AccountPage({
   return (
     <main className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:py-12">
       <header className="mb-8 space-y-1">
-        <h1 className="text-3xl font-semibold tracking-tight">Account</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">
+          {tMessages('account')}
+        </h1>
         <p className="text-muted-foreground">
-          Your profile and connected services.
+          {tMessages('yourProfileAndConnectedServices')}{' '}
         </p>
       </header>
 
       <section className="rounded-2xl border bg-card p-6 sm:p-8">
         <div className="space-y-1">
-          <h2 className="text-xl font-semibold">Profile</h2>
+          <h2 className="text-xl font-semibold">{tMessages('profile')}</h2>
           <p className="text-sm text-muted-foreground">
-            Details associated with your sign-in.
+            {tMessages('detailsAssociatedWithYourSignIn')}{' '}
           </p>
         </div>
         <div className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center">
@@ -68,7 +73,7 @@ export default async function AccountPage({
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <FirstInterviewBadge isFirstTime={Boolean(user.isFirstTime)} />
               {user.role === AuthUserRole.Admin && (
-                <Badge variant="secondary">Platform admin</Badge>
+                <Badge variant="secondary">{tMessages('platformAdmin')}</Badge>
               )}
             </div>
           </div>
@@ -80,16 +85,16 @@ export default async function AccountPage({
           <div className="space-y-1">
             <h2 className="flex items-center gap-2 text-xl font-semibold">
               <Send className="size-5" aria-hidden="true" />
-              Telegram
+              {tMessages('telegram')}{' '}
             </h2>
             <p className="text-sm text-muted-foreground">
-              Telegram notifications will be available here.
+              {tMessages('telegramNotificationsWillBeAvailableHere')}{' '}
             </p>
           </div>
-          <Badge variant="outline">Not connected</Badge>
+          <Badge variant="outline">{tMessages('notConnected')}</Badge>
         </div>
         <p className="mt-8 text-sm text-muted-foreground">
-          No Telegram account is linked to your profile yet.
+          {tMessages('noTelegramAccountIsLinkedToYourProfileYet')}{' '}
         </p>
       </section>
 
@@ -97,35 +102,43 @@ export default async function AccountPage({
         <div className="space-y-1">
           <h2 className="flex items-center gap-2 text-xl font-semibold">
             <CalendarDays className="size-5" aria-hidden="true" />
-            Current recruitment session
+            {tMessages('currentRecruitmentSession')}{' '}
           </h2>
           <p className="text-sm text-muted-foreground">
-            Your access to the selected session.
+            {tMessages('yourAccessToTheSelectedSession')}{' '}
           </p>
         </div>
         <div className="mt-7 grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
-            <p className="text-sm text-muted-foreground">Session</p>
+            <p className="text-sm text-muted-foreground">
+              {tMessages('session')}
+            </p>
             <p className="font-medium">
-              {recruitment.year} · Semester {recruitment.semester}
+              {recruitment.year} {tMessages('semester')} {recruitment.semester}
             </p>
           </div>
           <div className="space-y-2">
-            <p className="text-sm text-muted-foreground">Assigned role</p>
+            <p className="text-sm text-muted-foreground">
+              {tMessages('assignedRole')}
+            </p>
             <Badge variant="secondary" className="capitalize">
-              {AuthUserRoleName[sessionRole]}
+              {tRoles(
+                authRoleTranslationKeys[
+                  sessionRole as keyof typeof authRoleTranslationKeys
+                ]
+              )}
             </Badge>
           </div>
         </div>
         <div className="mt-6 flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm">
             <Link href={`/dashboard/${rid}/me/availability`}>
-              My availability <ArrowUpRight className="size-4" />
+              {tMessages('myAvailability')} <ArrowUpRight className="size-4" />
             </Link>
           </Button>
           <Button asChild variant="outline" size="sm">
             <Link href={`/dashboard/${rid}/me/interviews`}>
-              My interviews <ArrowUpRight className="size-4" />
+              {tMessages('myInterviews')} <ArrowUpRight className="size-4" />
             </Link>
           </Button>
         </div>
@@ -133,9 +146,11 @@ export default async function AccountPage({
 
       <section className="rounded-2xl border bg-card p-6 sm:p-8">
         <div className="space-y-1">
-          <h2 className="text-xl font-semibold">Recruitment sessions</h2>
+          <h2 className="text-xl font-semibold">
+            {tMessages('recruitmentSessions')}
+          </h2>
           <p className="text-sm text-muted-foreground">
-            Sessions you belong to and your role in each one.
+            {tMessages('sessionsYouBelongToAndYourRoleInEachOne')}{' '}
           </p>
         </div>
         {memberships.length > 0 ? (
@@ -150,16 +165,21 @@ export default async function AccountPage({
                   )}
                 >
                   <span className="flex items-center gap-2 font-medium">
-                    {membership.year} · Semester {membership.semester}
+                    {membership.year} {tMessages('semester')}{' '}
+                    {membership.semester}
                     {membership.id === rid && (
                       <span className="text-xs font-normal text-muted-foreground">
-                        Current
+                        {tMessages('current')}{' '}
                       </span>
                     )}
                   </span>
                   <span className="flex items-center gap-3">
                     <Badge variant="outline" className="capitalize">
-                      {AuthUserRoleName[membership.role] ?? 'guest'}
+                      {tRoles(
+                        authRoleTranslationKeys[
+                          membership.role as keyof typeof authRoleTranslationKeys
+                        ] ?? 'guest'
+                      )}
                     </Badge>
                     <ArrowUpRight
                       className="size-4 text-muted-foreground"
@@ -172,7 +192,7 @@ export default async function AccountPage({
           </ul>
         ) : (
           <p className="mt-7 text-sm text-muted-foreground">
-            You do not belong to any recruitment sessions yet.
+            {tMessages('youDoNotBelongToAnyRecruitmentSessionsYet')}{' '}
           </p>
         )}
       </section>

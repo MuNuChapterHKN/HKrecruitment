@@ -19,29 +19,44 @@ export async function getApplicantById(id: string) {
   return rows.length ? rows[0] : null;
 }
 
-export const insertApplicantSchema = createInsertSchema(applicant)
-  .pick({
-    name: true,
-    surname: true,
-    email: true,
-    gpa: true,
-    degreeLevel: true,
-    course: true,
-    courseArea: true,
-    italianLevel: true,
-  })
-  .extend({
-    name: z.string().nonempty('Name is required'),
-    surname: z.string().nonempty('Surname is required'),
-    email: z.email('Invalid email'),
-    gpa: z.number().min(0, 'GPA must be >= 0').max(30, 'GPA must be <= 30'),
-    degreeLevel: z.enum([...DEGREE_LEVELS] as [string, ...string[]]),
-    course: z.string().nonempty('Course is required'),
-    courseArea: z.string().nonempty('Course area is required'),
-    italianLevel: z.enum([...LANGUAGE_LEVELS] as [string, ...string[]]),
-  });
+type InsertApplicantMessages = {
+  nameRequired: string;
+  surnameRequired: string;
+  invalidEmail: string;
+  gpaMinimum: string;
+  gpaMaximum: string;
+  courseRequired: string;
+  courseAreaRequired: string;
+};
 
-export type InsertApplicant = z.infer<typeof insertApplicantSchema>;
+export const createInsertApplicantSchema = (
+  messages: InsertApplicantMessages
+) =>
+  createInsertSchema(applicant)
+    .pick({
+      name: true,
+      surname: true,
+      email: true,
+      gpa: true,
+      degreeLevel: true,
+      course: true,
+      courseArea: true,
+      italianLevel: true,
+    })
+    .extend({
+      name: z.string().nonempty(messages.nameRequired),
+      surname: z.string().nonempty(messages.surnameRequired),
+      email: z.email(messages.invalidEmail),
+      gpa: z.number().min(0, messages.gpaMinimum).max(30, messages.gpaMaximum),
+      degreeLevel: z.enum([...DEGREE_LEVELS] as [string, ...string[]]),
+      course: z.string().nonempty(messages.courseRequired),
+      courseArea: z.string().nonempty(messages.courseAreaRequired),
+      italianLevel: z.enum([...LANGUAGE_LEVELS] as [string, ...string[]]),
+    });
+
+export type InsertApplicant = z.infer<
+  ReturnType<typeof createInsertApplicantSchema>
+>;
 
 export async function setApplicantArchived(
   rid: string,

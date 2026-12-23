@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { db, schema } from '@/db';
 import { submitBlockedTimeslots } from '@/lib/actions/blockedTimeslots';
 import { requirePageAccess } from '@/lib/helpers/pageAuthorization';
@@ -12,6 +13,7 @@ import { BlockedTimeslotsClient } from './BlockedTimeslotsClient';
 export default async function BlockedTimeslotsPage({
   params,
 }: PageProps<'/dashboard/[rid]/availability/blocked'>) {
+  const tMessages = await getTranslations('BlockedTimeslots');
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return null;
   const { rid } = await params;
@@ -56,12 +58,14 @@ export default async function BlockedTimeslotsPage({
   const conflicts: Record<string, string[]> = {};
   for (const row of availability) {
     (conflicts[row.timeslotId] ??= []).push(
-      `Recruiter availability: ${row.userName}`
+      tMessages('recruiterAvailability', { name: row.userName })
     );
   }
   for (const row of interviews) {
     (conflicts[row.timeslotId] ??= []).push(
-      `Candidate booking: ${row.applicantName ?? 'Unknown'} ${row.applicantSurname ?? ''}`.trim()
+      tMessages('candidateBooking', {
+        name: `${row.applicantName ?? tMessages('unknownCandidate')} ${row.applicantSurname ?? ''}`.trim(),
+      })
     );
   }
 
@@ -77,12 +81,10 @@ export default async function BlockedTimeslotsPage({
     <main className="px-6 py-4 space-y-6">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">
-          Blocked timeslots
+          {tMessages('blockedTimeslots')}{' '}
         </h1>
         <p className="text-muted-foreground mt-1 text-sm">
-          Block timeslots for recruiters and candidates. Amber blocks have no
-          conflicts; red blocks have existing availability or bookings that need
-          resolution.
+          {tMessages('blockedTimeslotsDescription')}{' '}
         </p>
       </header>
       <BlockedTimeslotsClient

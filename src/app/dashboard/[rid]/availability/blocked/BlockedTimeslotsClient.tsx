@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Minus, Plus } from 'lucide-react';
@@ -22,6 +22,7 @@ export function BlockedTimeslotsClient({
   conflicts,
   onSubmitAction,
 }: BlockedTimeslotsClientProps) {
+  const tMessages = useTranslations('BlockedTimeslots');
   const router = useRouter();
   const [selected, setSelected] = useState(timeslots);
   const [saving, setSaving] = useState(false);
@@ -48,15 +49,15 @@ export function BlockedTimeslotsClient({
     try {
       const result = await onSubmitAction(selectedIds, initialIds);
       if (result.success) {
-        toast.success('Blocked timeslots saved');
+        toast.success(tMessages('blockedTimeslotsSaved'));
         window.location.reload();
       } else if (result.conflict) {
         setConflictDialogOpen(true);
       } else {
-        toast.error(result.error ?? 'Failed to save blocked timeslots');
+        toast.error(result.error ?? tMessages('failedToSaveBlockedTimeslots'));
       }
     } catch {
-      toast.error('Failed to save blocked timeslots');
+      toast.error(tMessages('failedToSaveBlockedTimeslots'));
     } finally {
       setSaving(false);
     }
@@ -66,7 +67,7 @@ export function BlockedTimeslotsClient({
     <div className="space-y-4">
       <ConflictDialog
         open={conflictDialogOpen}
-        description="The blocked timeslots changed after they were loaded. Your changes were not saved to prevent overwriting the latest configuration."
+        description={tMessages('blockedTimeslotsChangedSinceLoad')}
         onReload={() => {
           setConflictDialogOpen(false);
           router.refresh();
@@ -84,19 +85,17 @@ export function BlockedTimeslotsClient({
             aria-live="polite"
             className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm"
           >
-            <span className="font-medium">Changes to save:</span>
+            <span className="font-medium">{tMessages('changesToSave')}</span>
             {addedCount > 0 && (
               <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
                 <Plus className="size-4" aria-hidden="true" />
-                {addedCount}{' '}
-                {addedCount === 1 ? 'slot to block' : 'slots to block'}
+                {tMessages('slotsToBlock', { count: addedCount })}
               </span>
             )}
             {removedCount > 0 && (
               <span className="inline-flex items-center gap-1.5 text-rose-700 dark:text-rose-400">
                 <Minus className="size-4" aria-hidden="true" />
-                {removedCount}{' '}
-                {removedCount === 1 ? 'slot to unblock' : 'slots to unblock'}
+                {tMessages('slotsToUnblock', { count: removedCount })}
               </span>
             )}
           </div>
@@ -108,8 +107,8 @@ export function BlockedTimeslotsClient({
           className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-60"
         >
           {saving
-            ? 'Saving...'
-            : `Save blocks (${selectedIds.length} selected)`}
+            ? tMessages('saving')
+            : tMessages('saveBlocksSelected', { count: selectedIds.length })}
         </button>
       </div>
     </div>

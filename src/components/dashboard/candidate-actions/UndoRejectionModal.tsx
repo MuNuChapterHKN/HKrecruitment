@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -18,6 +18,7 @@ export interface UndoRejectionFormData {
 }
 
 export function UndoRejectionModal({ applicant, onClose }: BaseModalProps) {
+  const tMessages = useTranslations('CandidateActions');
   const router = useRouter();
   const [formData, setFormData] = useState<UndoRejectionFormData>({
     reason: '',
@@ -56,7 +57,7 @@ export function UndoRejectionModal({ applicant, onClose }: BaseModalProps) {
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Undo rejection</DialogTitle>
+          <DialogTitle>{tMessages('undoRejection')}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -64,11 +65,11 @@ export function UndoRejectionModal({ applicant, onClose }: BaseModalProps) {
               htmlFor="reason"
               className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
             >
-              Reason
+              {tMessages('reason')}{' '}
             </label>
             <textarea
               id="reason"
-              placeholder="Enter reason for undoing rejection..."
+              placeholder={tMessages('enterReasonForUndoingRejection')}
               value={formData.reason}
               onChange={(e) =>
                 setFormData({ ...formData, reason: e.target.value })
@@ -81,14 +82,14 @@ export function UndoRejectionModal({ applicant, onClose }: BaseModalProps) {
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              {tMessages('cancel')}{' '}
             </Button>
             <Button
               type="submit"
               className="bg-blue-600 hover:bg-blue-700"
               disabled={isSubmitting}
             >
-              {isSubmitting ? 'Undoing...' : 'Undo rejection'}
+              {isSubmitting ? tMessages('undoing') : tMessages('undoRejection')}
             </Button>
           </DialogFooter>
         </form>

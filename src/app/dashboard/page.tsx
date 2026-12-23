@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { findLatest } from '@/lib/services/recruitmentSessions';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
@@ -7,6 +8,7 @@ import { AuthUserRole } from '@/lib/server/authTypes';
 import { headers } from 'next/headers';
 
 export default async function DashboardHomepage() {
+  const tMessages = await getTranslations('Dashboard');
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return null;
   const latestRecruitment = await findLatest();
@@ -19,18 +21,18 @@ export default async function DashboardHomepage() {
         <div className="rounded-lg border bg-card p-8 shadow-lg">
           <div className="mb-6">
             <h1 className="text-3xl font-bold tracking-tight">
-              No Recruitments Found
+              {tMessages('noRecruitmentsFound')}{' '}
             </h1>
             <p className="text-muted-foreground mt-3 text-base">
               {session.user.role === AuthUserRole.Admin
-                ? 'Get started by creating your first recruitment session'
-                : 'Ask an administrator to create the first recruitment session'}
+                ? tMessages('createFirstRecruitmentSessionHint')
+                : tMessages('askAdminToCreateFirstRecruitmentSession')}
             </p>
           </div>
           {session.user.role === AuthUserRole.Admin && (
             <Button asChild size="lg" className="w-full">
               <Link href="/dashboard/recruitments/new">
-                New Recruitment Session
+                {tMessages('newRecruitmentSession')}{' '}
               </Link>
             </Button>
           )}

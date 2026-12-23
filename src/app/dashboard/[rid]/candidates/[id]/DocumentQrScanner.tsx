@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import {
   Check,
   Copy,
@@ -18,7 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import type { QrCodeResult } from '@/lib/qr/scanPdf';
+import type { QrCodeResult, QrScanErrorCode } from '@/lib/qr/scanPdf';
 
 type ScanStatus = 'idle' | 'scanning' | 'done' | 'error';
 
@@ -49,6 +50,9 @@ function parseWebLink(content: string) {
 }
 
 export function DocumentQrScanner({ documentUrl }: { documentUrl: string }) {
+  const t = useTranslations('QrScanner');
+  const common = useTranslations('Common');
+
   const [status, setStatus] = useState<ScanStatus>('idle');
   const [progress, setProgress] = useState('');
   const [results, setResults] = useState<QrCodeResult[]>([]);
@@ -70,7 +74,7 @@ export function DocumentQrScanner({ documentUrl }: { documentUrl: string }) {
     const controller = new AbortController();
     scanController.current = controller;
     setStatus('scanning');
-    setProgress('Loading document…');
+    setProgress(t('loadingDocument'));
     setResults([]);
     setError('');
 
@@ -79,15 +83,23 @@ export function DocumentQrScanner({ documentUrl }: { documentUrl: string }) {
       const found = await scanPdfForQrCodes(
         documentUrl,
         controller.signal,
-        (page, total) => setProgress(`Scanning page ${page} of ${total}…`)
+        (page, total) => setProgress(t('scanningPage', { page, total }))
       );
       if (controller.signal.aborted) return;
       setResults(found);
       setStatus('done');
     } catch (cause) {
       if (controller.signal.aborted) return;
+      const errorCode =
+        typeof cause === 'object' && cause !== null && 'code' in cause
+          ? (cause as { code?: QrScanErrorCode }).code
+          : undefined;
       setError(
-        cause instanceof Error ? cause.message : 'Unable to scan the document.'
+        errorCode === 'document_access_failed'
+          ? t('accessError')
+          : errorCode === 'document_processing_failed' || cause instanceof Error
+            ? t('processingError')
+            : t('scanError')
       );
       setStatus('error');
     } finally {
@@ -104,14 +116,14 @@ export function DocumentQrScanner({ documentUrl }: { documentUrl: string }) {
       if (copyTimer.current) clearTimeout(copyTimer.current);
       copyTimer.current = setTimeout(() => setCopied(null), 2000);
     } catch {
-      setError('Unable to copy the QR content.');
+      setError(t('copyError'));
     }
   }
 
   return (
     <div className="mt-4 space-y-2 border-t pt-3">
       <div className="flex items-center justify-between gap-2">
-        <h4 className="text-sm font-medium">QR code</h4>
+        <h4 className="text-sm font-medium">{t('title')}</h4>
         <Button
           type="button"
           variant="outline"
@@ -124,13 +136,11 @@ export function DocumentQrScanner({ documentUrl }: { documentUrl: string }) {
           ) : (
             <ScanQrCode className="size-4" aria-hidden="true" />
           )}
-          Scan PDF
+          {t('scanPdf')}
         </Button>
       </div>
       {status === 'idle' && (
-        <p className="text-xs text-muted-foreground">
-          Scan the document to extract any QR code.
-        </p>
+        <p className="text-xs text-muted-foreground">{t('instructions')}</p>
       )}
       {status === 'scanning' && (
         <p className="text-xs text-muted-foreground" role="status">
@@ -139,15 +149,13 @@ export function DocumentQrScanner({ documentUrl }: { documentUrl: string }) {
       )}
       {status === 'done' && results.length === 0 && (
         <p className="text-xs text-muted-foreground" role="status">
-          No QR code found in this document.
+          {t('noResults')}
         </p>
       )}
       {status === 'done' && results.length > 0 && (
         <div className="space-y-2">
           <p className="text-xs text-muted-foreground" role="status">
-            {results.length === 1
-              ? 'QR code found.'
-              : `${results.length} QR codes found.`}
+            {t('resultsFound', { count: results.length })}
           </p>
           {results.map((result, index) => {
             const webLink = parseWebLink(result.content);
@@ -159,7 +167,7 @@ export function DocumentQrScanner({ documentUrl }: { documentUrl: string }) {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs text-muted-foreground">
-                    Page {result.page}
+                    {t('page', { page: result.page })}
                   </span>
                   <div className="flex items-center gap-1">
                     {webLink && (
@@ -168,7 +176,9 @@ export function DocumentQrScanner({ documentUrl }: { documentUrl: string }) {
                         variant="ghost"
                         size="icon"
                         className="size-7"
-                        aria-label={`Open link to ${webLink.domain}`}
+                        aria-label={t('openLinkTo', {
+                          domain: webLink.domain,
+                        })}
                         onClick={() => setLinkToOpen(webLink.href)}
                       >
                         <ExternalLink className="size-3.5" aria-hidden="true" />
@@ -179,9 +189,9 @@ export function DocumentQrScanner({ documentUrl }: { documentUrl: string }) {
                       variant="ghost"
                       size="icon"
                       className="size-7"
-                      aria-label={
-                        copied === index ? 'Copied' : 'Copy QR content'
-                      }
+                      aria-label={t(
+                        copied === index ? 'copied' : 'copyContent'
+                      )}
                       onClick={() => copy(result.content, index)}
                     >
                       {copied === index ? (
@@ -214,9 +224,9 @@ export function DocumentQrScanner({ documentUrl }: { documentUrl: string }) {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Open external link?</DialogTitle>
+            <DialogTitle>{t('openExternalLink')}</DialogTitle>
             <DialogDescription>
-              The QR code points to this address:
+              {t('externalLinkDescription')}
             </DialogDescription>
           </DialogHeader>
           <p className="break-all rounded-md bg-muted p-3 font-mono text-xs">
@@ -237,7 +247,7 @@ export function DocumentQrScanner({ documentUrl }: { documentUrl: string }) {
           <DialogFooter>
             <DialogClose asChild>
               <Button type="button" variant="outline">
-                Cancel
+                {common('cancel')}
               </Button>
             </DialogClose>
             {linkToOpen && (
@@ -248,7 +258,7 @@ export function DocumentQrScanner({ documentUrl }: { documentUrl: string }) {
                   rel="noopener noreferrer"
                   onClick={() => setLinkToOpen(null)}
                 >
-                  Open link{' '}
+                  {t('openLink')}{' '}
                   <ExternalLink className="size-4" aria-hidden="true" />
                 </a>
               </Button>
