@@ -58,12 +58,14 @@ export default async function BlockedTimeslotsPage({
   const conflicts: Record<string, string[]> = {};
   for (const row of availability) {
     (conflicts[row.timeslotId] ??= []).push(
-      `Recruiter availability: ${row.userName}`
+      tMessages('recruiterAvailability', { name: row.userName })
     );
   }
   for (const row of interviews) {
     (conflicts[row.timeslotId] ??= []).push(
-      `Candidate booking: ${row.applicantName ?? 'Unknown'} ${row.applicantSurname ?? ''}`.trim()
+      tMessages('candidateBooking', {
+        name: `${row.applicantName ?? tMessages('unknownCandidate')} ${row.applicantSurname ?? ''}`.trim(),
+      })
     );
   }
 

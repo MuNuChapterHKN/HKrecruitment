@@ -506,6 +506,9 @@
     "availabilityOverviewDescription": "Overview of all interviewer availability for this recruitment session."
   },
   "BlockedTimeslots": {
+    "recruiterAvailability": "Recruiter availability: {name}",
+    "candidateBooking": "Candidate booking: {name}",
+    "unknownCandidate": "Unknown",
     "saving": "Saving...",
     "blockedTimeslots": "Blocked timeslots",
     "blockedTimeslotsSaved": "Blocked timeslots saved",
