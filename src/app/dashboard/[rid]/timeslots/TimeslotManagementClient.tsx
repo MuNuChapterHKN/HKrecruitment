@@ -180,7 +180,7 @@ export function TimeslotManagementClient({
         });
         if (!result.success) {
           const message =
-            result.error ?? 'Could not apply the timeslot changes.';
+            result.error ?? tMessages('couldNotApplyTheTimeslotChanges');
           setError(message);
           toast.error(message);
           return;
@@ -198,7 +198,6 @@ export function TimeslotManagementClient({
         const message = tMessages('couldNotApplyTheTimeslotChanges');
         setError(message);
         toast.error(message);
-        toast.error(tMessages('couldNotApplyTheTimeslotChanges'));
       }
     });
   }
