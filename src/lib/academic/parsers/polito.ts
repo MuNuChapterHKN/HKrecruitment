@@ -14,6 +14,7 @@ export type PolitoIssueCode =
   | 'unresolved_annotation'
   | 'conflicting_annotation_legend'
   | 'possible_exam_outside_table'
+  | 'possible_continuation_outside_table'
   | 'invalid_date_cell';
 
 export interface PolitoIssue {
@@ -345,7 +346,30 @@ function isPossibleExamRow(row: PdfTextRow): boolean {
 
   if (!hasCourseCode) return false;
 
-  return row.items.some((item) => parseGrade(item.text).status === 'graded');
+  return row.items.some((item) => parseGrade(item.text).status !== 'unknown');
+}
+
+function isPossibleContinuationRow(row: PdfTextRow, columns: Columns): boolean {
+  const cells = readCells(row, columns);
+
+  if (cells.code || cells.name) return false;
+
+  const credits = parseCredits(cells.credits);
+
+  const creditContinuation =
+    !cells.date &&
+    credits !== null &&
+    credits > 0 &&
+    /^[A-Z0-9-]+\/\d+$/i.test(cells.ssd) &&
+    (!cells.grade || /^[-–—]$/.test(cells.grade));
+
+  const dateContinuation =
+    !cells.grade &&
+    !cells.credits &&
+    !cells.ssd &&
+    parseDateCell(cells.date) !== null;
+
+  return creditContinuation || dateContinuation;
 }
 
 type AnnotationKind = 'recognized' | 'supernumerary' | 'ofa';
@@ -448,14 +472,16 @@ export function parsePolitoTranscript(
   );
 
   let previousExam: AcademicExam | null = null;
+  let previousColumns: Columns | null = null;
 
   for (const { page, rows } of pageRows) {
     let columns: Columns | null = null;
     let pendingAnnotations: number[] = [];
     let insideLegend = false;
 
-    if (!page.items.length) {
+    if (rows.length === 0) {
       previousExam = null;
+      previousColumns = null;
       issues.push({
         code: 'page_without_text',
         page: page.page,
@@ -479,9 +505,25 @@ export function parsePolitoTranscript(
       }
 
       if (!columns) {
+        const text = rowText(row);
+
+        if (isTableEnd(text) || parseAnnotationLegend(text)) {
+          previousColumns = null;
+        }
+
         if (isPossibleExamRow(row)) {
           issues.push({
             code: 'possible_exam_outside_table',
+            page: page.page,
+            y: row.y,
+          });
+        } else if (
+          previousColumns &&
+          !isPageFooter(text) &&
+          isPossibleContinuationRow(row, previousColumns)
+        ) {
+          issues.push({
+            code: 'possible_continuation_outside_table',
             page: page.page,
             y: row.y,
           });
@@ -516,6 +558,7 @@ export function parsePolitoTranscript(
 
       if (isTableEnd(text)) {
         previousExam = null;
+        previousColumns = null;
         columns = null;
         continue;
       }
@@ -688,6 +731,9 @@ export function parsePolitoTranscript(
       exams.push(exam);
       previousExam = exam;
     }
+
+    // Retain table geometry for diagnostics, not for extraction.
+    previousColumns = columns;
 
     // Do not carry an examination across pages without an active table.
     if (columns === null) {

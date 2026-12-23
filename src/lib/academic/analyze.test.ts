@@ -453,3 +453,30 @@ describe('getManualReviewReasons', () => {
     expect(getManualReviewReasons(result)).toEqual(['incomplete_analysis']);
   });
 });
+
+describe('Partially readable grade-free study plans', () => {
+  it.each([[], [item('   ', 20, 700)]])(
+    'does not classify a partially readable document as grade-free',
+    (...args) => {
+      const unreadableItems = args.filter(
+        (value): value is PdfTextItem => value !== undefined
+      );
+
+      const result = analyzeAcademicPages([
+        page([item('Politecnico di Torino', 20, 780), ...header(false)], 1),
+        page(unreadableItems, 2),
+      ]);
+
+      expect(result).toMatchObject({
+        status: 'incomplete_extraction',
+        format: 'polito_without_grades',
+        complete: false,
+        pageCount: 2,
+        pagesWithoutText: 1,
+        gpa: null,
+      });
+
+      expect(getManualReviewReasons(result)).toContain('incomplete_extraction');
+    }
+  );
+});

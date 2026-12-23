@@ -128,7 +128,10 @@ export function analyzeAcademicPages(
     if (isPolitoStudyPlanWithoutGrades(pages)) {
       return {
         ...transcript,
-        status: 'grades_not_included',
+        status:
+          pagesWithoutText === 0
+            ? 'grades_not_included'
+            : 'incomplete_extraction',
         format: 'polito_without_grades',
         issues,
       };

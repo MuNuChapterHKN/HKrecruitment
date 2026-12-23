@@ -896,3 +896,115 @@ describe('PoliTO date validation and diagnostic scope', () => {
     ]);
   });
 });
+
+describe('PoliTO headerless continuation safeguards', () => {
+  it('reports credit continuations without a repeated header', () => {
+    const result = parsePolitoTranscript([
+      page([...header(), ...course(80)], 1),
+      page([item('4', 501.93, 780), item('MAT/08', 520.61, 780)], 2),
+    ]);
+
+    expect(result.complete).toBe(false);
+    expect(result.exams).toHaveLength(1);
+    expect(result.exams[0].credits).toBe(6);
+
+    expect(result.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'possible_continuation_outside_table',
+        page: 2,
+      })
+    );
+  });
+
+  it.each(['Superato', '-'])(
+    'reports headerless activities with grade %s',
+    (grade) => {
+      const result = parsePolitoTranscript([
+        page([...header(), ...course(80)], 1),
+        page(course(750, '02ABCDE', grade), 2),
+      ]);
+
+      expect(result.complete).toBe(false);
+      expect(result.exams).toHaveLength(1);
+
+      expect(result.issues).toContainEqual(
+        expect.objectContaining({
+          code: 'possible_exam_outside_table',
+          page: 2,
+        })
+      );
+    }
+  );
+
+  it('reports displaced dates without a repeated header', () => {
+    const result = parsePolitoTranscript([
+      page([...header(), ...course(80)], 1),
+      page([item('02/01/2025', 448.08, 780)], 2),
+    ]);
+
+    expect(result.complete).toBe(false);
+    expect(result.exams[0].date).toBe('01/01/2025');
+
+    expect(result.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'possible_continuation_outside_table',
+        page: 2,
+      })
+    );
+  });
+
+  it('reports displaced annotations without a repeated header', () => {
+    const result = parsePolitoTranscript([
+      page([...header(), ...course(80)], 1),
+      page([item('(1)', 480, 780)], 2),
+    ]);
+
+    expect(result.complete).toBe(false);
+    expect(result.exams[0].annotations).toEqual([]);
+
+    expect(result.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'possible_continuation_outside_table',
+        page: 2,
+      })
+    );
+  });
+
+  it('does not interpret unrelated text as a continuation', () => {
+    const result = parsePolitoTranscript([
+      page([...header(), ...course(80)], 1),
+      page([item('Unrelated document content', 20, 780)], 2),
+    ]);
+
+    expect(result.complete).toBe(true);
+    expect(result.issues).toEqual([]);
+  });
+
+  it('does not retain diagnostic context after a table ending', () => {
+    const result = parsePolitoTranscript([
+      page(
+        [...header(), ...course(100), item('Distribuzione voti:', 20, 80)],
+        1
+      ),
+      page([item('4', 501.93, 780), item('MAT/08', 520.61, 780)], 2),
+    ]);
+
+    expect(result.complete).toBe(true);
+    expect(result.issues).toEqual([]);
+    expect(result.exams[0].credits).toBe(6);
+  });
+
+  it('reports pages containing only whitespace', () => {
+    const result = parsePolitoTranscript([
+      page([...header(), ...course(80)], 1),
+      page([item('   ', 20, 780)], 2),
+    ]);
+
+    expect(result.complete).toBe(false);
+
+    expect(result.issues).toContainEqual({
+      code: 'page_without_text',
+      page: 2,
+    });
+  });
+});

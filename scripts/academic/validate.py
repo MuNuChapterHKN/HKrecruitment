@@ -1,6 +1,7 @@
 import csv
 import json
 import math
+import re
 import statistics
 import sys
 import unicodedata
@@ -14,6 +15,12 @@ def normalize(value):
         char for char in value
         if char.isalnum() and not unicodedata.combining(char)
     )
+
+def normalize_directory(value):
+    # Duplicate applicant folders may have a Nano ID suffix.
+    value = re.sub(r' - [A-Za-z0-9_-]{21}$', '', value)
+    return normalize(value)
+
 
 csv_path = Path(sys.argv[1])
 
@@ -38,7 +45,7 @@ documents = [
 ]
 
 document_counts = Counter(
-    normalize(doc['identifier'])
+    normalize_directory(doc['identifier'])
     for doc in documents
 )
 
@@ -54,7 +61,7 @@ stats['documents'] = len(documents)
 stats['csv_records'] = len(candidates)
 
 for document in documents:
-    key = normalize(document['identifier'])
+    key = normalize_directory(document['identifier'])
     matches = index.get(key, [])
 
     if not matches:

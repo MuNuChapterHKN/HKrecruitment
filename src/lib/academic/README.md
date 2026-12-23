@@ -112,6 +112,8 @@ Incomplete extraction prevents the public analysis interface from returning a ca
 
 The absence of study plan information is detected heuristically and does not establish which export options were selected.
 
+Documents containing grade-free tables and unreadable pages are classified as incomplete extractions rather than definitively grade-free documents.
+
 The supported document format identifiers are:
 
 - `polito`
@@ -238,6 +240,8 @@ The CSV must contain `name`, `surname`, and `gpa` columns. The optional `degree`
 
 Candidate directories are matched using normalized surname and name. Ambiguous matches are excluded.
 
+Nano ID suffixes added to duplicate applicant directory names are removed before matching. Ambiguous document and CSV associations are excluded.
+
 Validate original documents:
 
 ```bash
@@ -286,6 +290,9 @@ Historical validation measures agreement with declared GPAs rather than independ
 - Rotated documents are not explicitly normalized.
 - Cross-page continuation handling relies on layout heuristics.
 - Activities outside recognized tables may remain undetected.
+
+Potential headerless continuations are reported conservatively using the preceding table geometry, without automatically associating them with extracted activities.
+
 - Document classification relies on structural and textual indicators.
 - Metadata extraction may be incomplete even when GPA calculation succeeds.
 - Successful parsing does not guarantee extraction accuracy.
