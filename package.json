@@ -28,8 +28,10 @@
     "i18n:validate": "node scripts/i18n-scan.mjs --validate --strict",
     "check:push": "pnpm check && pnpm i18n:validate && pnpm test",
     "check:full": "pnpm check:push && pnpm build",
-    "academic:extract": "tsx scripts/academic-extract.ts",
-    "academic:batch": "tsx scripts/academic-batch.ts"
+    "academic:extract": "tsx scripts/academic/extract.ts",
+    "academic:batch": "tsx scripts/academic/batch.ts",
+    "academic:diagnose": "tsx scripts/academic/diagnose.ts",
+    "academic:validate": "bash scripts/academic/validate.sh"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs}": [

@@ -1,9 +1,8 @@
-import { findStudyPathFiles, silenceConsole } from './lib/academic-utils';
+import { findStudyPathFiles, silenceConsole } from './utils';
 import { readFile } from 'node:fs/promises';
 import { basename, dirname } from 'node:path';
-import { extractPdfText } from '../src/lib/academic/pdf/text';
-import { parsePolitoTranscript } from '../src/lib/academic/parsers/polito';
-import { calculateGpa } from '../src/lib/academic/gpa';
+import { analyzeAcademicPdf } from '../../src/lib/academic/analyze';
+import { calculateGpa } from '../../src/lib/academic/gpa';
 
 async function main() {
   if (process.stdout.isTTY) {
@@ -13,10 +12,17 @@ async function main() {
   }
 
   const root = process.argv[2];
+  const version = process.argv[3] ?? 'original';
 
-  if (!root) throw new Error('Missing dataset directory');
+  if (
+    !root ||
+    process.argv.length > 4 ||
+    (version !== 'original' && version !== 'latest')
+  ) {
+    throw new Error('Usage: validation-data <directory> [original|latest]');
+  }
 
-  const files = await findStudyPathFiles(root);
+  const files = await findStudyPathFiles(root, version);
 
   const restoreConsole = silenceConsole();
 
@@ -27,37 +33,32 @@ async function main() {
       const identifier = basename(dirname(file));
 
       try {
-        const pages = await extractPdfText(
+        const result = await analyzeAcademicPdf(
           new Uint8Array(await readFile(file)),
           pdfjs
         );
 
-        const parsed = parsePolitoTranscript(pages);
-        const baseline = calculateGpa(parsed.exams);
+        const baseline = result.gpa?.weightedAverage ?? null;
 
-        const eligible =
-          parsed.complete &&
-          baseline.complete &&
-          baseline.weightedAverage !== null;
+        const eligible = result.status === 'success' && baseline !== null;
 
         const averages: Record<string, number | null> = {};
 
         if (eligible) {
           for (const honors of [30, 31, 32]) {
-            averages[`ARITH_L${honors}`] = calculateGpa(parsed.exams, {
+            averages[`ARITH_L${honors}`] = calculateGpa(result.exams, {
               honorsValue: honors,
             }).arithmeticAverage;
           }
 
-          averages['ROUND_2'] = Number(baseline.weightedAverage!.toFixed(2));
+          averages['ROUND_2'] = Number(baseline.toFixed(2));
 
-          averages['TRUNC_2'] =
-            Math.floor((baseline.weightedAverage! + 1e-9) * 100) / 100;
+          averages['TRUNC_2'] = Math.floor((baseline + 1e-9) * 100) / 100;
 
           for (const honors of [30, 31, 32]) {
             for (const recognized of [true, false]) {
               for (const supernumerary of [true, false]) {
-                const exams = parsed.exams.filter(
+                const exams = result.exams.filter(
                   (exam) =>
                     (recognized || !exam.recognized) &&
                     (supernumerary || !exam.supernumerary)
@@ -81,7 +82,7 @@ async function main() {
           JSON.stringify({
             identifier,
             eligible,
-            format: parsed.format,
+            format: result.format,
             averages,
           }) + '\n'
         );

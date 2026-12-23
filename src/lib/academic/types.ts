@@ -36,3 +36,12 @@ export interface GpaResult {
   unresolvedExams: number;
   complete: boolean;
 }
+
+export type AcademicDegreeType = 'bsc' | 'msc' | 'phd';
+
+export interface AcademicMetadata {
+  fullName: string | null;
+  studentId: string | null;
+  degreeProgram: string | null;
+  degreeType: AcademicDegreeType | null;
+}

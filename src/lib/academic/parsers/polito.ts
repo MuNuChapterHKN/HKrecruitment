@@ -10,7 +10,11 @@ export type PolitoIssueCode =
   | 'unknown_grade'
   | 'duplicate_course_code'
   | 'unexpected_table_row'
-  | 'page_without_text';
+  | 'page_without_text'
+  | 'unresolved_annotation'
+  | 'conflicting_annotation_legend'
+  | 'possible_exam_outside_table'
+  | 'invalid_date_cell';
 
 export interface PolitoIssue {
   code: PolitoIssueCode;
@@ -39,16 +43,25 @@ function normalize(text: string): string {
   return text.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
+const COLUMN_LABELS = {
+  code: ['codice', 'code'],
+  name: ['descrizione', 'description'],
+  grade: ['voto', 'grade', 'mark'],
+  date: ['data', 'date'],
+  credits: ['cfu', 'ects', 'credits'],
+  ssd: ['ssd'],
+};
+
 function findColumns(row: PdfTextRow): Columns | null {
   const find = (...labels: string[]) =>
     row.items.find((item) => labels.includes(normalize(item.text)))?.x;
 
-  const code = find('codice', 'code');
-  const name = find('descrizione', 'description');
-  const grade = find('voto', 'grade', 'mark');
-  const date = find('data', 'date');
-  const credits = find('cfu', 'ects', 'credits');
-  const ssd = find('ssd');
+  const code = find(...COLUMN_LABELS.code);
+  const name = find(...COLUMN_LABELS.name);
+  const grade = find(...COLUMN_LABELS.grade);
+  const date = find(...COLUMN_LABELS.date);
+  const credits = find(...COLUMN_LABELS.credits);
+  const ssd = find(...COLUMN_LABELS.ssd);
 
   if (
     code === undefined ||
@@ -177,6 +190,19 @@ function parseDateCell(raw: string): {
   const value = raw.trim();
 
   const date = /^\d{1,2}\/\d{1,2}\/\d{4}/.exec(value);
+
+  if (date) {
+    const [day, month, year] = date[0].split('/').map(Number);
+    const parsed = new Date(Date.UTC(year, month - 1, day));
+
+    if (
+      parsed.getUTCFullYear() !== year ||
+      parsed.getUTCMonth() !== month - 1 ||
+      parsed.getUTCDate() !== day
+    ) {
+      return null;
+    }
+  }
   const remainder = date ? value.slice(date[0].length).trim() : value;
 
   if (remainder && !/^(?:\(\d+\)\s*)+$/.test(remainder)) {
@@ -227,7 +253,7 @@ function isPageFooter(text: string): boolean {
 
 function parseAnnotationLegend(text: string): {
   number: number;
-  kinds: ('recognized' | 'supernumerary' | 'ofa')[];
+  kinds: AnnotationKind[];
 } | null {
   const match = /^\((\d+)\)\s+(.+)$/.exec(text.trim());
 
@@ -270,6 +296,137 @@ function parseAnnotationLegend(text: string): {
   return null;
 }
 
+/**
+ * Detects PoliTO study plans exported without examination grades.
+ * This identifies the document layout, not its authenticity.
+ */
+export function isPolitoStudyPlanWithoutGrades(
+  pages: readonly PdfTextPage[],
+  rowTolerance = 2
+): boolean {
+  const rows = pages.flatMap((page) => groupTextRows(page.items, rowTolerance));
+
+  const text = rows.map(rowText).join('\n');
+
+  const institution =
+    /politecnico di torino|polytechnic university of turin/i.test(text);
+
+  if (!institution) return false;
+
+  // A graded transcript must take precedence over a grade-free table.
+  if (rows.some((row) => findColumns(row) !== null)) {
+    return false;
+  }
+
+  return rows.some((row) => {
+    const labels = row.items.map((item) => normalize(item.text));
+
+    const expectedHeaders = [
+      COLUMN_LABELS.code,
+      COLUMN_LABELS.name,
+      COLUMN_LABELS.date,
+      COLUMN_LABELS.credits,
+      COLUMN_LABELS.ssd,
+    ];
+
+    return (
+      labels.length === expectedHeaders.length &&
+      expectedHeaders.every((expected, index) =>
+        expected.includes(labels[index])
+      )
+    );
+  });
+}
+
+function isPossibleExamRow(row: PdfTextRow): boolean {
+  const first = row.items[0]?.text.trim() ?? '';
+
+  const hasCourseCode = /^\d{2}[A-Z0-9]{5}(?:\s|$)/i.test(first);
+
+  if (!hasCourseCode) return false;
+
+  return row.items.some((item) => parseGrade(item.text).status === 'graded');
+}
+
+type AnnotationKind = 'recognized' | 'supernumerary' | 'ofa';
+
+interface PageRows {
+  page: PdfTextPage;
+  rows: PdfTextRow[];
+}
+
+function collectAnnotationLegends(
+  pageRows: readonly PageRows[],
+  issues: PolitoIssue[]
+) {
+  const legends = new Map<number, AnnotationKind[]>();
+  const conflictingLegends = new Set<number>();
+
+  for (const { page, rows } of pageRows) {
+    for (const row of rows) {
+      const legend = parseAnnotationLegend(rowText(row));
+
+      if (legend) {
+        const existing = legends.get(legend.number);
+
+        if (
+          existing &&
+          (existing.length !== legend.kinds.length ||
+            !existing.every((kind) => legend.kinds.includes(kind)))
+        ) {
+          conflictingLegends.add(legend.number);
+
+          issues.push({
+            code: 'conflicting_annotation_legend',
+            page: page.page,
+            y: row.y,
+          });
+        } else if (!existing) {
+          legends.set(legend.number, legend.kinds);
+        }
+      }
+    }
+  }
+
+  return { legends, conflictingLegends };
+}
+
+function applyAnnotationLegends(
+  exams: AcademicExam[],
+  legends: ReadonlyMap<number, AnnotationKind[]>,
+  conflictingLegends: ReadonlySet<number>,
+  issues: PolitoIssue[]
+): void {
+  for (const exam of exams) {
+    const annotations = exam.annotations ?? [];
+
+    for (const number of annotations) {
+      if (!legends.has(number)) {
+        issues.push({
+          code: 'unresolved_annotation',
+          page: exam.page,
+        });
+      }
+    }
+
+    const kinds = annotations.flatMap((number) =>
+      conflictingLegends.has(number) ? [] : (legends.get(number) ?? [])
+    );
+
+    if (kinds.includes('recognized')) {
+      exam.recognized = true;
+    }
+
+    if (kinds.includes('supernumerary')) {
+      exam.supernumerary = true;
+    }
+
+    if (kinds.includes('ofa')) {
+      exam.ofa = true;
+    }
+  }
+}
+
 export function parsePolitoTranscript(
   pages: readonly PdfTextPage[],
   rowTolerance = 2
@@ -280,21 +437,19 @@ export function parsePolitoTranscript(
 
   let headersFound = 0;
 
-  const legends = new Map<number, ('recognized' | 'supernumerary' | 'ofa')[]>();
+  const pageRows = pages.map((page) => ({
+    page,
+    rows: groupTextRows(page.items, rowTolerance),
+  }));
 
-  for (const page of pages) {
-    for (const row of groupTextRows(page.items, rowTolerance)) {
-      const legend = parseAnnotationLegend(rowText(row));
-
-      if (legend) {
-        legends.set(legend.number, legend.kinds);
-      }
-    }
-  }
+  const { legends, conflictingLegends } = collectAnnotationLegends(
+    pageRows,
+    issues
+  );
 
   let previousExam: AcademicExam | null = null;
 
-  for (const page of pages) {
+  for (const { page, rows } of pageRows) {
     let columns: Columns | null = null;
     let pendingAnnotations: number[] = [];
     let insideLegend = false;
@@ -308,12 +463,14 @@ export function parsePolitoTranscript(
       continue;
     }
 
-    const rows = groupTextRows(page.items, rowTolerance);
-
     for (const [rowIndex, row] of rows.entries()) {
       const header = findColumns(row);
 
       if (header) {
+        if (columns !== null) {
+          previousExam = null;
+        }
+
         pendingAnnotations = [];
         insideLegend = false;
         columns = header;
@@ -321,7 +478,17 @@ export function parsePolitoTranscript(
         continue;
       }
 
-      if (!columns) continue;
+      if (!columns) {
+        if (isPossibleExamRow(row)) {
+          issues.push({
+            code: 'possible_exam_outside_table',
+            page: page.page,
+            y: row.y,
+          });
+        }
+
+        continue;
+      }
 
       const text = rowText(row);
 
@@ -357,22 +524,25 @@ export function parsePolitoTranscript(
 
       if (!isCourseCode(cells.code)) {
         const nextRow = rows[rowIndex + 1];
-        const annotationInfo = parseDateCell(cells.date);
+        const dateInfo = parseDateCell(cells.date);
 
-        if (
+        const dateOnly =
           !cells.code &&
           !cells.name &&
           !cells.grade &&
           !cells.credits &&
-          !cells.ssd &&
-          annotationInfo &&
-          !annotationInfo.date &&
-          annotationInfo.annotations.length > 0 &&
+          !cells.ssd;
+
+        if (
+          dateOnly &&
+          dateInfo &&
+          !dateInfo.date &&
+          dateInfo.annotations.length > 0 &&
           nextRow &&
           row.y - nextRow.y <= 5 &&
           isCourseCode(readCells(nextRow, columns).code)
         ) {
-          pendingAnnotations.push(...annotationInfo.annotations);
+          pendingAnnotations.push(...dateInfo.annotations);
 
           continue;
         }
@@ -393,15 +563,9 @@ export function parsePolitoTranscript(
           previousExam.name += ' ' + cells.name;
           continue;
         }
-        const dateInfo = parseDateCell(cells.date);
-
         if (
           previousExam &&
-          !cells.code &&
-          !cells.name &&
-          !cells.grade &&
-          !cells.credits &&
-          !cells.ssd &&
+          dateOnly &&
           dateInfo &&
           previousExam.status !== 'pending' &&
           (!dateInfo.date ||
@@ -495,6 +659,14 @@ export function parsePolitoTranscript(
 
       const dateInfo = parseDateCell(cells.date);
 
+      if (cells.date && !/^[-–—]$/.test(cells.date) && !dateInfo) {
+        issues.push({
+          code: 'invalid_date_cell',
+          page: page.page,
+          y: row.y,
+        });
+      }
+
       const exam: AcademicExam = {
         code,
         name: cells.name,
@@ -516,27 +688,23 @@ export function parsePolitoTranscript(
       exams.push(exam);
       previousExam = exam;
     }
-  }
 
-  for (const exam of exams) {
-    const kinds = (exam.annotations ?? []).flatMap(
-      (number) => legends.get(number) ?? []
-    );
-
-    if (kinds.includes('recognized')) {
-      exam.recognized = true;
-    }
-
-    if (kinds.includes('supernumerary')) {
-      exam.supernumerary = true;
-    }
-
-    if (kinds.includes('ofa')) {
-      exam.ofa = true;
+    // Do not carry an examination across pages without an active table.
+    if (columns === null) {
+      previousExam = null;
     }
   }
+
+  applyAnnotationLegends(exams, legends, conflictingLegends, issues);
 
   if (!headersFound) {
+    // Omission detection is only relevant to recognized layouts.
+    for (let i = issues.length - 1; i >= 0; i--) {
+      if (issues[i].code === 'possible_exam_outside_table') {
+        issues.splice(i, 1);
+      }
+    }
+
     issues.push({
       code: 'header_not_found',
       page: 0,
