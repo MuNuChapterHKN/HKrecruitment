@@ -42,3 +42,25 @@ describe('Application date formatting', () => {
     expect(formatDateTime(instant, 'Europe/Rome')).toBe('01/01/2027 00:30');
   });
 });
+
+describe('Date formatter reuse', () => {
+  it('keeps formatters for different time zones independent', () => {
+    const instant = new Date('2026-12-31T23:30:00Z');
+
+    expect(formatDateTime(instant, 'Europe/Rome')).toBe('01/01/2027 00:30');
+    expect(formatDateTime(instant, 'UTC')).toBe('31/12/2026 23:30');
+    expect(formatDateTime(instant, 'America/New_York')).toBe(
+      '31/12/2026 18:30'
+    );
+    expect(formatDateTime(instant, 'Europe/Rome')).toBe('01/01/2027 00:30');
+  });
+
+  it('formats different dates correctly using the same time zone', () => {
+    const winter = new Date('2026-01-15T12:00:00Z');
+    const summer = new Date('2026-07-15T12:00:00Z');
+
+    expect(formatDateTime(winter, 'Europe/Rome')).toBe('15/01/2026 13:00');
+    expect(formatDateTime(summer, 'Europe/Rome')).toBe('15/07/2026 14:00');
+    expect(formatDateTime(winter, 'Europe/Rome')).toBe('15/01/2026 13:00');
+  });
+});
