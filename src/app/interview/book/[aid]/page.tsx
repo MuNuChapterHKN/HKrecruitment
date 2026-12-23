@@ -42,7 +42,6 @@ export default async function InterviewBookingPage({
 
   if (!aid || !token || Array.isArray(token)) unauthorized();
   const bookingToken: string = token;
-  const tInterviewService = await getTranslations('InterviewService');
 
   const applicant = await getApplicantById(aid);
   if (
@@ -82,6 +81,8 @@ export default async function InterviewBookingPage({
 
   async function handleBooking(timeslotId: string) {
     'use server';
+
+    const tInterviewService = await getTranslations('InterviewService');
 
     await bookInterview(aid, timeslotId, {
       token: bookingToken,

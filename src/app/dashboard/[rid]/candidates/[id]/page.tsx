@@ -34,7 +34,6 @@ export default async function CandidateDetailsPage({
   params,
 }: PageProps<'/dashboard/[rid]/candidates/[id]'>) {
   const tMessages = await getTranslations('CandidateDetails');
-  const tInterviewService = await getTranslations('InterviewService');
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -92,6 +91,8 @@ export default async function CandidateDetailsPage({
     );
     if (!ability.can('manage', 'CandidatesActions')) return;
 
+    const tInterviewService = await getTranslations('InterviewService');
+
     await bookInterview(id, timeslotId, {
       messages: {
         applicantNotFound: tInterviewService('applicantNotFound'),
@@ -112,6 +113,8 @@ export default async function CandidateDetailsPage({
 
     const currentApplicant = await getApplicantById(id);
     if (!currentApplicant) return;
+
+    const tInterviewService = await getTranslations('InterviewService');
 
     await deleteInterview(id, tInterviewService('noInterviewToDelete'));
     revalidatePath(
