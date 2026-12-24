@@ -214,14 +214,25 @@ function scanFile(file) {
 }
 
 function walk(dir) {
+  const ignoredDirectories = [
+    'node_modules',
+    '.next',
+    '.git',
+    '__tests__',
+    '__mocks__',
+  ];
+
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const file = path.join(dir, entry.name);
 
     if (entry.isDirectory()) {
-      if (!['node_modules', '.next', '.git'].includes(entry.name)) {
+      if (!ignoredDirectories.includes(entry.name)) {
         walk(file);
       }
-    } else if (/\.[jt]sx?$/.test(file)) {
+    } else if (
+      /\.[jt]sx?$/.test(file) &&
+      !/\.(test|spec)\.[jt]sx?$/.test(entry.name)
+    ) {
       scanFile(file);
     }
   }

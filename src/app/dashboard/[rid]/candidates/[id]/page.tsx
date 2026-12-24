@@ -9,8 +9,9 @@ import {
   deleteInterview,
 } from '@/lib/services/interviews';
 import { getStageHistory } from '@/lib/services/stages';
+import { getApplicantEmails } from '@/lib/services/emails';
+import { CandidateActivity } from './CandidateActivity';
 import { CandidateTabs } from './CandidateTabs';
-import { StageHistory } from './StageHistory';
 import { StageBadge } from './StageBadge';
 import { getTranslations } from 'next-intl/server';
 import { getFileViewUrl } from '@/lib/google/drive/files';
@@ -61,7 +62,10 @@ export default async function CandidateDetailsPage({
     interviewers = await findInterviewers(applicant.interviewId);
   }
 
-  const stageHistory = await getStageHistory(id);
+  const [stageHistory, emails] = await Promise.all([
+    getStageHistory(id),
+    getApplicantEmails(id),
+  ]);
 
   const availableTimeslots = await findAvailableForBooking(
     applicant.recruitingSessionId
@@ -332,7 +336,15 @@ export default async function CandidateDetailsPage({
 
         <CandidateTabs
           detailsContent={detailsContent}
-          historyContent={<StageHistory history={stageHistory} />}
+          activityContent={
+            <CandidateActivity
+              rid={rid}
+              applicantId={applicant.id}
+              currentStage={applicant.stage}
+              history={stageHistory}
+              emails={emails}
+            />
+          }
           bookingContent={bookingContent}
           documentsContent={
             <CandidateDocuments

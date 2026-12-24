@@ -1,6 +1,8 @@
 'use client';
 
-import { Check, ChevronDown } from 'lucide-react';
+import type { ReactNode } from 'react';
+
+import { Check, ChevronDown, type LucideIcon } from 'lucide-react';
 import {
   Popover,
   PopoverContent,
@@ -20,6 +22,8 @@ import { cn } from '@/lib/utils';
 export type FilterOption<T extends string> = {
   value: T;
   label: string;
+  icon?: LucideIcon;
+  leading?: ReactNode;
 };
 
 type FilterPopoverProps<T extends string> = {
@@ -81,6 +85,7 @@ export function FilterPopover<T extends string>({
             <CommandGroup>
               {options.map((opt) => {
                 const isSelected = selected.includes(opt.value);
+                const Icon = opt.icon;
                 return (
                   <CommandItem
                     key={opt.value}
@@ -97,6 +102,13 @@ export function FilterPopover<T extends string>({
                     >
                       <Check className="h-3 w-3" />
                     </div>
+                    {Icon && (
+                      <Icon
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-muted-foreground"
+                      />
+                    )}
+                    {opt.leading}
                     <span>{opt.label}</span>
                   </CommandItem>
                 );

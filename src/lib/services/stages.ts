@@ -101,3 +101,7 @@ export const getStageHistory = async (applicantId: string) => {
 
   return history;
 };
+
+export type StageHistoryItem = Awaited<
+  ReturnType<typeof getStageHistory>
+>[number];

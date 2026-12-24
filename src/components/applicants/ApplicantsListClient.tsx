@@ -5,7 +5,11 @@ import { useAtomValue } from 'jotai';
 import { useParams } from 'next/navigation';
 import { toast } from 'sonner';
 import type { Applicant } from '@/db/types';
-import { applicantsFiltersAtom } from '@/state/applicantsFiltersAtoms';
+import {
+  applicantsFiltersAtom,
+  hasActiveApplicantsFilters,
+} from '@/state/applicantsFiltersAtoms';
+import { getStageResponsibility } from '@/lib/stages';
 import { applicantsViewAtom } from '@/state/applicantsViewAtoms';
 import { useMounted } from '@/hooks/use-mounted';
 import {
@@ -94,6 +98,13 @@ export function ApplicantsListClient({
 
       if (filters.stages.length > 0 && !filters.stages.includes(a.stage))
         return false;
+
+      if (
+        filters.responsibilities.length > 0 &&
+        !filters.responsibilities.includes(getStageResponsibility(a.stage))
+      )
+        return false;
+
       if (
         filters.degreeLevels.length > 0 &&
         !filters.degreeLevels.includes(a.degreeLevel)
@@ -109,11 +120,10 @@ export function ApplicantsListClient({
     : optimisticApplicants.filter((a) => !a.archived).length;
 
   const isStale = filters.search !== deferredSearch;
-  const hasAnyFilter =
-    deferredSearch.trim().length > 0 ||
-    filters.stages.length > 0 ||
-    filters.degreeLevels.length > 0 ||
-    filters.showArchived;
+  const hasAnyFilter = hasActiveApplicantsFilters({
+    ...filters,
+    search: deferredSearch.trim(),
+  });
 
   return (
     <>
