@@ -10,6 +10,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { account, user, session, verification } from './auth-schema';
 import { relations } from 'drizzle-orm';
+import { STAGES } from '@/lib/stage-keys';
 
 const timestamps = {
   updatedAt: timestamp('updated_at')
@@ -29,7 +30,7 @@ export const LANGUAGE_LEVELS = [
   'c2',
   'native',
 ] as const;
-export const STAGES = ['a', 'b', 'c', 'd', 'e', 'f', 'z', 's', 'r'] as const;
+export { STAGES };
 export const EMAIL_STATUSES = ['pending', 'sent', 'failed'] as const;
 export const EMAIL_TYPES = [
   'application_receipt',
