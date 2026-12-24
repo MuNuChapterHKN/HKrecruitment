@@ -1,7 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Mail } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type Tab = 'details' | 'history' | 'booking' | 'documents' | 'correspondence';
@@ -11,6 +10,7 @@ type CandidateTabsProps = {
   historyContent: React.ReactNode;
   bookingContent?: React.ReactNode;
   documentsContent?: React.ReactNode;
+  correspondenceContent: React.ReactNode;
 };
 
 export function CandidateTabs({
@@ -18,6 +18,7 @@ export function CandidateTabs({
   historyContent,
   bookingContent,
   documentsContent,
+  correspondenceContent,
 }: CandidateTabsProps) {
   const tMessages = useTranslations('CandidateDetails');
   const [activeTab, setActiveTab] = useState<Tab>('details');
@@ -84,20 +85,7 @@ export function CandidateTabs({
         {documentsOpened && (
           <div hidden={activeTab !== 'documents'}>{documentsContent}</div>
         )}
-        {activeTab === 'correspondence' && (
-          <div className="rounded-lg border bg-muted/30 p-8 text-center">
-            <Mail
-              className="mx-auto mb-3 size-8 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <h2 className="font-semibold">
-              {tMessages('emailCorrespondence')}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {tMessages('correspondenceUnderDevelopmentNotice')}{' '}
-            </p>
-          </div>
-        )}
+        {activeTab === 'correspondence' && correspondenceContent}
       </div>
     </div>
   );

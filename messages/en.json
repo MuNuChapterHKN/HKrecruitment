@@ -826,5 +826,34 @@
     "leaderboard": "Leaderboard",
     "me": "Me",
     "interviews": "Interviews"
+  },
+  "Correspondence": {
+    "title": "Correspondence",
+    "outgoing": "Outgoing",
+    "incoming": "Incoming",
+    "recipient": "Intended recipient",
+    "subject": "Subject",
+    "noSubject": "No subject available",
+    "noEmails": "No correspondence available",
+    "viewEmail": "View email",
+    "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+    "statuses": {
+      "pending": "Pending",
+      "sent": "Sent",
+      "failed": "Failed",
+      "dryRun": "Dry run"
+    },
+    "types": {
+      "application_receipt": "Application receipt",
+      "interview_booking": "Interview booking invitation"
+    },
+    "previewTitle": "Email preview",
+    "previewDescription": "View the email content recorded by the recruitment system.",
+    "previewSecurityNotice": "External resources, active content and navigation are disabled.",
+    "contentUnavailable": "Email content unavailable",
+    "loadingContent": "Loading email content...",
+    "contentLoadFailed": "Unable to load the email content.",
+    "retry": "Retry",
+    "previewFrameTitle": "Email content"
   }
 }

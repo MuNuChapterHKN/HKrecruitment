@@ -9,6 +9,8 @@ import {
   deleteInterview,
 } from '@/lib/services/interviews';
 import { getStageHistory } from '@/lib/services/stages';
+import { getApplicantEmails } from '@/lib/services/emails';
+import { CandidateCorrespondence } from './CandidateCorrespondence';
 import { CandidateTabs } from './CandidateTabs';
 import { StageHistory } from './StageHistory';
 import { StageBadge } from './StageBadge';
@@ -61,7 +63,10 @@ export default async function CandidateDetailsPage({
     interviewers = await findInterviewers(applicant.interviewId);
   }
 
-  const stageHistory = await getStageHistory(id);
+  const [stageHistory, emails] = await Promise.all([
+    getStageHistory(id),
+    getApplicantEmails(id),
+  ]);
 
   const availableTimeslots = await findAvailableForBooking(
     applicant.recruitingSessionId
@@ -331,6 +336,13 @@ export default async function CandidateDetailsPage({
         </header>
 
         <CandidateTabs
+          correspondenceContent={
+            <CandidateCorrespondence
+              emails={emails}
+              rid={rid}
+              applicantId={applicant.id}
+            />
+          }
           detailsContent={detailsContent}
           historyContent={
             <StageHistory
