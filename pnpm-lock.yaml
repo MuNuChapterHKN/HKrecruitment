@@ -127,8 +127,8 @@ importers:
         specifier: 19.1.9
         version: 19.1.9(react@19.1.9)
       react-resizable-panels:
-        specifier: ^4.28.0
-        version: 4.28.0(@types/react@19.1.13)(react-dom@19.1.9(react@19.1.9))(react@19.1.9)
+        specifier: 4.15.3
+        version: 4.15.3(@types/react@19.1.13)(react-dom@19.1.9(react@19.1.9))(react@19.1.9)
       recharts:
         specifier: ^3.8.0
         version: 3.8.1(@types/react@19.1.13)(react-dom@19.1.9(react@19.1.9))(react-is@16.13.1)(react@19.1.9)(redux@5.0.1)
@@ -5002,8 +5002,8 @@ packages:
       '@types/react':
         optional: true
 
-  react-resizable-panels@4.28.0:
-    resolution: {integrity: sha512-T3YxqUz7R8izbqt8BWrloyOu7HQqjotpGCTM1YOla+5Zs3dmLk83ZZS8JciDT+cMYN9VKKg6VhfSb6MCBd9DBQ==}
+  react-resizable-panels@4.15.3:
+    resolution: {integrity: sha512-zPRd9jEon38yqRRYKTk8IbkyeKzgXAQbX/JnUdkGfupTuYHQNJ6jx4hTXtN+kFTgnVgOGXFP5Yxq4SCV1pnniQ==}
     peerDependencies:
       '@types/react': ^18.2.6 || ^19.0.0
       react: ^18.0.0 || ^19.0.0
@@ -10653,7 +10653,7 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.1.13
 
-  react-resizable-panels@4.28.0(@types/react@19.1.13)(react-dom@19.1.9(react@19.1.9))(react@19.1.9):
+  react-resizable-panels@4.15.3(@types/react@19.1.13)(react-dom@19.1.9(react@19.1.9))(react@19.1.9):
     dependencies:
       react: 19.1.9
       react-dom: 19.1.9(react@19.1.9)

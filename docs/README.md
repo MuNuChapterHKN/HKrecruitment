@@ -19,6 +19,8 @@ First of all check that your machine has all the dependencies to run the platfor
 
 In order to manage multiple versions of node.js and pnpm, I'd suggest using [asdf](https://asdf-vm.com/) or [mise](https://github.com/jdx/mise).
 
+`react-resizable-panels` is pinned to version `4.15.3` because later releases have been observed to reference React's `Activity` API, which is not available in this repository's React `19.1.9` version.
+
 ### Set up
 
 1. `pnpm i` in order to install the required packages;

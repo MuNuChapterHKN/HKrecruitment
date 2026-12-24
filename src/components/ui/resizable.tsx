@@ -50,3 +50,8 @@ function ResizableHandle({
 }
 
 export { ResizableHandle, ResizablePanel, ResizablePanelGroup };
+
+export type {
+  GroupImperativeHandle,
+  PanelImperativeHandle,
+} from 'react-resizable-panels';
