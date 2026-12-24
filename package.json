@@ -27,7 +27,11 @@
     "i18n:scan": "node scripts/i18n-scan.mjs",
     "i18n:validate": "node scripts/i18n-scan.mjs --validate --strict",
     "check:push": "pnpm check && pnpm i18n:validate && pnpm test",
-    "check:full": "pnpm check:push && pnpm build"
+    "check:full": "pnpm check:push && pnpm build",
+    "academic:extract": "tsx scripts/academic/extract.ts",
+    "academic:batch": "tsx scripts/academic/batch.ts",
+    "academic:diagnose": "tsx scripts/academic/diagnose.ts",
+    "academic:validate": "bash scripts/academic/validate.sh"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs}": [
@@ -77,6 +81,7 @@
     "radix-ui": "^1.4.3",
     "react": "19.1.9",
     "react-dom": "19.1.9",
+    "react-resizable-panels": "4.15.3",
     "recharts": "^3.8.0",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.3.1",

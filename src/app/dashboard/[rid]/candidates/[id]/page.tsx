@@ -336,8 +336,17 @@ export default async function CandidateDetailsPage({
           bookingContent={bookingContent}
           documentsContent={
             <CandidateDocuments
+              key={`${applicant.id}:${applicant.spFileId}`}
               applicantId={applicant.id}
               currentUserName={session.user.name}
+              studyPathFileId={applicant.spFileId}
+              applicant={{
+                name: applicant.name,
+                surname: applicant.surname,
+                degreeLevel: applicant.degreeLevel,
+                course: applicant.course,
+                gpa: applicant.gpa,
+              }}
             />
           }
         />
