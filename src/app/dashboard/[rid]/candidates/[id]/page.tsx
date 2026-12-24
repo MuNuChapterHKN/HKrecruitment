@@ -10,9 +10,8 @@ import {
 } from '@/lib/services/interviews';
 import { getStageHistory } from '@/lib/services/stages';
 import { getApplicantEmails } from '@/lib/services/emails';
-import { CandidateCorrespondence } from './CandidateCorrespondence';
+import { CandidateActivity } from './CandidateActivity';
 import { CandidateTabs } from './CandidateTabs';
-import { StageHistory } from './StageHistory';
 import { StageBadge } from './StageBadge';
 import { getTranslations } from 'next-intl/server';
 import { getFileViewUrl } from '@/lib/google/drive/files';
@@ -336,18 +335,14 @@ export default async function CandidateDetailsPage({
         </header>
 
         <CandidateTabs
-          correspondenceContent={
-            <CandidateCorrespondence
-              emails={emails}
+          detailsContent={detailsContent}
+          activityContent={
+            <CandidateActivity
               rid={rid}
               applicantId={applicant.id}
-            />
-          }
-          detailsContent={detailsContent}
-          historyContent={
-            <StageHistory
-              history={stageHistory}
               currentStage={applicant.stage}
+              history={stageHistory}
+              emails={emails}
             />
           }
           bookingContent={bookingContent}

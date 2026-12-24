@@ -3,6 +3,7 @@ import { RESET } from 'jotai/utils';
 import { describe, expect, it } from 'vitest';
 import {
   applicantsFiltersAtom,
+  type ApplicantsFilters,
   defaultApplicantsFilters,
   hasActiveApplicantsFilters,
 } from './applicantsFiltersAtoms';
@@ -18,11 +19,11 @@ describe('applicants filters', () => {
     expect(hasActiveApplicantsFilters(defaultApplicantsFilters)).toBe(false);
   });
 
-  it.each([
+  it.each<Partial<ApplicantsFilters>>([
     { search: 'test' },
-    { stages: ['a'] as const },
-    { responsibilities: ['recruiter'] as const },
-    { degreeLevels: ['msc'] as const },
+    { stages: ['a'] },
+    { responsibilities: ['recruiter'] },
+    { degreeLevels: ['msc'] },
     { showArchived: true },
   ])('recognizes active filters: %j', (update) => {
     const store = createStore();
@@ -30,15 +31,6 @@ describe('applicants filters', () => {
     store.set(applicantsFiltersAtom, (previous) => ({
       ...previous,
       ...update,
-      stages: 'stages' in update ? [...update.stages] : previous.stages,
-      responsibilities:
-        'responsibilities' in update
-          ? [...update.responsibilities]
-          : previous.responsibilities,
-      degreeLevels:
-        'degreeLevels' in update
-          ? [...update.degreeLevels]
-          : previous.degreeLevels,
     }));
 
     expect(hasActiveApplicantsFilters(store.get(applicantsFiltersAtom))).toBe(

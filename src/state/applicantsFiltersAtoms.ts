@@ -37,16 +37,32 @@ export function hasActiveApplicantsFilters(
   );
 }
 
-const storedApplicantsFiltersAtom = atomWithStorage<ApplicantsFilters>(
-  APPLICANTS_FILTERS_STORAGE_KEY,
-  defaultApplicantsFilters,
-  createJSONStorage<ApplicantsFilters>(() => {
-    if (typeof window === 'undefined') return undefined;
+const sessionStringStorage = {
+  getItem(key: string): string | null {
+    if (typeof window === 'undefined') return null;
 
     window.localStorage.removeItem(APPLICANTS_FILTERS_STORAGE_KEY);
 
-    return window.sessionStorage;
-  })
+    return window.sessionStorage.getItem(key);
+  },
+
+  setItem(key: string, value: string): void {
+    if (typeof window === 'undefined') return;
+
+    window.sessionStorage.setItem(key, value);
+  },
+
+  removeItem(key: string): void {
+    if (typeof window === 'undefined') return;
+
+    window.sessionStorage.removeItem(key);
+  },
+};
+
+const storedApplicantsFiltersAtom = atomWithStorage<ApplicantsFilters>(
+  APPLICANTS_FILTERS_STORAGE_KEY,
+  defaultApplicantsFilters,
+  createJSONStorage<ApplicantsFilters>(() => sessionStringStorage)
 );
 
 export const applicantsFiltersAtom = atom(

@@ -13,12 +13,12 @@ import {
   Item,
   ItemContent,
   ItemTitle,
+  RelativeTime,
   TimelineItem,
   TimelineIndicator,
   TimelineContent,
 } from '@/components/ui';
 import { getStageColor } from '@/lib/stages';
-import { formatDateTime } from '@/lib/date';
 import type { ApplicantEmail } from '@/lib/services/emails';
 
 import { EmailPreviewDialog } from './EmailPreviewDialog';
@@ -61,12 +61,11 @@ export function EmailTimelineItem({
       <TimelineContent>
         <Item className="items-start gap-3 p-0">
           <ItemContent className="min-w-0 gap-2">
-            <time
-              dateTime={eventDate.toISOString()}
+            <RelativeTime
+              date={eventDate}
+              showAbsolute
               className="text-xs text-muted-foreground"
-            >
-              {formatDateTime(eventDate)}
-            </time>
+            />
 
             <ItemTitle className="flex-wrap text-base">
               <span>{t(`types.${email.type}`)}</span>

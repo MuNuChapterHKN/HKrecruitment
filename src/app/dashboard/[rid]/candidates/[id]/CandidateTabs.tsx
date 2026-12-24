@@ -1,91 +1,93 @@
 'use client';
+
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { UserRound, History, CalendarDays, Files } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-type Tab = 'details' | 'history' | 'booking' | 'documents' | 'correspondence';
+type Tab = 'details' | 'activity' | 'booking' | 'documents';
 
 type CandidateTabsProps = {
-  detailsContent: React.ReactNode;
-  historyContent: React.ReactNode;
-  bookingContent?: React.ReactNode;
-  documentsContent?: React.ReactNode;
-  correspondenceContent: React.ReactNode;
+  detailsContent: ReactNode;
+  activityContent: ReactNode;
+  bookingContent?: ReactNode;
+  documentsContent?: ReactNode;
 };
 
 export function CandidateTabs({
   detailsContent,
-  historyContent,
+  activityContent,
   bookingContent,
   documentsContent,
-  correspondenceContent,
 }: CandidateTabsProps) {
-  const tMessages = useTranslations('CandidateDetails');
+  const t = useTranslations('CandidateDetails');
   const [activeTab, setActiveTab] = useState<Tab>('details');
   const [documentsOpened, setDocumentsOpened] = useState(false);
-  const tabClassName = (tab: Tab) =>
-    cn(
-      'shrink-0 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer',
-      activeTab === tab
-        ? 'border-primary text-primary'
-        : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
-    );
+
+  const tabs = [
+    {
+      value: 'details',
+      label: t('details'),
+      icon: UserRound,
+    },
+    {
+      value: 'activity',
+      label: t('activity'),
+      icon: History,
+    },
+    {
+      value: 'booking',
+      label: t('manualBooking'),
+      icon: CalendarDays,
+    },
+    {
+      value: 'documents',
+      label: t('documents'),
+      icon: Files,
+    },
+  ] as const;
+
+  function selectTab(tab: Tab) {
+    setActiveTab(tab);
+
+    if (tab === 'documents') {
+      setDocumentsOpened(true);
+    }
+  }
 
   return (
     <div className="space-y-6">
       <div className="border-b border-border">
         <nav className="flex gap-8 overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => setActiveTab('details')}
-            className={tabClassName('details')}
-          >
-            {tMessages('details')}{' '}
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('history')}
-            className={tabClassName('history')}
-          >
-            {tMessages('stageHistory')}{' '}
-          </button>
-          {bookingContent && (
-            <button
-              type="button"
-              onClick={() => setActiveTab('booking')}
-              className={tabClassName('booking')}
-            >
-              {tMessages('manualBooking')}{' '}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('documents');
-              setDocumentsOpened(true);
-            }}
-            className={tabClassName('documents')}
-          >
-            {tMessages('documents')}{' '}
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('correspondence')}
-            className={tabClassName('correspondence')}
-          >
-            {tMessages('correspondence')}{' '}
-          </button>
+          {tabs
+            .filter((tab) => tab.value !== 'booking' || bookingContent)
+            .map(({ value, label, icon: Icon }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={activeTab === value}
+                onClick={() => selectTab(value)}
+                className={cn(
+                  'flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-1 py-2 text-sm font-medium transition-colors cursor-pointer',
+                  activeTab === value
+                    ? 'border-primary text-primary'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                )}
+              >
+                <Icon aria-hidden="true" className="size-4" />
+                {label}
+              </button>
+            ))}
         </nav>
       </div>
 
       <div>
         {activeTab === 'details' && detailsContent}
-        {activeTab === 'history' && historyContent}
+        {activeTab === 'activity' && activityContent}
         {activeTab === 'booking' && bookingContent}
         {documentsOpened && (
           <div hidden={activeTab !== 'documents'}>{documentsContent}</div>
         )}
-        {activeTab === 'correspondence' && correspondenceContent}
       </div>
     </div>
   );

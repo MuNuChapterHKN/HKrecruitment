@@ -37,7 +37,7 @@ export type ApplicantEmail = Awaited<
 export async function getApplicantEmailContent(
   applicantId: string,
   emailId: string
-) {
+): Promise<{ html: string } | null> {
   const rows = await db
     .select({
       html: schema.emailLog.html,

@@ -525,16 +525,12 @@
     "cancel": "Cancel",
     "uploading": "Uploading...",
     "upload": "Upload",
-    "created": "Created:",
-    "deleted": "Deleted:",
-    "processed": "Processed:",
     "yes": "Yes",
     "no": "No",
     "notes": "Notes:",
     "system": "SYSTEM",
     "details": "Details",
     "documents": "Documents",
-    "correspondence": "Correspondence",
     "dismiss": "Dismiss",
     "deleting": "Deleting...",
     "email": "Email:",
@@ -547,12 +543,8 @@
     "booking": "Booking...",
     "pleaseSelectAPdfFile": "Please select a PDF file",
     "pleaseSelectAFile": "Please select a file",
-    "noStageHistoryAvailable": "No stage history available",
-    "stageHistory": "Stage History",
     "manualBooking": "Manual Booking",
-    "emailCorrespondence": "Email correspondence",
     "areYouSure": "Are you sure?",
-    "allStages": "All Stages:",
     "quickView": "Quick View",
     "composeInGmail": "Compose in Gmail",
     "composeInGmailOpensInANewTab": "Compose in Gmail (opens in a new tab)",
@@ -572,11 +564,11 @@
     "interviewScheduledRefreshNotice": "The interview has been scheduled. The page will refresh to show the updated details.",
     "candidateAlreadyHasInterview": "This candidate already has an interview scheduled. Check the Details tab for more information.",
     "noBookableTimeslots": "There are currently no timeslots with sufficient interviewer availability. Please create new timeslots or ensure interviewers have submitted their availability.",
-    "correspondenceUnderDevelopmentNotice": "This feature is under development. Exchanged emails will appear here when it is available.",
     "automationPending": "Automation pending",
     "automationProcessed": "Automation processed",
     "stageInvalidated": "Invalidated",
-    "stageInvalidatedAt": "Invalidated on {date}"
+    "stageInvalidatedAt": "Invalidated on {date}",
+    "activity": "Activity"
   },
   "CandidateActions": {
     "cancel": "Cancel",
@@ -738,7 +730,6 @@
     "currentStage": "Current stage",
     "regularStages": "Regular workflow",
     "specialStages": "Special stages",
-    "responsibility": "Responsibility",
     "purpose": "Purpose",
     "expectedAction": "Expected action",
     "automation": "Automation",
@@ -828,13 +819,10 @@
     "interviews": "Interviews"
   },
   "Correspondence": {
-    "title": "Correspondence",
     "outgoing": "Outgoing",
-    "incoming": "Incoming",
     "recipient": "Intended recipient",
     "subject": "Subject",
     "noSubject": "No subject available",
-    "noEmails": "No correspondence available",
     "viewEmail": "View email",
     "attempts": "{count, plural, one {# attempt} other {# attempts}}",
     "statuses": {
@@ -855,5 +843,13 @@
     "contentLoadFailed": "Unable to load the email content.",
     "retry": "Retry",
     "previewFrameTitle": "Email content"
+  },
+  "CandidateActivity": {
+    "filterLabel": "Activity type",
+    "all": "All activity",
+    "stage": "Stage history",
+    "email": "Correspondence",
+    "noActivity": "No activity available",
+    "noMatchingActivity": "No activity matches the selected filter"
   }
 }
