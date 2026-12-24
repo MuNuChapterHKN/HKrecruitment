@@ -687,7 +687,8 @@
     "searchByNameOrEmail": "Search by name or email...",
     "searchCandidates": "Search candidates",
     "clearSearch": "Clear search",
-    "clearAll": "Clear all"
+    "clearAll": "Clear all",
+    "stageResponsibility": "Stage responsibility"
   },
   "Dialogs": {
     "changesNotSaved": "Changes not saved",
@@ -727,7 +728,70 @@
     "limbo": "Limbo",
     "approvedMember": "Approved Member",
     "rejected": "Rejected",
-    "stageCode": "Stage {stage}"
+    "stageCode": "Stage {stage}",
+    "workflowTitle": "Recruitment workflow",
+    "workflowDescription": "Explore the recruitment stages, their responsibilities and automated actions.",
+    "currentStage": "Current stage",
+    "regularStages": "Regular workflow",
+    "specialStages": "Special stages",
+    "responsibility": "Responsibility",
+    "purpose": "Purpose",
+    "expectedAction": "Expected action",
+    "automation": "Automation",
+    "backToStages": "Back to stages",
+    "responsibilities": {
+      "recruiter": "Recruiter",
+      "candidate": "Candidate",
+      "completed": "Completed",
+      "suspended": "Suspended"
+    },
+    "descriptions": {
+      "a": {
+        "purpose": "The application has been received and is awaiting an initial review.",
+        "expectedAction": "Review the application and decide whether to advance the candidate to the interview booking stage.",
+        "automation": "Send an application receipt email and notify the recruitment team."
+      },
+      "b": {
+        "purpose": "The candidate has advanced to the interview booking stage.",
+        "expectedAction": "Select an available interview timeslot.",
+        "automation": "Generate the interview booking link, notify the recruitment team and send the booking invitation if email delivery is enabled."
+      },
+      "c": {
+        "purpose": "The candidate has selected an interview timeslot that is awaiting confirmation.",
+        "expectedAction": "Review and confirm the interview booking.",
+        "automation": "Notify the recruitment team about the interview booking."
+      },
+      "d": {
+        "purpose": "The interview has been confirmed. The recruitment process is awaiting its outcome.",
+        "expectedAction": "Conduct the interview, complete the interview report and record its outcome.",
+        "automation": "Prepare the interview report document and calendar event with meeting details, and notify the recruitment team."
+      },
+      "e": {
+        "purpose": "The interview outcome is available and the candidate is awaiting a final decision.",
+        "expectedAction": "Determine whether to accept or reject the candidate and select an area when applicable.",
+        "automation": "No dedicated stage automation."
+      },
+      "f": {
+        "purpose": "The recruitment decision is awaiting communication to the candidate.",
+        "expectedAction": "Communicate the recruitment outcome and finalize the process.",
+        "automation": "No dedicated stage automation."
+      },
+      "s": {
+        "purpose": "The candidate has been approved as a member.",
+        "expectedAction": "No further recruitment action is expected.",
+        "automation": "No dedicated stage automation."
+      },
+      "r": {
+        "purpose": "The candidate has been rejected.",
+        "expectedAction": "No further recruitment action is expected unless the decision is reconsidered.",
+        "automation": "No dedicated stage automation."
+      },
+      "z": {
+        "purpose": "The recruitment process for this candidate has been temporarily suspended.",
+        "expectedAction": "Review the circumstances and decide whether to resume the recruitment process.",
+        "automation": "No dedicated stage automation."
+      }
+    }
   },
   "Areas": {
     "it": "IT",
