@@ -17,3 +17,4 @@ export * from './skeleton';
 export * from './textarea';
 export * from './timeline';
 export * from './tooltip';
+export * from './relative-time';
