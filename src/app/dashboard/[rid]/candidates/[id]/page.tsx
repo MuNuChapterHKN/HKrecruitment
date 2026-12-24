@@ -332,7 +332,12 @@ export default async function CandidateDetailsPage({
 
         <CandidateTabs
           detailsContent={detailsContent}
-          historyContent={<StageHistory history={stageHistory} />}
+          historyContent={
+            <StageHistory
+              history={stageHistory}
+              currentStage={applicant.stage}
+            />
+          }
           bookingContent={bookingContent}
           documentsContent={
             <CandidateDocuments

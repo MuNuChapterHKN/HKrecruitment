@@ -572,7 +572,11 @@
     "interviewScheduledRefreshNotice": "The interview has been scheduled. The page will refresh to show the updated details.",
     "candidateAlreadyHasInterview": "This candidate already has an interview scheduled. Check the Details tab for more information.",
     "noBookableTimeslots": "There are currently no timeslots with sufficient interviewer availability. Please create new timeslots or ensure interviewers have submitted their availability.",
-    "correspondenceUnderDevelopmentNotice": "This feature is under development. Exchanged emails will appear here when it is available."
+    "correspondenceUnderDevelopmentNotice": "This feature is under development. Exchanged emails will appear here when it is available.",
+    "automationPending": "Automation pending",
+    "automationProcessed": "Automation processed",
+    "stageInvalidated": "Invalidated",
+    "stageInvalidatedAt": "Invalidated on {date}"
   },
   "CandidateActions": {
     "cancel": "Cancel",

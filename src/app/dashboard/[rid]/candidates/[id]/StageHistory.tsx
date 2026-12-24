@@ -1,6 +1,21 @@
 import { useTranslations } from 'next-intl';
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui';
-import { stageKeysLabel } from '@/lib/stages';
+import { Bot, CircleCheck, CircleX, Clock } from 'lucide-react';
+import {
+  Avatar,
+  AvatarImage,
+  AvatarFallback,
+  Badge,
+  Item,
+  ItemContent,
+  ItemTitle,
+  Timeline,
+  TimelineItem,
+  TimelineIndicator,
+  TimelineContent,
+} from '@/components/ui';
+import { getStageColor, stageKeysLabel } from '@/lib/stages';
+import { isAutomatedStage } from '@/inngest/events';
+import { cn } from '@/lib/utils';
 import type { ApplicationStage } from '@/db/types';
 import { formatDateTime } from '@/lib/date';
 
@@ -20,94 +35,146 @@ type StageHistoryItem = {
 
 type StageHistoryProps = {
   history: StageHistoryItem[];
+  currentStage: ApplicationStage;
 };
 
-export function StageHistory({ history }: StageHistoryProps) {
+export function StageHistory({ history, currentStage }: StageHistoryProps) {
   const tMessages = useTranslations('CandidateDetails');
   const tStages = useTranslations('Stages');
+
   if (history.length === 0) {
     return (
-      <div className="text-center py-12 text-muted-foreground">
-        {tMessages('noStageHistoryAvailable')}{' '}
+      <div className="py-12 text-center text-muted-foreground">
+        {tMessages('noStageHistoryAvailable')}
       </div>
     );
   }
 
+  const currentEntryId = history.find(
+    (item) => item.stage === currentStage && !item.deletedAt
+  )?.id;
+
   return (
-    <div className="space-y-4">
-      {history.map((item) => (
-        <div
-          key={item.id}
-          className={`bg-muted/30 rounded-lg border p-4 ${
-            item.deletedAt ? 'line-through opacity-60' : ''
-          }`}
-        >
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <div className="flex items-center gap-3 mb-2">
-                <h3 className="font-semibold text-lg">
-                  {tStages(stageKeysLabel[item.stage])}
-                </h3>
-                <span className="text-xs px-2 py-1 rounded-full bg-primary/10 text-primary">
-                  {tStages('stageCode', { stage: item.stage.toUpperCase() })}
-                </span>
-              </div>
-              <div className="text-sm text-muted-foreground space-y-1">
-                <div>
-                  <span className="font-medium">{tMessages('created')}</span>{' '}
-                  {formatDateTime(new Date(item.createdAt))}
-                </div>
-                {item.deletedAt && (
-                  <div>
-                    <span className="font-medium">{tMessages('deleted')}</span>{' '}
-                    {formatDateTime(new Date(item.deletedAt))}
-                  </div>
-                )}
-                <div>
-                  <span className="font-medium">{tMessages('processed')}</span>{' '}
-                  {item.processed ? tMessages('yes') : tMessages('no')}
-                </div>
-                {item.notes && (
-                  <div className="mt-2 pt-2 border-t border-border">
-                    <span className="font-medium">{tMessages('notes')}</span>
-                    <p className="mt-1 text-foreground whitespace-pre-wrap">
-                      {item.notes}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              {item.assignedBy ? (
-                <>
-                  <Avatar className="size-8">
-                    {item.assignedBy.image && (
-                      <AvatarImage
-                        src={item.assignedBy.image}
-                        alt={item.assignedBy.name}
-                      />
+    <Timeline>
+      {history.map((item) => {
+        const isCurrent = item.id === currentEntryId;
+        const isAutomated = isAutomatedStage(item.stage);
+        const isInvalidated = item.deletedAt !== null;
+
+        return (
+          <TimelineItem key={item.id}>
+            <TimelineIndicator
+              className={cn(isCurrent && 'border-primary text-primary')}
+            />
+
+            <TimelineContent>
+              <Item className="items-start gap-3 p-0">
+                <ItemContent className="min-w-0 gap-2">
+                  <time
+                    dateTime={new Date(item.createdAt).toISOString()}
+                    className="text-xs text-muted-foreground"
+                  >
+                    {formatDateTime(new Date(item.createdAt))}
+                  </time>
+
+                  <ItemTitle className="flex-wrap text-base">
+                    <Badge
+                      className="rounded-full text-white"
+                      style={{
+                        backgroundColor: getStageColor(item.stage),
+                      }}
+                    >
+                      {tStages('stageCode', {
+                        stage: item.stage.toUpperCase(),
+                      })}
+                    </Badge>
+
+                    <span>{tStages(stageKeysLabel[item.stage])}</span>
+
+                    {isCurrent && (
+                      <Badge variant="outline" className="font-normal">
+                        {tStages('currentStage')}
+                      </Badge>
                     )}
-                    <AvatarFallback className="text-xs">
-                      {item.assignedBy.name
-                        .split(' ')
-                        .map((n) => n[0])
-                        .join('')
-                        .toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="text-sm font-medium">
-                    {item.assignedBy.name}
-                  </span>
-                </>
-              ) : (
-                <span className="text-sm font-medium text-muted-foreground">
-                  {tMessages('system')}{' '}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
+                  </ItemTitle>
+
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-2">
+                      {item.assignedBy ? (
+                        <>
+                          <Avatar className="size-6">
+                            {item.assignedBy.image && (
+                              <AvatarImage
+                                src={item.assignedBy.image}
+                                alt={item.assignedBy.name}
+                              />
+                            )}
+                            <AvatarFallback className="text-xs">
+                              {item.assignedBy.name
+                                .split(' ')
+                                .filter(Boolean)
+                                .map((name) => name[0])
+                                .slice(0, 2)
+                                .join('')
+                                .toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span>{item.assignedBy.name}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Bot aria-hidden="true" className="size-4" />
+                          <span>{tMessages('system')}</span>
+                        </>
+                      )}
+                    </div>
+
+                    {isAutomated && item.processed && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <CircleCheck aria-hidden="true" className="size-4" />
+                        {tMessages('automationProcessed')}
+                      </span>
+                    )}
+
+                    {isAutomated && !item.processed && !isInvalidated && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock aria-hidden="true" className="size-4" />
+                        {tMessages('automationPending')}
+                      </span>
+                    )}
+
+                    {isInvalidated && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <CircleX aria-hidden="true" className="size-4" />
+                        {tMessages('stageInvalidated')}
+                      </span>
+                    )}
+                  </div>
+
+                  {item.deletedAt && (
+                    <p className="text-xs text-muted-foreground">
+                      {tMessages('stageInvalidatedAt', {
+                        date: formatDateTime(new Date(item.deletedAt)),
+                      })}
+                    </p>
+                  )}
+
+                  {item.notes && (
+                    <div className="mt-1 border-l-2 border-border pl-3">
+                      <span className="text-xs font-medium text-muted-foreground">
+                        {tMessages('notes')}
+                      </span>
+                      <p className="whitespace-pre-wrap break-words text-sm">
+                        {item.notes}
+                      </p>
+                    </div>
+                  )}
+                </ItemContent>
+              </Item>
+            </TimelineContent>
+          </TimelineItem>
+        );
+      })}
+    </Timeline>
   );
 }
