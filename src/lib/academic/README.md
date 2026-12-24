@@ -31,6 +31,8 @@ The function accepts PDF data as a `Uint8Array`, a compatible PDF.js implementat
 
 The caller is responsible for loading and configuring PDF.js for the execution environment.
 
+The candidate dashboard uses this interface in the browser after an operator explicitly requests analysis of the Study Path document. It retrieves the document through the existing authorized document endpoint, keeps results in component memory only, and invalidates them when the active document changes. Analysis results are not persisted or sent to an external service.
+
 `analyzeAcademicPages()` provides the same analysis interface for previously extracted PDF text pages.
 
 The analysis result includes:
