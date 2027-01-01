@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { ExternalLink, FileText } from 'lucide-react';
 import { useHealthChecks } from './HealthCheckProvider';
+import { IntegrationResource } from './IntegrationResource';
 import { IntegrationStatusIndicator } from './IntegrationSection';
 import { IntegrationRow } from './IntegrationRow';
 
@@ -42,20 +43,13 @@ export function GoogleDocsDetails() {
   return (
     <div className="space-y-3">
       {templates.map((template) => (
-        <div key={template.key} className="space-y-3 rounded-md border p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm font-medium">
-              {templateLabels[template.key]}
-            </span>
-
-            <IntegrationStatusIndicator
-              status={
-                template.status === 'skipped' ? 'unknown' : template.status
-              }
-              label={statusLabels[template.status]}
-            />
-          </div>
-
+        <IntegrationResource
+          key={template.key}
+          title={templateLabels[template.key]}
+          description={template.name ?? template.id ?? undefined}
+          status={template.status === 'skipped' ? 'unknown' : template.status}
+          statusLabel={statusLabels[template.status]}
+        >
           {template.id && template.name && (
             <a
               href={`https://docs.google.com/document/d/${encodeURIComponent(template.id)}/edit`}
@@ -101,7 +95,7 @@ export function GoogleDocsDetails() {
           <p className="text-xs text-muted-foreground">
             {resultMessages[template.code] ?? t('checkUnexpectedError')}
           </p>
-        </div>
+        </IntegrationResource>
       ))}
     </div>
   );

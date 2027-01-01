@@ -23,6 +23,8 @@ import { GoogleOAuthDetails } from './GoogleOAuthDetails';
 import { GoogleDriveDetails } from './GoogleDriveDetails';
 import { GoogleDocsDetails } from './GoogleDocsDetails';
 import { GoogleCalendarDetails } from './GoogleCalendarDetails';
+import { TelegramDetails } from './TelegramDetails';
+import { ConfigurationFallback } from './ConfigurationFallback';
 import { HealthCheckProvider } from './HealthCheckProvider';
 import { HealthCheckControls } from './HealthCheckControls';
 import { IntegrationExpansionControls } from './IntegrationExpansionControls';
@@ -180,18 +182,20 @@ export default async function IntegrationsPage() {
             {configured(config.google.refreshTokenConfigured)}
           </IntegrationRow>
 
-          <div className="space-y-2">
-            <div className="text-sm font-medium">{t('requestedScopes')}</div>
+          <ConfigurationFallback checkId="google-oauth">
+            <div className="space-y-2">
+              <div className="text-sm font-medium">{t('requestedScopes')}</div>
 
-            {config.google.requestedScopes.map((scope) => (
-              <code
-                key={scope}
-                className="block break-all text-xs text-muted-foreground"
-              >
-                {scope}
-              </code>
-            ))}
-          </div>
+              {config.google.requestedScopes.map((scope) => (
+                <code
+                  key={scope}
+                  className="block break-all text-xs text-muted-foreground"
+                >
+                  {scope}
+                </code>
+              ))}
+            </div>
+          </ConfigurationFallback>
 
           <GoogleOAuthDetails />
         </HealthCheckSection>
@@ -206,19 +210,21 @@ export default async function IntegrationsPage() {
             {config.drive.local ? t('localStorage') : t('googleDrive')}
           </IntegrationRow>
 
-          <IntegrationRow
-            label={t('candidatesFolder')}
-            description="CANDIDATES_DIR_ID"
-          >
-            {driveLink(config.drive.candidatesFolderId, 'folder')}
-          </IntegrationRow>
+          <ConfigurationFallback checkId="google-drive">
+            <IntegrationRow
+              label={t('candidatesFolder')}
+              description="CANDIDATES_DIR_ID"
+            >
+              {driveLink(config.drive.candidatesFolderId, 'folder')}
+            </IntegrationRow>
 
-          <IntegrationRow
-            label={t('interviewReportsFolder')}
-            description="INTERVIEW_REPORTS_FOLDER_ID"
-          >
-            {driveLink(config.drive.interviewReportsFolderId, 'folder')}
-          </IntegrationRow>
+            <IntegrationRow
+              label={t('interviewReportsFolder')}
+              description="INTERVIEW_REPORTS_FOLDER_ID"
+            >
+              {driveLink(config.drive.interviewReportsFolderId, 'folder')}
+            </IntegrationRow>
+          </ConfigurationFallback>
 
           <IntegrationRow
             label={t('sharingGroup')}
@@ -240,26 +246,28 @@ export default async function IntegrationsPage() {
           checkId="google-docs"
           initialStatus={docsStatus}
         >
-          <IntegrationRow
-            label={t('applicationReceiptTemplate')}
-            description="STAGE_A_TEMPLATE_ID"
-          >
-            {driveLink(config.templates.applicationReceiptId, 'document')}
-          </IntegrationRow>
+          <ConfigurationFallback checkId="google-docs">
+            <IntegrationRow
+              label={t('applicationReceiptTemplate')}
+              description="STAGE_A_TEMPLATE_ID"
+            >
+              {driveLink(config.templates.applicationReceiptId, 'document')}
+            </IntegrationRow>
 
-          <IntegrationRow
-            label={t('interviewBookingTemplate')}
-            description="STAGE_B_TEMPLATE_ID"
-          >
-            {driveLink(config.templates.interviewBookingId, 'document')}
-          </IntegrationRow>
+            <IntegrationRow
+              label={t('interviewBookingTemplate')}
+              description="STAGE_B_TEMPLATE_ID"
+            >
+              {driveLink(config.templates.interviewBookingId, 'document')}
+            </IntegrationRow>
 
-          <IntegrationRow
-            label={t('interviewReportTemplate')}
-            description="INTERVIEW_REPORT_TEMPLATE_ID"
-          >
-            {driveLink(config.templates.interviewReportId, 'document')}
-          </IntegrationRow>
+            <IntegrationRow
+              label={t('interviewReportTemplate')}
+              description="INTERVIEW_REPORT_TEMPLATE_ID"
+            >
+              {driveLink(config.templates.interviewReportId, 'document')}
+            </IntegrationRow>
+          </ConfigurationFallback>
 
           <GoogleDocsDetails />
 
@@ -336,35 +344,39 @@ export default async function IntegrationsPage() {
           </IntegrationRow>
         </HealthCheckSection>
 
-        <IntegrationSection
+        <HealthCheckSection
           title={t('telegram')}
           icon={<MessageCircle className="size-5" />}
-          status={telegramStatus}
-          statusLabel={statusLabels[telegramStatus]}
+          checkId="telegram"
+          initialStatus={telegramStatus}
         >
-          <IntegrationRow label={t('telegramBot')}>
-            {configured(config.telegram.botConfigured)}
-          </IntegrationRow>
+          <ConfigurationFallback checkId="telegram">
+            <IntegrationRow label={t('telegramBot')}>
+              {configured(config.telegram.botConfigured)}
+            </IntegrationRow>
 
-          <IntegrationRow label={t('hrChannel')} description="NOTIFY_TG_HR">
-            {optionalValue(config.telegram.hrChatId)}
-          </IntegrationRow>
+            <IntegrationRow label={t('hrChannel')} description="NOTIFY_TG_HR">
+              {optionalValue(config.telegram.hrChatId)}
+            </IntegrationRow>
 
-          <IntegrationRow label={t('itChannel')} description="NOTIFY_TG_IT">
-            {optionalValue(config.telegram.itChatId)}
-          </IntegrationRow>
+            <IntegrationRow label={t('itChannel')} description="NOTIFY_TG_IT">
+              {optionalValue(config.telegram.itChatId)}
+            </IntegrationRow>
 
-          <IntegrationRow
-            label={t('verboseChannel')}
-            description="NOTIFY_TG_VERBOSE"
-          >
-            {optionalValue(config.telegram.verboseChatId)}
-          </IntegrationRow>
+            <IntegrationRow
+              label={t('verboseChannel')}
+              description="NOTIFY_TG_VERBOSE"
+            >
+              {optionalValue(config.telegram.verboseChatId)}
+            </IntegrationRow>
+          </ConfigurationFallback>
 
-          <IntegrationRow label={t('remoteVerification')}>
-            {indicator(config.automation.dryRun ? 'simulated' : 'unknown')}
+          <TelegramDetails />
+
+          <IntegrationRow label={t('telegramActualSend')}>
+            {indicator('unknown')}
           </IntegrationRow>
-        </IntegrationSection>
+        </HealthCheckSection>
 
         <HealthCheckSection
           title={t('database')}

@@ -6,10 +6,8 @@ import { LoaderCircle } from 'lucide-react';
 import type { HealthCheckId } from '@/lib/health/types';
 import {
   IntegrationSection,
-  IntegrationStatusIndicator,
   type IntegrationStatus,
 } from './IntegrationSection';
-import { IntegrationRow } from './IntegrationRow';
 import { useHealthChecks } from './HealthCheckProvider';
 
 export function HealthCheckSection({
@@ -46,26 +44,38 @@ export function HealthCheckSection({
     database_connected: t('checkDatabaseConnected'),
     database_connection_failed: t('checkDatabaseConnectionFailed'),
     unexpected_error: t('checkUnexpectedError'),
-    gmail_scope_unverified: t('checkGmailScopeUnverified'),
-    gmail_scope_missing: t('checkGmailScopeMissing'),
-    gmail_send_scope_verified: t('checkGmailSendScopeVerified'),
-    calendar_access_verified: t('checkCalendarAccessVerified'),
-    calendar_write_access_unavailable: t('checkCalendarWriteAccessUnavailable'),
-    calendar_access_failed: t('checkCalendarAccessFailed'),
-    docs_templates_verified: t('checkDocsTemplatesVerified'),
-    docs_templates_incomplete: t('checkDocsTemplatesIncomplete'),
-    drive_local_storage: t('checkDriveLocalStorage'),
-    google_oauth_dependency_unavailable: t(
-      'checkGoogleOAuthDependencyUnavailable'
-    ),
-    drive_resources_verified: t('checkDriveResourcesVerified'),
-    drive_resources_incomplete: t('checkDriveResourcesIncomplete'),
+
     google_credentials_missing: t('checkGoogleCredentialsMissing'),
     google_refresh_failed: t('checkGoogleRefreshFailed'),
     google_access_token_failed: t('checkGoogleAccessTokenFailed'),
     google_scopes_missing: t('checkGoogleScopesMissing'),
     google_oauth_verified: t('checkGoogleOAuthVerified'),
     google_token_inspection_failed: t('checkGoogleTokenInspectionFailed'),
+    google_oauth_dependency_unavailable: t(
+      'checkGoogleOAuthDependencyUnavailable'
+    ),
+
+    drive_local_storage: t('checkDriveLocalStorage'),
+    drive_resources_verified: t('checkDriveResourcesVerified'),
+    drive_resources_incomplete: t('checkDriveResourcesIncomplete'),
+
+    docs_templates_verified: t('checkDocsTemplatesVerified'),
+    docs_templates_incomplete: t('checkDocsTemplatesIncomplete'),
+
+    calendar_access_verified: t('checkCalendarAccessVerified'),
+    calendar_write_access_unavailable: t('checkCalendarWriteAccessUnavailable'),
+    calendar_access_failed: t('checkCalendarAccessFailed'),
+
+    gmail_scope_unverified: t('checkGmailScopeUnverified'),
+    gmail_scope_missing: t('checkGmailScopeMissing'),
+    gmail_send_scope_verified: t('checkGmailSendScopeVerified'),
+
+    telegram_token_missing: t('checkTelegramTokenMissing'),
+    telegram_bot_access_failed: t('checkTelegramBotAccessFailed'),
+    telegram_verified: t('checkTelegramVerified'),
+    telegram_configuration_incomplete: t(
+      'checkTelegramConfigurationIncomplete'
+    ),
   };
 
   const status: IntegrationStatus =
@@ -76,8 +86,6 @@ export function HealthCheckSection({
           ? 'unknown'
           : result.status
         : initialStatus;
-
-  const verificationStatus = result || requestFailed ? status : 'unknown';
 
   return (
     <IntegrationSection
@@ -94,44 +102,42 @@ export function HealthCheckSection({
     >
       {children}
 
-      <IntegrationRow label={t('remoteVerification')}>
+      <div className="space-y-2 border-t pt-3" aria-live="polite">
         {checking ? (
-          <span className="flex items-center gap-2 text-muted-foreground">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
             {t('checking')}
-          </span>
+          </div>
+        ) : result ? (
+          <>
+            {(result.status !== 'healthy' || checkId === 'gmail') && (
+              <p className="text-xs text-muted-foreground">
+                {resultMessages[result.code] ?? t('checkUnexpectedError')}
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+              <span>
+                {t('lastChecked')}:{' '}
+                {format.dateTime(new Date(result.checkedAt), {
+                  dateStyle: 'medium',
+                  timeStyle: 'medium',
+                })}
+              </span>
+
+              <span className="tabular-nums">
+                {t('durationMilliseconds', {
+                  duration: result.durationMs,
+                })}
+              </span>
+            </div>
+          </>
         ) : (
-          <IntegrationStatusIndicator
-            status={verificationStatus}
-            label={
-              result?.status === 'skipped'
-                ? t('statusSkipped')
-                : statusLabels[verificationStatus]
-            }
-          />
-        )}
-      </IntegrationRow>
-
-      {result && (
-        <>
-          <IntegrationRow label={t('responseTime')}>
-            {t('durationMilliseconds', {
-              duration: result.durationMs,
-            })}
-          </IntegrationRow>
-
-          <IntegrationRow label={t('lastChecked')}>
-            {format.dateTime(new Date(result.checkedAt), {
-              dateStyle: 'medium',
-              timeStyle: 'medium',
-            })}
-          </IntegrationRow>
-
-          <p className="text-sm text-muted-foreground">
-            {resultMessages[result.code] ?? t('checkUnexpectedError')}
+          <p className="text-xs text-muted-foreground">
+            {requestFailed ? t('checkRequestFailed') : t('statusUnknown')}
           </p>
-        </>
-      )}
+        )}
+      </div>
     </IntegrationSection>
   );
 }

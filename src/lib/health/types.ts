@@ -4,7 +4,8 @@ export type HealthCheckId =
   | 'google-drive'
   | 'google-docs'
   | 'google-calendar'
-  | 'gmail';
+  | 'gmail'
+  | 'telegram';
 
 export type DriveResourceCheck = {
   key: 'candidates' | 'interview-reports';
@@ -37,6 +38,26 @@ export type CalendarResourceCheck = {
   canWrite: boolean | null;
 };
 
+export type TelegramChatCheck = {
+  channel: 'hr' | 'it' | 'verbose';
+  configuredId: string | null;
+  resolvedId?: string;
+  title?: string;
+  chatType?: string;
+  memberStatus?: string;
+  canSendMessages?: boolean | null;
+  status: HealthCheckStatus;
+  code: string;
+};
+
+export type TelegramResourceCheck = {
+  botUsername?: string;
+  botName?: string;
+  chats: TelegramChatCheck[];
+  overlappingChannels: boolean;
+  verboseOverlapsOperational: boolean;
+};
+
 export type HealthCheckLevel = 'passive' | 'active';
 
 export type HealthCheckStatus =
@@ -60,5 +81,6 @@ export type HealthCheckResult = {
     driveResources?: DriveResourceCheck[];
     documentTemplates?: DocumentTemplateCheck[];
     calendar?: CalendarResourceCheck;
+    telegram?: TelegramResourceCheck;
   };
 };

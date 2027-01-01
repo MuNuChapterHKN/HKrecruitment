@@ -9,7 +9,7 @@ import {
   Folder,
 } from 'lucide-react';
 import { useHealthChecks } from './HealthCheckProvider';
-import { IntegrationStatusIndicator } from './IntegrationSection';
+import { IntegrationResource } from './IntegrationResource';
 
 function PermissionIndicator({ value }: { value: boolean | null }) {
   const t = useTranslations('Admin');
@@ -72,20 +72,13 @@ export function GoogleDriveDetails() {
         const capabilities = resource.capabilities;
 
         return (
-          <div key={resource.key} className="space-y-3 rounded-md border p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-medium">
-                {resourceLabels[resource.key]}
-              </span>
-
-              <IntegrationStatusIndicator
-                status={
-                  resource.status === 'skipped' ? 'unknown' : resource.status
-                }
-                label={statusLabels[resource.status]}
-              />
-            </div>
-
+          <IntegrationResource
+            key={resource.key}
+            title={resourceLabels[resource.key]}
+            description={resource.name ?? resource.id ?? undefined}
+            status={resource.status === 'skipped' ? 'unknown' : resource.status}
+            statusLabel={statusLabels[resource.status]}
+          >
             {resource.id && resource.name && (
               <a
                 href={`https://drive.google.com/drive/folders/${encodeURIComponent(resource.id)}`}
@@ -125,7 +118,7 @@ export function GoogleDriveDetails() {
             <p className="text-xs text-muted-foreground">
               {resultMessages[resource.code] ?? t('checkUnexpectedError')}
             </p>
-          </div>
+          </IntegrationResource>
         );
       })}
     </div>
