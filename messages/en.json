@@ -813,6 +813,20 @@
     "inngestServeOrigin": "Serve origin",
     "remoteVerification": "Remote verification",
     "statusEnabled": "Enabled",
-    "configurationNotice": "Configuration is displayed below. Remote availability and permissions have not yet been verified."
+    "configurationNotice": "Configuration is displayed below. Remote availability and permissions have not yet been verified.",
+    "runCheck": "Run check",
+    "checking": "Checking...",
+    "lastChecked": "Last checked",
+    "responseTime": "Response time",
+    "durationMilliseconds": "{duration} ms",
+    "statusSkipped": "Skipped",
+    "passiveCheck": "Passive diagnostic",
+    "checkDatabaseConnected": "Database connection verified successfully.",
+    "checkDatabaseConnectionFailed": "Unable to verify the database connection.",
+    "checkUnexpectedError": "An unexpected diagnostic error occurred.",
+    "checkRequestFailed": "Unable to execute the diagnostic request.",
+    "systemHealth": "System health",
+    "checkAll": "Check all",
+    "passiveChecksDescription": "Verify available integrations without creating resources or sending notifications."
   }
 }

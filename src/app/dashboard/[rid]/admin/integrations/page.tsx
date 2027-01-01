@@ -18,6 +18,9 @@ import {
   type IntegrationStatus,
 } from './IntegrationSection';
 import { IntegrationRow } from './IntegrationRow';
+import { HealthCheckSection } from './HealthCheckSection';
+import { HealthCheckProvider } from './HealthCheckProvider';
+import { HealthCheckControls } from './HealthCheckControls';
 
 export default async function IntegrationsPage() {
   await requirePlatformAdmin();
@@ -127,256 +130,257 @@ export default async function IntegrationsPage() {
       );
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t('integrations')}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t('integrationsDescription')}
-        </p>
-      </div>
-
-      <div className="space-y-3 rounded-lg border bg-card p-4">
-        <IntegrationRow label={t('automationMode')}>
-          <span className="font-medium">
-            {modeLabels[config.automation.mode]}
-          </span>
-        </IntegrationRow>
-
-        <p className="text-xs text-muted-foreground">
-          {t('configurationNotice')}
-        </p>
-      </div>
-
-      <IntegrationSection
-        title={t('googleAuthentication')}
-        icon={<KeyRound className="size-5" />}
-        status={googleStatus}
-        statusLabel={statusLabels[googleStatus]}
-      >
-        <IntegrationRow label={t('oauthClientId')}>
-          {configured(config.google.clientIdConfigured)}
-        </IntegrationRow>
-
-        <IntegrationRow label={t('oauthClientSecret')}>
-          {configured(config.google.clientSecretConfigured)}
-        </IntegrationRow>
-
-        <IntegrationRow label={t('refreshToken')}>
-          {configured(config.google.refreshTokenConfigured)}
-        </IntegrationRow>
-
-        <div className="space-y-2">
-          <div className="text-sm font-medium">{t('requestedScopes')}</div>
-
-          {config.google.requestedScopes.map((scope) => (
-            <code
-              key={scope}
-              className="block break-all text-xs text-muted-foreground"
-            >
-              {scope}
-            </code>
-          ))}
+    <HealthCheckProvider>
+      <div className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-6">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {t('integrations')}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t('integrationsDescription')}
+          </p>
         </div>
 
-        <IntegrationRow label={t('remoteVerification')}>
-          {indicator('unknown')}
-        </IntegrationRow>
-      </IntegrationSection>
+        <div className="space-y-3 rounded-lg border bg-card p-4">
+          <IntegrationRow label={t('automationMode')}>
+            <span className="font-medium">
+              {modeLabels[config.automation.mode]}
+            </span>
+          </IntegrationRow>
 
-      <IntegrationSection
-        title={t('googleDrive')}
-        icon={<Folder className="size-5" />}
-        status={driveStatus}
-        statusLabel={statusLabels[driveStatus]}
-      >
-        <IntegrationRow label={t('storageBackend')}>
-          {config.drive.local ? t('localStorage') : t('googleDrive')}
-        </IntegrationRow>
+          <p className="text-xs text-muted-foreground">
+            {t('configurationNotice')}
+          </p>
+        </div>
 
-        <IntegrationRow
-          label={t('candidatesFolder')}
-          description="CANDIDATES_DIR_ID"
+        <HealthCheckControls />
+
+        <IntegrationSection
+          title={t('googleAuthentication')}
+          icon={<KeyRound className="size-5" />}
+          status={googleStatus}
+          statusLabel={statusLabels[googleStatus]}
         >
-          {driveLink(config.drive.candidatesFolderId, 'folder')}
-        </IntegrationRow>
+          <IntegrationRow label={t('oauthClientId')}>
+            {configured(config.google.clientIdConfigured)}
+          </IntegrationRow>
 
-        <IntegrationRow
-          label={t('interviewReportsFolder')}
-          description="INTERVIEW_REPORTS_FOLDER_ID"
+          <IntegrationRow label={t('oauthClientSecret')}>
+            {configured(config.google.clientSecretConfigured)}
+          </IntegrationRow>
+
+          <IntegrationRow label={t('refreshToken')}>
+            {configured(config.google.refreshTokenConfigured)}
+          </IntegrationRow>
+
+          <div className="space-y-2">
+            <div className="text-sm font-medium">{t('requestedScopes')}</div>
+
+            {config.google.requestedScopes.map((scope) => (
+              <code
+                key={scope}
+                className="block break-all text-xs text-muted-foreground"
+              >
+                {scope}
+              </code>
+            ))}
+          </div>
+
+          <IntegrationRow label={t('remoteVerification')}>
+            {indicator('unknown')}
+          </IntegrationRow>
+        </IntegrationSection>
+
+        <IntegrationSection
+          title={t('googleDrive')}
+          icon={<Folder className="size-5" />}
+          status={driveStatus}
+          statusLabel={statusLabels[driveStatus]}
         >
-          {driveLink(config.drive.interviewReportsFolderId, 'folder')}
-        </IntegrationRow>
+          <IntegrationRow label={t('storageBackend')}>
+            {config.drive.local ? t('localStorage') : t('googleDrive')}
+          </IntegrationRow>
 
-        <IntegrationRow
-          label={t('sharingGroup')}
-          description="GOOGLE_DRIVE_SHARE_GROUP"
+          <IntegrationRow
+            label={t('candidatesFolder')}
+            description="CANDIDATES_DIR_ID"
+          >
+            {driveLink(config.drive.candidatesFolderId, 'folder')}
+          </IntegrationRow>
+
+          <IntegrationRow
+            label={t('interviewReportsFolder')}
+            description="INTERVIEW_REPORTS_FOLDER_ID"
+          >
+            {driveLink(config.drive.interviewReportsFolderId, 'folder')}
+          </IntegrationRow>
+
+          <IntegrationRow
+            label={t('sharingGroup')}
+            description="GOOGLE_DRIVE_SHARE_GROUP"
+          >
+            {optionalValue(config.drive.sharingGroup)}
+          </IntegrationRow>
+
+          <IntegrationRow label={t('remoteVerification')}>
+            {indicator(config.drive.local ? 'simulated' : 'unknown')}
+          </IntegrationRow>
+        </IntegrationSection>
+
+        <IntegrationSection
+          title={t('googleDocs')}
+          icon={<FileText className="size-5" />}
+          status={docsStatus}
+          statusLabel={statusLabels[docsStatus]}
         >
-          {optionalValue(config.drive.sharingGroup)}
-        </IntegrationRow>
+          <IntegrationRow
+            label={t('applicationReceiptTemplate')}
+            description="STAGE_A_TEMPLATE_ID"
+          >
+            {driveLink(config.templates.applicationReceiptId, 'document')}
+          </IntegrationRow>
 
-        <IntegrationRow label={t('remoteVerification')}>
-          {indicator(config.drive.local ? 'simulated' : 'unknown')}
-        </IntegrationRow>
-      </IntegrationSection>
+          <IntegrationRow
+            label={t('interviewBookingTemplate')}
+            description="STAGE_B_TEMPLATE_ID"
+          >
+            {driveLink(config.templates.interviewBookingId, 'document')}
+          </IntegrationRow>
 
-      <IntegrationSection
-        title={t('googleDocs')}
-        icon={<FileText className="size-5" />}
-        status={docsStatus}
-        statusLabel={statusLabels[docsStatus]}
-      >
-        <IntegrationRow
-          label={t('applicationReceiptTemplate')}
-          description="STAGE_A_TEMPLATE_ID"
+          <IntegrationRow
+            label={t('interviewReportTemplate')}
+            description="INTERVIEW_REPORT_TEMPLATE_ID"
+          >
+            {driveLink(config.templates.interviewReportId, 'document')}
+          </IntegrationRow>
+
+          <IntegrationRow label={t('remoteVerification')}>
+            {indicator(config.automation.dryRun ? 'simulated' : 'unknown')}
+          </IntegrationRow>
+        </IntegrationSection>
+
+        <IntegrationSection
+          title={t('googleCalendar')}
+          icon={<CalendarDays className="size-5" />}
+          status={calendarStatus}
+          statusLabel={statusLabels[calendarStatus]}
         >
-          {driveLink(config.templates.applicationReceiptId, 'document')}
-        </IntegrationRow>
+          <IntegrationRow
+            label={t('calendar')}
+            description="GOOGLE_CALENDAR_ID"
+          >
+            {optionalValue(config.calendar.calendarId)}
+          </IntegrationRow>
 
-        <IntegrationRow
-          label={t('interviewBookingTemplate')}
-          description="STAGE_B_TEMPLATE_ID"
+          <IntegrationRow label={t('calendarInvitations')}>
+            {enabled(config.calendar.invitationsEnabled)}
+          </IntegrationRow>
+
+          <IntegrationRow label={t('remoteVerification')}>
+            {indicator(config.automation.dryRun ? 'simulated' : 'unknown')}
+          </IntegrationRow>
+        </IntegrationSection>
+
+        <IntegrationSection
+          title={t('gmail')}
+          icon={<Mail className="size-5" />}
+          status={gmailStatus}
+          statusLabel={statusLabels[gmailStatus]}
         >
-          {driveLink(config.templates.interviewBookingId, 'document')}
-        </IntegrationRow>
+          <IntegrationRow label={t('applicantEmails')}>
+            {enabled(config.email.deliveryEnabled)}
+          </IntegrationRow>
 
-        <IntegrationRow
-          label={t('interviewReportTemplate')}
-          description="INTERVIEW_REPORT_TEMPLATE_ID"
+          <IntegrationRow
+            label={t('emailRedirect')}
+            description="EMAIL_REDIRECT_TO"
+          >
+            {optionalValue(config.email.redirectTo)}
+          </IntegrationRow>
+
+          <IntegrationRow
+            label={t('emailReplyTo')}
+            description="AUTOMATION_REPLY_TO"
+          >
+            {optionalValue(config.email.replyTo)}
+          </IntegrationRow>
+
+          <IntegrationRow
+            label={t('stageBEmail')}
+            description="STAGE_B_EMAIL_ENABLED"
+          >
+            {enabled(config.email.stageBEnabled)}
+          </IntegrationRow>
+
+          <IntegrationRow label={t('remoteVerification')}>
+            {indicator('unknown')}
+          </IntegrationRow>
+        </IntegrationSection>
+
+        <IntegrationSection
+          title={t('telegram')}
+          icon={<MessageCircle className="size-5" />}
+          status={telegramStatus}
+          statusLabel={statusLabels[telegramStatus]}
         >
-          {driveLink(config.templates.interviewReportId, 'document')}
-        </IntegrationRow>
+          <IntegrationRow label={t('telegramBot')}>
+            {configured(config.telegram.botConfigured)}
+          </IntegrationRow>
 
-        <IntegrationRow label={t('remoteVerification')}>
-          {indicator(config.automation.dryRun ? 'simulated' : 'unknown')}
-        </IntegrationRow>
-      </IntegrationSection>
+          <IntegrationRow label={t('hrChannel')} description="NOTIFY_TG_HR">
+            {optionalValue(config.telegram.hrChatId)}
+          </IntegrationRow>
 
-      <IntegrationSection
-        title={t('googleCalendar')}
-        icon={<CalendarDays className="size-5" />}
-        status={calendarStatus}
-        statusLabel={statusLabels[calendarStatus]}
-      >
-        <IntegrationRow label={t('calendar')} description="GOOGLE_CALENDAR_ID">
-          {optionalValue(config.calendar.calendarId)}
-        </IntegrationRow>
+          <IntegrationRow label={t('itChannel')} description="NOTIFY_TG_IT">
+            {optionalValue(config.telegram.itChatId)}
+          </IntegrationRow>
 
-        <IntegrationRow label={t('calendarInvitations')}>
-          {enabled(config.calendar.invitationsEnabled)}
-        </IntegrationRow>
+          <IntegrationRow
+            label={t('verboseChannel')}
+            description="NOTIFY_TG_VERBOSE"
+          >
+            {optionalValue(config.telegram.verboseChatId)}
+          </IntegrationRow>
 
-        <IntegrationRow label={t('remoteVerification')}>
-          {indicator(config.automation.dryRun ? 'simulated' : 'unknown')}
-        </IntegrationRow>
-      </IntegrationSection>
+          <IntegrationRow label={t('remoteVerification')}>
+            {indicator(config.automation.dryRun ? 'simulated' : 'unknown')}
+          </IntegrationRow>
+        </IntegrationSection>
 
-      <IntegrationSection
-        title={t('gmail')}
-        icon={<Mail className="size-5" />}
-        status={gmailStatus}
-        statusLabel={statusLabels[gmailStatus]}
-      >
-        <IntegrationRow label={t('applicantEmails')}>
-          {enabled(config.email.deliveryEnabled)}
-        </IntegrationRow>
-
-        <IntegrationRow
-          label={t('emailRedirect')}
-          description="EMAIL_REDIRECT_TO"
+        <HealthCheckSection
+          title={t('database')}
+          icon={<Database className="size-5" />}
+          initialStatus={configurationStatus(config.database.configured)}
+          checkId="database"
         >
-          {optionalValue(config.email.redirectTo)}
-        </IntegrationRow>
+          <IntegrationRow label={t('databaseConnection')}>
+            {configured(config.database.configured)}
+          </IntegrationRow>
+        </HealthCheckSection>
 
-        <IntegrationRow
-          label={t('emailReplyTo')}
-          description="AUTOMATION_REPLY_TO"
+        <IntegrationSection
+          title={t('inngest')}
+          icon={<Workflow className="size-5" />}
+          status="unknown"
+          statusLabel={statusLabels.unknown}
         >
-          {optionalValue(config.email.replyTo)}
-        </IntegrationRow>
+          <IntegrationRow label={t('inngestEventKey')}>
+            {configured(config.inngest.eventKeyConfigured)}
+          </IntegrationRow>
 
-        <IntegrationRow
-          label={t('stageBEmail')}
-          description="STAGE_B_EMAIL_ENABLED"
-        >
-          {enabled(config.email.stageBEnabled)}
-        </IntegrationRow>
+          <IntegrationRow label={t('inngestSigningKey')}>
+            {configured(config.inngest.signingKeyConfigured)}
+          </IntegrationRow>
 
-        <IntegrationRow label={t('remoteVerification')}>
-          {indicator('unknown')}
-        </IntegrationRow>
-      </IntegrationSection>
+          <IntegrationRow label={t('inngestServeOrigin')}>
+            {configured(Boolean(config.inngest.serveOrigin))}
+          </IntegrationRow>
 
-      <IntegrationSection
-        title={t('telegram')}
-        icon={<MessageCircle className="size-5" />}
-        status={telegramStatus}
-        statusLabel={statusLabels[telegramStatus]}
-      >
-        <IntegrationRow label={t('telegramBot')}>
-          {configured(config.telegram.botConfigured)}
-        </IntegrationRow>
-
-        <IntegrationRow label={t('hrChannel')} description="NOTIFY_TG_HR">
-          {optionalValue(config.telegram.hrChatId)}
-        </IntegrationRow>
-
-        <IntegrationRow label={t('itChannel')} description="NOTIFY_TG_IT">
-          {optionalValue(config.telegram.itChatId)}
-        </IntegrationRow>
-
-        <IntegrationRow
-          label={t('verboseChannel')}
-          description="NOTIFY_TG_VERBOSE"
-        >
-          {optionalValue(config.telegram.verboseChatId)}
-        </IntegrationRow>
-
-        <IntegrationRow label={t('remoteVerification')}>
-          {indicator(config.automation.dryRun ? 'simulated' : 'unknown')}
-        </IntegrationRow>
-      </IntegrationSection>
-
-      <IntegrationSection
-        title={t('database')}
-        icon={<Database className="size-5" />}
-        status={configurationStatus(config.database.configured)}
-        statusLabel={
-          statusLabels[configurationStatus(config.database.configured)]
-        }
-      >
-        <IntegrationRow label={t('databaseConnection')}>
-          {configured(config.database.configured)}
-        </IntegrationRow>
-
-        <IntegrationRow label={t('remoteVerification')}>
-          {indicator('unknown')}
-        </IntegrationRow>
-      </IntegrationSection>
-
-      <IntegrationSection
-        title={t('inngest')}
-        icon={<Workflow className="size-5" />}
-        status="unknown"
-        statusLabel={statusLabels.unknown}
-      >
-        <IntegrationRow label={t('inngestEventKey')}>
-          {configured(config.inngest.eventKeyConfigured)}
-        </IntegrationRow>
-
-        <IntegrationRow label={t('inngestSigningKey')}>
-          {configured(config.inngest.signingKeyConfigured)}
-        </IntegrationRow>
-
-        <IntegrationRow label={t('inngestServeOrigin')}>
-          {configured(Boolean(config.inngest.serveOrigin))}
-        </IntegrationRow>
-
-        <IntegrationRow label={t('remoteVerification')}>
-          {indicator('unknown')}
-        </IntegrationRow>
-      </IntegrationSection>
-    </div>
+          <IntegrationRow label={t('remoteVerification')}>
+            {indicator('unknown')}
+          </IntegrationRow>
+        </IntegrationSection>
+      </div>
+    </HealthCheckProvider>
   );
 }
