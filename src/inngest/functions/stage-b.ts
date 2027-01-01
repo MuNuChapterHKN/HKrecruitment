@@ -80,14 +80,14 @@ export const stageBInterviewBookingEmail = inngest.createFunction(
       });
     });
 
-    const emailSent = await step.run(
+    const emailDelivery = await step.run(
       'send-interview-booking-email',
       async () => {
         if (!isStageBEmailEnabled()) {
-          return false;
+          return 'disabled' as const;
         }
 
-        await sendLoggedEmail({
+        const email = await sendLoggedEmail({
           type: 'interview_booking',
           to: context.applicant.email,
           applicantId: context.applicant.id,
@@ -98,9 +98,19 @@ export const stageBInterviewBookingEmail = inngest.createFunction(
           html,
         });
 
-        return true;
+        if (email.providerMessageId === 'dry-run') {
+          return 'simulated' as const;
+        }
+
+        return email.providerMessageId
+          ? ('sent' as const)
+          : ('unknown' as const);
       }
     );
+
+    // Preserve compatibility with previously memoized boolean results.
+    const delivery = emailDelivery as string | boolean;
+    const emailSent = delivery === true || delivery === 'sent';
 
     await step.run('notify-hr-and-log', async () => {
       const candidate = `${context.applicant.name} ${context.applicant.surname}`;
@@ -109,7 +119,7 @@ export const stageBInterviewBookingEmail = inngest.createFunction(
         channel: 'hr',
         text: emailSent
           ? `Interview booking email sent to ${candidate}.`
-          : `Interview booking email NOT sent (disabled) for ${candidate}: ${interviewBookingUrl}`,
+          : `Interview booking email NOT sent (${delivery === false ? 'disabled' : delivery}) for ${candidate}: ${interviewBookingUrl}`,
       });
 
       await notifyTelegram({

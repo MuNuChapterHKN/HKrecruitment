@@ -133,7 +133,7 @@ describe('stageBInterviewBookingEmail', () => {
     status: 'sent',
     attempts: 1,
     lastError: null,
-    providerMessageId: 'dry-run',
+    providerMessageId: 'gmail-test-message-id',
     applicantId: mockContext.applicant.id,
     stageStatusId: mockContext.stageStatus.id,
     sentAt: new Date('2026-11-01T10:05:00.000Z'),

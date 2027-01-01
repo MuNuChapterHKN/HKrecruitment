@@ -5,6 +5,7 @@ import { db, schema } from '@/db';
 import type { EmailLog, EmailType } from '@/db/types';
 import { notifyTelegram } from '@/lib/automation/notifications';
 import { service } from '@/lib/google/service';
+import { getAutomationPolicy } from './config';
 
 function encodeSubject(subject: string): string {
   return `=?UTF-8?B?${Buffer.from(subject, 'utf8').toString('base64')}?=`;
@@ -52,7 +53,7 @@ async function deliverEmail(params: {
   const to = process.env.EMAIL_REDIRECT_TO || params.to;
   const replyTo = params.replyTo ?? process.env.AUTOMATION_REPLY_TO;
 
-  if (process.env.AUTOMATION_DRY_RUN === '1') {
+  if (!getAutomationPolicy().allowApplicantEmails) {
     console.log(
       `[DRY RUN][email] to=${to} replyTo=${replyTo ?? ''} subject=${params.subject}`
     );

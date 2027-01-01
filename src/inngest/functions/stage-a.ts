@@ -45,18 +45,27 @@ export const stageAApplicationReceipt = inngest.createFunction(
       });
     });
 
-    await step.run('send-application-receipt-email', async () => {
-      await sendLoggedEmail({
-        type: 'application_receipt',
-        to: context.applicant.email,
-        applicantId: context.applicant.id,
-        stageStatusId: context.stageStatus.id,
-        subject:
-          process.env.STAGE_A_EMAIL_SUBJECT ||
-          'HKN Mu Nu Chapter - Application received',
-        html,
-      });
-    });
+    const emailDelivery = await step.run(
+      'send-application-receipt-email',
+      async () => {
+        const email = await sendLoggedEmail({
+          type: 'application_receipt',
+          to: context.applicant.email,
+          applicantId: context.applicant.id,
+          stageStatusId: context.stageStatus.id,
+          subject:
+            process.env.STAGE_A_EMAIL_SUBJECT ||
+            'HKN Mu Nu Chapter - Application received',
+          html,
+        });
+
+        if (email.providerMessageId === 'dry-run') {
+          return 'simulated';
+        }
+
+        return email.providerMessageId ? 'sent' : 'unknown';
+      }
+    );
 
     await step.run('notify-hr-and-log', async () => {
       const candidate = `${context.applicant.name} ${context.applicant.surname}`;
@@ -68,7 +77,7 @@ export const stageAApplicationReceipt = inngest.createFunction(
 
       await notifyTelegram({
         channel: 'verbose',
-        text: `[Stage A] Application receipt email sent to ${candidate}.`,
+        text: `[Stage A] Application receipt email for ${candidate}: ${emailDelivery ?? 'unknown'}.`,
       });
     });
 

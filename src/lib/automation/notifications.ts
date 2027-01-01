@@ -1,4 +1,6 @@
-﻿export type TelegramNotificationChannel = 'hr' | 'it' | 'verbose' | 'log';
+﻿import { getAutomationPolicy } from './config';
+
+export type TelegramNotificationChannel = 'hr' | 'it' | 'verbose' | 'log';
 
 function getChatId(channel: TelegramNotificationChannel): string | undefined {
   switch (channel) {
@@ -16,8 +18,17 @@ export async function notifyTelegram(params: {
   channel: TelegramNotificationChannel;
   text: string;
 }): Promise<void> {
-  if (process.env.AUTOMATION_DRY_RUN === '1') {
-    console.log(`[DRY RUN][telegram:${params.channel}] ${params.text}`);
+  const policy = getAutomationPolicy();
+  const isVerbose = params.channel === 'verbose' || params.channel === 'log';
+
+  const allowed = isVerbose
+    ? policy.allowVerboseNotifications
+    : policy.allowOperationalNotifications;
+
+  if (!allowed) {
+    console.log(
+      `[${policy.mode}][telegram:${params.channel}] Notification suppressed`
+    );
     return;
   }
 
