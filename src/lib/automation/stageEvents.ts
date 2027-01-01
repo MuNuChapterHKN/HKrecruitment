@@ -1,4 +1,4 @@
-﻿import type { StageStatus } from '@/db/types';
+import type { StageStatus } from '@/db/types';
 import { inngest } from '@/inngest/client';
 import {
   isAutomatedStage,

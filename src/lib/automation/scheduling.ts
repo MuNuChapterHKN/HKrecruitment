@@ -1,4 +1,4 @@
-﻿import { DateTime } from 'luxon';
+import { DateTime } from 'luxon';
 
 export const ROME_TIMEZONE = 'Europe/Rome';
 export const DEFAULT_STAGE_DELAY_HOURS = 0;

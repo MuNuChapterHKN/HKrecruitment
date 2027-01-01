@@ -1,4 +1,4 @@
-﻿export type TelegramNotificationChannel = 'hr' | 'it' | 'verbose' | 'log';
+export type TelegramNotificationChannel = 'hr' | 'it' | 'verbose' | 'log';
 
 function getChatId(channel: TelegramNotificationChannel): string | undefined {
   switch (channel) {

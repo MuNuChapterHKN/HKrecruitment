@@ -1,4 +1,4 @@
-﻿import type { ApplicationStage } from '@/db/types';
+import type { ApplicationStage } from '@/db/types';
 
 export const STAGE_CHANGED_EVENT = 'recruitment/stage.changed';
 export const STAGE_CANCELLED_EVENT = 'recruitment/stage.cancelled';

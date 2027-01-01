@@ -1,4 +1,4 @@
-﻿import { google } from 'googleapis';
+import { google } from 'googleapis';
 import { nanoid } from 'nanoid';
 import { DateTime } from 'luxon';
 import type { Applicant, Interview } from '@/db/types';

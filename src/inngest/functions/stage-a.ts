@@ -1,4 +1,4 @@
-﻿import { inngest } from '@/inngest/client';
+import { inngest } from '@/inngest/client';
 import { STAGE_CHANGED_EVENT } from '@/inngest/events';
 import { notifyEmailFailure, sendLoggedEmail } from '@/lib/automation/email';
 import { renderGoogleDocTemplate } from '@/lib/automation/emailTemplates';

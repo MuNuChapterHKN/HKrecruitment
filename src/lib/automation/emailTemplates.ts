@@ -1,4 +1,4 @@
-﻿import { google } from 'googleapis';
+import { google } from 'googleapis';
 import * as nunjucks from 'nunjucks';
 import { service } from '@/lib/google/service';
 
