@@ -14,9 +14,9 @@
     "start": "next start",
     "lint": "eslint src scripts",
     "typecheck": "next typegen && tsc --noEmit",
-    "pretty": "prettier --check \"src/**/*\" \"scripts/**/*.{ts,mjs,js}\" \"*.{ts,mjs,js}\" \"messages/**/*.json\"",
-    "check": "pnpm lint && pnpm typecheck && pnpm pretty",
-    "pretty:fix": "prettier --write \"src/**/*\" \"scripts/**/*.{ts,mjs,js}\" \"*.{ts,mjs,js}\" \"messages/**/*.json\"",
+    "pretty": "prettier --check .",
+    "check": "pnpm check:text && pnpm lint && pnpm typecheck && pnpm pretty",
+    "pretty:fix": "prettier --write .",
     "db:push": "drizzle-kit push",
     "db:gen": "drizzle-kit generate",
     "db:migrate": "node scripts/migrate.mjs",
@@ -27,14 +27,27 @@
     "i18n:scan": "node scripts/i18n-scan.mjs",
     "i18n:validate": "node scripts/i18n-scan.mjs --validate --strict",
     "check:push": "pnpm check && pnpm i18n:validate && pnpm test",
-    "check:full": "pnpm check:push && pnpm build"
+    "check:full": "pnpm check:push && pnpm build",
+    "check:text": "node scripts/text-quality.mjs --check"
   },
   "lint-staged": {
-    "*.{js,jsx,ts,tsx,mjs}": [
-      "prettier --write",
-      "eslint --fix"
+    "*.{js,jsx,ts,tsx,mjs,cjs}": [
+      "node scripts/text-quality.mjs --fix",
+      "eslint --fix",
+      "prettier --write"
     ],
-    "*.{json,css,md}": [
+    "*.{json,css,md,yml,yaml,html}": [
+      "node scripts/text-quality.mjs --fix",
+      "prettier --write"
+    ],
+    "*.sh": [
+      "node scripts/text-quality.mjs --fix"
+    ],
+    "{.editorconfig,.gitattributes,.gitignore,.dockerignore,.env.example,Dockerfile,pre-commit,pre-push}": [
+      "node scripts/text-quality.mjs --fix"
+    ],
+    ".prettierrc": [
+      "node scripts/text-quality.mjs --fix",
       "prettier --write"
     ]
   },

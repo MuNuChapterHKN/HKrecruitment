@@ -1,4 +1,4 @@
-﻿import { inngest } from '@/inngest/client';
+import { inngest } from '@/inngest/client';
 import { STAGE_CANCELLED_EVENT, STAGE_CHANGED_EVENT } from '@/inngest/events';
 import { notifyTelegram } from '@/lib/automation/notifications';
 import {

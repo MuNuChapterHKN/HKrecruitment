@@ -1,4 +1,4 @@
-﻿import { google } from 'googleapis';
+import { google } from 'googleapis';
 import { Result, ok, err, fromPromise } from 'neverthrow';
 
 export type GoogleAuth = InstanceType<typeof google.auth.OAuth2>;

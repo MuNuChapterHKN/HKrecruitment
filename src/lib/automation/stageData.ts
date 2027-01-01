@@ -1,4 +1,4 @@
-﻿import { db, schema } from '@/db';
+import { db, schema } from '@/db';
 import type { ApplicationStage, Applicant, StageStatus } from '@/db/types';
 import { and, eq, isNull } from 'drizzle-orm';
 
