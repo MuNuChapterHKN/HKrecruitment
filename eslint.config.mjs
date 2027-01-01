@@ -28,6 +28,18 @@ const eslintConfig = [
         {
           paths: [
             {
+              name: 'node:child_process',
+              importNames: ['exec', 'execSync'],
+              message:
+                'Use execFile, execFileSync or spawn without a shell for cross-platform compatibility.',
+            },
+            {
+              name: 'child_process',
+              importNames: ['exec', 'execSync'],
+              message:
+                'Use execFile, execFileSync or spawn without a shell for cross-platform compatibility.',
+            },
+            {
               name: 'next/font/google',
               message:
                 'Use local fonts instead. Remote font downloads make production builds unreliable.',
