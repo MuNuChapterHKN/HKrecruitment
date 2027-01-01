@@ -34,6 +34,7 @@ import {
   ChevronUp,
   Copy,
   GitCommitHorizontal,
+  Shield,
   Monitor,
   Moon,
   Sun,
@@ -143,6 +144,23 @@ export function DashboardSidebar({
             </SidebarGroupContent>
           </SidebarGroup>
         ))}
+        {isPlatformAdmin && (
+          <SidebarGroup>
+            <SidebarGroupLabel>{t('administrationGroup')}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <DashboardLink href="/admin/integrations">
+                      <Shield />
+                      <span>{t('systemIntegrations')}</span>
+                    </DashboardLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>
