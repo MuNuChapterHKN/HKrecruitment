@@ -1,4 +1,7 @@
-import type { ReactNode } from 'react';
+'use client';
+
+import { useEffect, useRef, type ReactNode } from 'react';
+import { useHealthChecks } from './HealthCheckProvider';
 import {
   ChevronDown,
   CircleCheck,
@@ -87,8 +90,20 @@ export function IntegrationSection({
   statusLabel: string;
   children: ReactNode;
 }) {
+  const { expansionCommand } = useHealthChecks();
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    if (expansionCommand && detailsRef.current) {
+      detailsRef.current.open = expansionCommand.open;
+    }
+  }, [expansionCommand]);
+
   return (
-    <details className="group rounded-lg border bg-card text-card-foreground">
+    <details
+      ref={detailsRef}
+      className="group rounded-lg border bg-card text-card-foreground"
+    >
       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 rounded-lg p-4 hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
         <span className="text-muted-foreground">{icon}</span>
 

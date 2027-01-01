@@ -8,6 +8,7 @@ import type {
 type CheckOutcome = {
   status: HealthCheckStatus;
   code: string;
+  details?: HealthCheckResult['details'];
 };
 
 export async function runHealthCheck(

@@ -17,6 +17,8 @@ type HealthCheckContextValue = {
   completedAt: string | null;
   durationMs: number | null;
   runAll: () => Promise<void>;
+  expansionCommand: { open: boolean } | null;
+  setAllExpanded: (open: boolean) => void;
 };
 
 const HealthCheckContext = createContext<HealthCheckContextValue | null>(null);
@@ -32,6 +34,14 @@ export function HealthCheckProvider({ children }: { children: ReactNode }) {
   const [durationMs, setDurationMs] = useState<number | null>(null);
 
   const running = useRef(false);
+
+  const [expansionCommand, setExpansionCommand] = useState<{
+    open: boolean;
+  } | null>(null);
+
+  function setAllExpanded(open: boolean) {
+    setExpansionCommand({ open });
+  }
 
   async function runAll() {
     if (running.current) return;
@@ -74,6 +84,8 @@ export function HealthCheckProvider({ children }: { children: ReactNode }) {
         completedAt,
         durationMs,
         runAll,
+        expansionCommand,
+        setAllExpanded,
       }}
     >
       {children}

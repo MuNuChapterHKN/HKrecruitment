@@ -46,6 +46,26 @@ export function HealthCheckSection({
     database_connected: t('checkDatabaseConnected'),
     database_connection_failed: t('checkDatabaseConnectionFailed'),
     unexpected_error: t('checkUnexpectedError'),
+    gmail_scope_unverified: t('checkGmailScopeUnverified'),
+    gmail_scope_missing: t('checkGmailScopeMissing'),
+    gmail_send_scope_verified: t('checkGmailSendScopeVerified'),
+    calendar_access_verified: t('checkCalendarAccessVerified'),
+    calendar_write_access_unavailable: t('checkCalendarWriteAccessUnavailable'),
+    calendar_access_failed: t('checkCalendarAccessFailed'),
+    docs_templates_verified: t('checkDocsTemplatesVerified'),
+    docs_templates_incomplete: t('checkDocsTemplatesIncomplete'),
+    drive_local_storage: t('checkDriveLocalStorage'),
+    google_oauth_dependency_unavailable: t(
+      'checkGoogleOAuthDependencyUnavailable'
+    ),
+    drive_resources_verified: t('checkDriveResourcesVerified'),
+    drive_resources_incomplete: t('checkDriveResourcesIncomplete'),
+    google_credentials_missing: t('checkGoogleCredentialsMissing'),
+    google_refresh_failed: t('checkGoogleRefreshFailed'),
+    google_access_token_failed: t('checkGoogleAccessTokenFailed'),
+    google_scopes_missing: t('checkGoogleScopesMissing'),
+    google_oauth_verified: t('checkGoogleOAuthVerified'),
+    google_token_inspection_failed: t('checkGoogleTokenInspectionFailed'),
   };
 
   const status: IntegrationStatus =

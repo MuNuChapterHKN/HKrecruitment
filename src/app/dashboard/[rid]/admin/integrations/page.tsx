@@ -19,8 +19,13 @@ import {
 } from './IntegrationSection';
 import { IntegrationRow } from './IntegrationRow';
 import { HealthCheckSection } from './HealthCheckSection';
+import { GoogleOAuthDetails } from './GoogleOAuthDetails';
+import { GoogleDriveDetails } from './GoogleDriveDetails';
+import { GoogleDocsDetails } from './GoogleDocsDetails';
+import { GoogleCalendarDetails } from './GoogleCalendarDetails';
 import { HealthCheckProvider } from './HealthCheckProvider';
 import { HealthCheckControls } from './HealthCheckControls';
+import { IntegrationExpansionControls } from './IntegrationExpansionControls';
 
 export default async function IntegrationsPage() {
   await requirePlatformAdmin();
@@ -155,11 +160,13 @@ export default async function IntegrationsPage() {
 
         <HealthCheckControls />
 
-        <IntegrationSection
+        <IntegrationExpansionControls />
+
+        <HealthCheckSection
           title={t('googleAuthentication')}
           icon={<KeyRound className="size-5" />}
-          status={googleStatus}
-          statusLabel={statusLabels[googleStatus]}
+          checkId="google-oauth"
+          initialStatus={googleStatus}
         >
           <IntegrationRow label={t('oauthClientId')}>
             {configured(config.google.clientIdConfigured)}
@@ -186,16 +193,14 @@ export default async function IntegrationsPage() {
             ))}
           </div>
 
-          <IntegrationRow label={t('remoteVerification')}>
-            {indicator('unknown')}
-          </IntegrationRow>
-        </IntegrationSection>
+          <GoogleOAuthDetails />
+        </HealthCheckSection>
 
-        <IntegrationSection
+        <HealthCheckSection
           title={t('googleDrive')}
           icon={<Folder className="size-5" />}
-          status={driveStatus}
-          statusLabel={statusLabels[driveStatus]}
+          checkId="google-drive"
+          initialStatus={driveStatus}
         >
           <IntegrationRow label={t('storageBackend')}>
             {config.drive.local ? t('localStorage') : t('googleDrive')}
@@ -222,16 +227,18 @@ export default async function IntegrationsPage() {
             {optionalValue(config.drive.sharingGroup)}
           </IntegrationRow>
 
-          <IntegrationRow label={t('remoteVerification')}>
-            {indicator(config.drive.local ? 'simulated' : 'unknown')}
-          </IntegrationRow>
-        </IntegrationSection>
+          <GoogleDriveDetails />
 
-        <IntegrationSection
+          <IntegrationRow label={t('activeVerification')}>
+            {indicator('unknown')}
+          </IntegrationRow>
+        </HealthCheckSection>
+
+        <HealthCheckSection
           title={t('googleDocs')}
           icon={<FileText className="size-5" />}
-          status={docsStatus}
-          statusLabel={statusLabels[docsStatus]}
+          checkId="google-docs"
+          initialStatus={docsStatus}
         >
           <IntegrationRow
             label={t('applicationReceiptTemplate')}
@@ -254,16 +261,18 @@ export default async function IntegrationsPage() {
             {driveLink(config.templates.interviewReportId, 'document')}
           </IntegrationRow>
 
-          <IntegrationRow label={t('remoteVerification')}>
-            {indicator(config.automation.dryRun ? 'simulated' : 'unknown')}
-          </IntegrationRow>
-        </IntegrationSection>
+          <GoogleDocsDetails />
 
-        <IntegrationSection
+          <IntegrationRow label={t('documentActualCopy')}>
+            {indicator('unknown')}
+          </IntegrationRow>
+        </HealthCheckSection>
+
+        <HealthCheckSection
           title={t('googleCalendar')}
           icon={<CalendarDays className="size-5" />}
-          status={calendarStatus}
-          statusLabel={statusLabels[calendarStatus]}
+          checkId="google-calendar"
+          initialStatus={calendarStatus}
         >
           <IntegrationRow
             label={t('calendar')}
@@ -276,16 +285,26 @@ export default async function IntegrationsPage() {
             {enabled(config.calendar.invitationsEnabled)}
           </IntegrationRow>
 
-          <IntegrationRow label={t('remoteVerification')}>
-            {indicator(config.automation.dryRun ? 'simulated' : 'unknown')}
-          </IntegrationRow>
-        </IntegrationSection>
+          <GoogleCalendarDetails />
 
-        <IntegrationSection
+          <IntegrationRow label={t('calendarEventCreation')}>
+            {indicator('unknown')}
+          </IntegrationRow>
+
+          <IntegrationRow label={t('calendarMeetGeneration')}>
+            {indicator('unknown')}
+          </IntegrationRow>
+
+          <IntegrationRow label={t('calendarEventCleanup')}>
+            {indicator('unknown')}
+          </IntegrationRow>
+        </HealthCheckSection>
+
+        <HealthCheckSection
           title={t('gmail')}
           icon={<Mail className="size-5" />}
-          status={gmailStatus}
-          statusLabel={statusLabels[gmailStatus]}
+          checkId="gmail"
+          initialStatus={gmailStatus}
         >
           <IntegrationRow label={t('applicantEmails')}>
             {enabled(config.email.deliveryEnabled)}
@@ -312,10 +331,10 @@ export default async function IntegrationsPage() {
             {enabled(config.email.stageBEnabled)}
           </IntegrationRow>
 
-          <IntegrationRow label={t('remoteVerification')}>
+          <IntegrationRow label={t('gmailActualSend')}>
             {indicator('unknown')}
           </IntegrationRow>
-        </IntegrationSection>
+        </HealthCheckSection>
 
         <IntegrationSection
           title={t('telegram')}
