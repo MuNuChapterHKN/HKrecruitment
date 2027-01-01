@@ -13,7 +13,6 @@ import { getTranslations } from 'next-intl/server';
 import { requirePlatformAdmin } from '@/lib/helpers/platformAuthorization';
 import { getIntegrationConfiguration } from '@/lib/admin/integrations';
 import {
-  IntegrationSection,
   IntegrationStatusIndicator,
   type IntegrationStatus,
 } from './IntegrationSection';
@@ -24,6 +23,7 @@ import { GoogleDriveDetails } from './GoogleDriveDetails';
 import { GoogleDocsDetails } from './GoogleDocsDetails';
 import { GoogleCalendarDetails } from './GoogleCalendarDetails';
 import { TelegramDetails } from './TelegramDetails';
+import { InngestDetails } from './InngestDetails';
 import { ConfigurationFallback } from './ConfigurationFallback';
 import { HealthCheckProvider } from './HealthCheckProvider';
 import { HealthCheckControls } from './HealthCheckControls';
@@ -389,11 +389,11 @@ export default async function IntegrationsPage() {
           </IntegrationRow>
         </HealthCheckSection>
 
-        <IntegrationSection
+        <HealthCheckSection
           title={t('inngest')}
           icon={<Workflow className="size-5" />}
-          status="unknown"
-          statusLabel={statusLabels.unknown}
+          initialStatus="unknown"
+          checkId="inngest"
         >
           <IntegrationRow label={t('inngestEventKey')}>
             {configured(config.inngest.eventKeyConfigured)}
@@ -407,10 +407,12 @@ export default async function IntegrationsPage() {
             {configured(Boolean(config.inngest.serveOrigin))}
           </IntegrationRow>
 
-          <IntegrationRow label={t('remoteVerification')}>
+          <InngestDetails />
+
+          <IntegrationRow label={t('inngestActualExecution')}>
             {indicator('unknown')}
           </IntegrationRow>
-        </IntegrationSection>
+        </HealthCheckSection>
       </div>
     </HealthCheckProvider>
   );

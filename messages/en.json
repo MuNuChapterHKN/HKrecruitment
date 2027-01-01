@@ -905,6 +905,18 @@
     "telegramVerboseOverlapWarning": "The verbose destination overlaps with an operational channel.",
     "telegramActualSend": "Actual message submission",
     "telegramDestinations": "Notification destinations",
-    "telegramResolvedChatId": "Resolved chat ID"
+    "telegramResolvedChatId": "Resolved chat ID",
+    "checkInngestCloudUnverified": "Cloud credentials are configured, but remote execution has not been verified.",
+    "checkInngestCredentialsMissing": "Required Inngest credentials are missing.",
+    "checkInngestServerReachable": "Inngest server health endpoint is reachable.",
+    "checkInngestServerUnreachable": "Inngest server health endpoint is unavailable.",
+    "inngestExecutionMode": "Execution mode",
+    "inngestApiOrigin": "API origin",
+    "inngestEventOrigin": "Event API origin",
+    "inngestDeclaredFunctions": "Locally declared functions",
+    "inngestServerAvailability": "Server availability",
+    "inngestActualExecution": "Actual workflow execution",
+    "inngestReachable": "Reachable",
+    "inngestUnreachable": "Unreachable"
   }
 }

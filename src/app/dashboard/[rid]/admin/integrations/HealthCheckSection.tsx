@@ -44,6 +44,10 @@ export function HealthCheckSection({
     database_connected: t('checkDatabaseConnected'),
     database_connection_failed: t('checkDatabaseConnectionFailed'),
     unexpected_error: t('checkUnexpectedError'),
+    inngest_cloud_unverified: t('checkInngestCloudUnverified'),
+    inngest_credentials_missing: t('checkInngestCredentialsMissing'),
+    inngest_server_reachable: t('checkInngestServerReachable'),
+    inngest_server_unreachable: t('checkInngestServerUnreachable'),
 
     google_credentials_missing: t('checkGoogleCredentialsMissing'),
     google_refresh_failed: t('checkGoogleRefreshFailed'),

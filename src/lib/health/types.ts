@@ -5,7 +5,8 @@ export type HealthCheckId =
   | 'google-docs'
   | 'google-calendar'
   | 'gmail'
-  | 'telegram';
+  | 'telegram'
+  | 'inngest';
 
 export type DriveResourceCheck = {
   key: 'candidates' | 'interview-reports';
@@ -58,6 +59,16 @@ export type TelegramResourceCheck = {
   verboseOverlapsOperational: boolean;
 };
 
+export type InngestResourceCheck = {
+  mode: string;
+  apiOrigin?: string;
+  eventOrigin?: string;
+  functionCount: number;
+  serverReachable: boolean | null;
+  eventKeyConfigured: boolean;
+  signingKeyConfigured: boolean;
+};
+
 export type HealthCheckLevel = 'passive' | 'active';
 
 export type HealthCheckStatus =
@@ -82,5 +93,6 @@ export type HealthCheckResult = {
     documentTemplates?: DocumentTemplateCheck[];
     calendar?: CalendarResourceCheck;
     telegram?: TelegramResourceCheck;
+    inngest?: InngestResourceCheck;
   };
 };

@@ -5,6 +5,7 @@ import { checkGoogleDocs } from './googleDocs';
 import { checkGoogleCalendar } from './googleCalendar';
 import { checkGmail } from './gmail';
 import { checkTelegram } from './telegram';
+import { checkInngest } from './inngest';
 import type { HealthCheckResult } from './types';
 
 async function runGoogleHealthChecks(): Promise<HealthCheckResult[]> {
@@ -21,11 +22,12 @@ async function runGoogleHealthChecks(): Promise<HealthCheckResult[]> {
 }
 
 export async function runPassiveHealthChecks(): Promise<HealthCheckResult[]> {
-  const [database, googleChecks, telegram] = await Promise.all([
+  const [database, googleChecks, telegram, inngest] = await Promise.all([
     checkDatabase(),
     runGoogleHealthChecks(),
     checkTelegram(),
+    checkInngest(),
   ]);
 
-  return [database, ...googleChecks, telegram];
+  return [database, ...googleChecks, telegram, inngest];
 }
