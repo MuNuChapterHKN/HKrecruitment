@@ -19,6 +19,8 @@ export default async function BreadcrumbsSlot(props: Props) {
   const labels = new Map<string, string>([
     ['dashboard', t('Recruitment.dashboard')],
     ['account', t('Sidebar.account')],
+    ['admin', t('Admin.title')],
+    ['integrations', t('Admin.integrations')],
     ['availability', t('Sidebar.availabilityGroup')],
     ['blocked', t('Breadcrumbs.blocked')],
     ['mask', t('Breadcrumbs.mask')],

@@ -6,6 +6,7 @@ import {
   hasRealExternalId,
 } from '@/lib/automation/interviewAssets';
 import { notifyTelegram } from '@/lib/automation/notifications';
+import { getAutomationPolicy } from '@/lib/automation/config';
 import {
   loadActiveStageContext,
   loadInterviewers,
@@ -27,7 +28,7 @@ export const stageDCreateInterviewAssets = inngest.createFunction(
   },
   async ({ event, step }) => {
     const data = event.data as StageEventData;
-    const dryRun = process.env.AUTOMATION_DRY_RUN === '1';
+    const dryRun = getAutomationPolicy().dryRun;
 
     await step.sleepUntil(
       'wait-until-scheduled-time',

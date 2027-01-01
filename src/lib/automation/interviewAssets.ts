@@ -4,6 +4,7 @@ import { DateTime } from 'luxon';
 import type { Applicant, Interview } from '@/db/types';
 import { service } from '@/lib/google/service';
 import { ROME_TIMEZONE } from './scheduling';
+import { getAutomationPolicy } from './config';
 
 const PLACEHOLDER_VALUE = 'placeholder';
 
@@ -36,7 +37,7 @@ export async function createInterviewReportDocument(params: {
 }): Promise<string> {
   const title = getReportTitle(params);
 
-  if (process.env.AUTOMATION_DRY_RUN === '1') {
+  if (getAutomationPolicy().dryRun) {
     const dryRunId = `dry-run-report-doc-${params.interview.id}`;
     console.log(
       `[DRY RUN][stage-d] Would copy Google Doc template as "${title}" into INTERVIEW_REPORTS_FOLDER_ID -> ${dryRunId}`
@@ -95,11 +96,13 @@ export async function createInterviewCalendarEvent(params: {
     .map((interviewer) => interviewer.email)
     .filter((email): email is string => Boolean(email));
 
+  const { allowCalendarInvitations } = getAutomationPolicy();
+
   const attendees = [params.applicant.email, ...interviewerEmails]
     .filter(Boolean)
     .map((email) => ({ email }));
 
-  if (process.env.AUTOMATION_DRY_RUN === '1') {
+  if (getAutomationPolicy().dryRun) {
     const dryRunMeetingId = `dry-run-meet-${params.interview.id}`;
     console.log(
       `[DRY RUN][stage-d] Would create Calendar event for ${candidate} at ${start.toISO()} with attendees: ${attendees
@@ -124,7 +127,7 @@ export async function createInterviewCalendarEvent(params: {
   const response = await calendar.events.insert({
     calendarId,
     conferenceDataVersion: 1,
-    sendUpdates: 'all',
+    sendUpdates: allowCalendarInvitations ? 'all' : 'none',
     requestBody: {
       summary: `[IEEE-HKN] Application Interview - ${candidate}`,
       description: 'Prepare appropriately for the interview.',
@@ -136,16 +139,18 @@ export async function createInterviewCalendarEvent(params: {
         dateTime: end.toISO({ suppressMilliseconds: true })!,
         timeZone: ROME_TIMEZONE,
       },
-      attendees,
+      attendees: allowCalendarInvitations ? attendees : [],
       guestsCanInviteOthers: false,
       guestsCanModify: false,
       guestsCanSeeOtherGuests: true,
       reminders: {
         useDefault: false,
-        overrides: [
-          { method: 'email', minutes: 1440 },
-          { method: 'popup', minutes: 60 },
-        ],
+        overrides: allowCalendarInvitations
+          ? [
+              { method: 'email', minutes: 1440 },
+              { method: 'popup', minutes: 60 },
+            ]
+          : [],
       },
       conferenceData: {
         createRequest: {

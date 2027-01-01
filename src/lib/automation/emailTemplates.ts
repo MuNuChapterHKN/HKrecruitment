@@ -1,6 +1,7 @@
 ﻿import { google } from 'googleapis';
 import * as nunjucks from 'nunjucks';
 import { service } from '@/lib/google/service';
+import { getAutomationPolicy } from './config';
 
 nunjucks.configure({ autoescape: false });
 
@@ -15,7 +16,7 @@ export async function renderGoogleDocTemplate(params: {
   templateId?: string;
   values: Record<string, unknown>;
 }): Promise<string> {
-  if (process.env.AUTOMATION_DRY_RUN === '1') {
+  if (getAutomationPolicy().dryRun) {
     return defaultHtml(params.values);
   }
 
