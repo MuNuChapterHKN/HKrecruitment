@@ -2,7 +2,7 @@
 @import 'tw-animate-css';
 @import '@fontsource-variable/outfit/wght.css';
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *):not(.light, .light *));
 
 @theme inline {
   --font-sans: var(--font-outfit);
@@ -49,7 +49,8 @@ html {
   height: 100%;
 }
 
-:root {
+:root,
+.light {
   --font-outfit: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
   --font-geist-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;

@@ -1,39 +1,191 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { coursesByDegree } from './courses';
-import { degreeLevels } from '@/lib/degrees';
+import {
+  ArrowRight,
+  Files,
+  FlaskConical,
+  GraduationCap,
+  LoaderCircle,
+  UserRound,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { DegreeLevel } from '@/lib/degrees';
+import { Button } from '@/components/ui/button';
+import { coursesByDegree } from './courses';
+import { degreeLevels, type DegreeLevel } from '@/lib/degrees';
+import { ApplicationHeader } from './components/ApplicationHeader';
+import { ApplicationSuccess } from './components/ApplicationSuccess';
+import { ApplicationTextInput } from './components/ApplicationTextInput';
+import {
+  normalizeWhitespace,
+  suggestNameFormatting,
+} from '@/lib/formatting/application';
+
+import { PdfUpload, type PdfUploadState } from './components/PdfUpload';
+
+import { ApplicationSection } from './components/ApplicationSection';
+import {
+  ApplicationField,
+  applicationInputClassName,
+} from './components/ApplicationField';
 
 const LANGUAGE_LEVELS = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2', 'native'] as const;
 
 export default function ApplyPage() {
-  const tDegrees = useTranslations('Degrees');
   const t = useTranslations('Apply');
+
+  const formRef = useRef<HTMLFormElement>(null);
+
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
   const [degreeLevel, setDegreeLevel] = useState<DegreeLevel | ''>('');
+  const [completedFields, setCompletedFields] = useState<string[]>([]);
+
+  const [cvState, setCvState] = useState<PdfUploadState>('empty');
+  const [spState, setSpState] = useState<PdfUploadState>('empty');
+
+  const checkingDocuments = cvState === 'checking' || spState === 'checking';
+
+  const disabled = loading || submitted;
+
+  const degreeLabels: Record<DegreeLevel, string> = {
+    bsc: t('degreeBsc'),
+    msc: t('degreeMsc'),
+    phd: t('degreePhd'),
+  };
+
+  function updateCompletion(form: HTMLFormElement) {
+    const fields = Array.from(form.elements).filter(
+      (element): element is HTMLInputElement | HTMLSelectElement =>
+        (element instanceof HTMLInputElement ||
+          element instanceof HTMLSelectElement) &&
+        element.required &&
+        !element.disabled
+    );
+
+    const completed = fields
+      .filter((field) => {
+        if (!field.validity.valid || !field.value.trim()) return false;
+
+        if (field instanceof HTMLInputElement && field.type === 'radio') {
+          return field.checked;
+        }
+
+        return true;
+      })
+      .map((field) => field.name);
+
+    setCompletedFields([...new Set(completed)]);
+  }
+
+  function handleInputValueChange(input: HTMLInputElement) {
+    if (input.form) updateCompletion(input.form);
+  }
+
+  useEffect(() => {
+    if (formRef.current) updateCompletion(formRef.current);
+  }, [degreeLevel, loading, submitted]);
+
+  const personalFields = ['name', 'surname', 'email', 'italianLevel'];
+
+  const academicFields = [
+    'degreeLevel',
+    ...(degreeLevel === 'phd' ? [] : ['course']),
+    'courseArea',
+    'gpa',
+  ];
+
+  const documentFields = ['cvFile', 'spFile'];
+
+  const sections = [
+    {
+      id: 'personal-details',
+      title: t('personalDetails'),
+      icon: UserRound,
+      fields: personalFields,
+    },
+    {
+      id: 'academic-details',
+      title: t('academicDetails'),
+      icon: GraduationCap,
+      fields: academicFields,
+    },
+    {
+      id: 'documents',
+      title: t('documents'),
+      icon: Files,
+      fields: documentFields,
+    },
+  ];
+
+  const countCompleted = (fields: string[]) =>
+    fields.filter((field) => {
+      if (field === 'cvFile') return cvState === 'valid';
+      if (field === 'spFile') return spState === 'valid';
+      return completedFields.includes(field);
+    }).length;
+
+  const allFields = sections.flatMap((section) => section.fields);
+  const totalCompleted = countCompleted(allFields);
+
+  const [dirty, setDirty] = useState(false);
+
+  const hasChanges =
+    dirty || totalCompleted > 0 || cvState !== 'empty' || spState !== 'empty';
+
+  useEffect(() => {
+    if (submitted || (!hasChanges && !loading)) return;
+
+    function handleBeforeUnload(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [hasChanges, loading, submitted]);
+
+  useEffect(() => {
+    if (submitted) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [submitted]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (loading || submitted) return;
 
-    setLoading(true);
-    setError(null);
+    if (checkingDocuments) {
+      setError(t('pdfCheckingSubmit'));
+      return;
+    }
+
+    if (cvState !== 'valid' || spState !== 'valid') {
+      setError(t('pdfInvalid'));
+      return;
+    }
 
     const formData = new FormData(e.currentTarget);
+
+    setLoading(true);
+    setError(null);
 
     const submitPromise = fetch('/recruitment/api/applicants', {
       method: 'POST',
       body: formData,
     }).then(async (res) => {
       const data = await res.json().catch(() => null);
+
       if (!res.ok) {
         let message = t('submitFailed', { status: res.status });
+
         if (data && typeof data.error === 'string') {
           message = data.error;
         } else if (Array.isArray(data?.error)) {
@@ -42,6 +194,7 @@ export default function ApplyPage() {
             .filter(Boolean)
             .join(' · ');
         }
+
         throw new Error(message);
       }
     });
@@ -64,248 +217,340 @@ export default function ApplyPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-12 px-4 font-sans">
-      <div className="max-w-2xl mx-auto">
-        <div className="mb-8 text-center">
-          <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[10px] uppercase tracking-[0.25em] text-slate-200">
-            {t('eyebrow')}
-          </p>
-          <h1 className="mt-3 text-3xl font-semibold text-white">
-            {t('title')}
-          </h1>
-          <p className="mt-2 text-sm text-slate-300">{t('description')}</p>
-        </div>
+    <main
+      lang="it"
+      className="light min-h-screen scheme-light bg-slate-900 px-3 py-6 font-sans sm:px-6 sm:py-10"
+    >
+      <div className="mx-auto max-w-4xl">
+        <ApplicationHeader showDescription={!submitted} />
 
-        <div className="rounded-3xl bg-white shadow-2xl ring-1 ring-white/10">
-          <div className="border-b border-slate-200/70 px-5 py-4">
-            <h2 className="text-lg font-semibold text-slate-900">
-              {t('personalDetails')}
-            </h2>
-            <p className="mt-1 text-xs text-slate-500">{t('requiredHint')}</p>
-          </div>
-          <form onSubmit={handleSubmit} className="space-y-5 p-6 mx-auto">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                {t('name')}
-              </label>
-              <input
-                type="text"
-                name="name"
-                required
-                disabled={loading || submitted}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm transition focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-slate-50 disabled:text-slate-500"
-              />
-            </div>
+        {submitted ? (
+          <ApplicationSuccess />
+        ) : (
+          <form
+            ref={formRef}
+            onSubmit={handleSubmit}
+            onChange={(event) => {
+              setDirty(true);
+              updateCompletion(event.currentTarget);
+            }}
+            className="space-y-4 sm:space-y-5"
+          >
+            <div className="rounded-xl border border-slate-700 p-4 text-white">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <span className="font-medium">{t('applicationProgress')}</span>
+                <span className="text-slate-300 tabular-nums">
+                  {t('completion', {
+                    completed: totalCompleted,
+                    total: allFields.length,
+                  })}
+                </span>
+              </div>
 
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                {t('surname')}
-              </label>
-              <input
-                type="text"
-                name="surname"
-                required
-                disabled={loading || submitted}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm transition focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-slate-50 disabled:text-slate-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                {t('email')}
-              </label>
-              <input
-                type="email"
-                name="email"
-                required
-                disabled={loading || submitted}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm transition focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-slate-50 disabled:text-slate-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                {t('gpa')}
-              </label>
-              <input
-                type="number"
-                name="gpa"
-                required
-                min="18"
-                max="30"
-                step="0.01"
-                disabled={loading || submitted}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm transition focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-slate-50 disabled:text-slate-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                {t('degreeType')}
-              </label>
-              <select
-                name="degreeLevel"
-                required
-                value={degreeLevel}
-                onChange={(e) => {
-                  setDegreeLevel(e.target.value as DegreeLevel | '');
-                }}
-                disabled={loading || submitted}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm transition focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-slate-50 disabled:text-slate-500"
+              <nav
+                aria-label={t('applicationProgress')}
+                className="mt-4 grid grid-cols-3 gap-3"
               >
-                <option value="">{t('select')}</option>
-                {degreeLevels.map((level) => (
-                  <option key={level} value={level}>
-                    {tDegrees(level)}
-                  </option>
-                ))}
-              </select>
+                {sections.map((section) => {
+                  const completed = countCompleted(section.fields);
+                  const total = section.fields.length;
+
+                  return (
+                    <a
+                      key={section.id}
+                      href={`#${section.id}`}
+                      className="min-w-0 rounded-md text-center outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    >
+                      <div className="h-1.5 overflow-hidden rounded-full bg-white/15">
+                        <div
+                          className="h-full rounded-full bg-emerald-400 transition-[width] duration-300 motion-reduce:transition-none"
+                          style={{ width: `${(completed / total) * 100}%` }}
+                        />
+                      </div>
+                      <span className="mt-2 block text-xs text-slate-200 hover:text-white sm:text-sm">
+                        {section.title}
+                      </span>
+                    </a>
+                  );
+                })}
+              </nav>
+
+              <p className="mt-4 text-xs text-slate-300">{t('requiredHint')}</p>
             </div>
 
-            {degreeLevel === 'phd' ? (
-              <input type="hidden" name="course" value="PhD" />
-            ) : (
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                  {t('course')}
-                </label>
-                <select
-                  name="course"
-                  required
-                  disabled={loading || submitted || !degreeLevel}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm transition focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-slate-50 disabled:text-slate-500"
-                >
-                  <option value="">
-                    {degreeLevel ? t('select') : t('selectDegreeFirst')}
-                  </option>
-                  {degreeLevel &&
-                    coursesByDegree[degreeLevel].map((course) => (
-                      <option key={course} value={course}>
-                        {course}
+            <ApplicationSection
+              id="personal-details"
+              number={1}
+              title={t('personalDetails')}
+              icon={UserRound}
+              completed={countCompleted(personalFields)}
+              total={personalFields.length}
+            >
+              <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
+                <ApplicationField id="name" label={t('name')}>
+                  <ApplicationTextInput
+                    id="name"
+                    name="name"
+                    type="text"
+                    autoComplete="given-name"
+                    autoCapitalize="words"
+                    required
+                    disabled={disabled}
+                    onValueChange={handleInputValueChange}
+                    normalize={suggestNameFormatting}
+                  />
+                </ApplicationField>
+
+                <ApplicationField id="surname" label={t('surname')}>
+                  <ApplicationTextInput
+                    id="surname"
+                    name="surname"
+                    type="text"
+                    autoComplete="family-name"
+                    autoCapitalize="words"
+                    required
+                    disabled={disabled}
+                    onValueChange={handleInputValueChange}
+                    normalize={suggestNameFormatting}
+                  />
+                </ApplicationField>
+
+                <ApplicationField id="email" label={t('email')}>
+                  <ApplicationTextInput
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    required
+                    disabled={disabled}
+                    onValueChange={handleInputValueChange}
+                    normalize={(value) => value.trim()}
+                  />
+                </ApplicationField>
+
+                <ApplicationField id="italianLevel" label={t('italianLevel')}>
+                  <select
+                    id="italianLevel"
+                    name="italianLevel"
+                    defaultValue=""
+                    required
+                    disabled={disabled}
+                    className={`${applicationInputClassName} cursor-pointer`}
+                  >
+                    <option value="">{t('select')}</option>
+                    {LANGUAGE_LEVELS.map((level) => (
+                      <option key={level} value={level}>
+                        {level === 'native'
+                          ? t('nativeLanguage')
+                          : level.toUpperCase()}
                       </option>
                     ))}
-                </select>
+                  </select>
+                </ApplicationField>
+              </div>
+            </ApplicationSection>
+
+            <ApplicationSection
+              id="academic-details"
+              number={2}
+              title={t('academicDetails')}
+              icon={GraduationCap}
+              completed={countCompleted(academicFields)}
+              total={academicFields.length}
+            >
+              <div className="space-y-5">
+                <fieldset disabled={disabled}>
+                  <legend className="mb-2 text-sm font-medium text-slate-700">
+                    {t('degreeType')}
+                    <span className="ml-1 text-red-600" aria-hidden="true">
+                      *
+                    </span>
+                  </legend>
+
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    {degreeLevels.map((level) => (
+                      <label key={level} className="relative min-w-0">
+                        <input
+                          type="radio"
+                          name="degreeLevel"
+                          value={level}
+                          checked={degreeLevel === level}
+                          required
+                          disabled={disabled}
+                          onChange={() => {
+                            setDegreeLevel(level);
+                          }}
+                          className="peer sr-only"
+                        />
+
+                        <span className="flex min-h-14 cursor-pointer items-center justify-center rounded-md border border-input px-3 py-3 text-center text-sm font-medium text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 peer-checked:border-slate-800 peer-checked:bg-slate-900 peer-checked:text-white peer-checked:hover:border-slate-700 peer-checked:hover:bg-slate-700 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-400 peer-disabled:cursor-not-allowed peer-disabled:opacity-50">
+                          {degreeLabels[level]}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+
+                {degreeLevel === 'phd' ? (
+                  <input type="hidden" name="course" value="PhD" />
+                ) : (
+                  <div>
+                    <ApplicationField id="course" label={t('course')}>
+                      <select
+                        id="course"
+                        name="course"
+                        key={degreeLevel}
+                        defaultValue=""
+                        required
+                        disabled={disabled || !degreeLevel}
+                        className={applicationInputClassName}
+                      >
+                        <option value="">
+                          {degreeLevel ? t('select') : t('selectDegreeFirst')}
+                        </option>
+
+                        {degreeLevel &&
+                          coursesByDegree[degreeLevel].map((item) => (
+                            <option key={item} value={item}>
+                              {item}
+                            </option>
+                          ))}
+                      </select>
+                    </ApplicationField>
+                  </div>
+                )}
+
+                <div className="grid gap-4 sm:grid-cols-3 sm:gap-5">
+                  <div className="sm:col-span-2">
+                    <ApplicationField id="courseArea" label={t('courseArea')}>
+                      <ApplicationTextInput
+                        id="courseArea"
+                        name="courseArea"
+                        type="text"
+                        placeholder={t('courseAreaPlaceholder')}
+                        required
+                        disabled={disabled}
+                        onValueChange={handleInputValueChange}
+                        normalize={normalizeWhitespace}
+                      />
+                    </ApplicationField>
+                  </div>
+
+                  <ApplicationField
+                    id="gpa"
+                    label={t('gpa')}
+                    hint={t('gpaHint')}
+                  >
+                    <ApplicationTextInput
+                      id="gpa"
+                      name="gpa"
+                      type="number"
+                      min="18"
+                      max="30"
+                      step="0.01"
+                      inputMode="decimal"
+                      required
+                      disabled={disabled}
+                      aria-describedby="gpa-hint"
+                      onValueChange={handleInputValueChange}
+                    />
+                  </ApplicationField>
+                </div>
+              </div>
+            </ApplicationSection>
+
+            <ApplicationSection
+              id="documents"
+              number={3}
+              title={t('documents')}
+              icon={Files}
+              completed={countCompleted(documentFields)}
+              total={documentFields.length}
+            >
+              <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
+                <ApplicationField
+                  id="cvFile"
+                  label={t('cv')}
+                  hint={t('pdfHint')}
+                >
+                  <PdfUpload
+                    id="cvFile"
+                    disabled={disabled}
+                    onStateChange={setCvState}
+                  />
+                </ApplicationField>
+
+                <ApplicationField
+                  id="spFile"
+                  label={t('studyPath')}
+                  hint={t('pdfHint')}
+                >
+                  <PdfUpload
+                    id="spFile"
+                    disabled={disabled}
+                    onStateChange={setSpState}
+                  />
+                </ApplicationField>
+              </div>
+            </ApplicationSection>
+
+            {error && (
+              <div
+                role="alert"
+                className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+              >
+                <p className="font-semibold">{t('failed')}</p>
+                <p className="mt-1">
+                  {error} {t('tryAgain')}
+                </p>
               </div>
             )}
 
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                {t('courseArea')}
-              </label>
-              <input
-                type="text"
-                name="courseArea"
-                required
-                placeholder={t('courseAreaPlaceholder')}
-                disabled={loading || submitted}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm transition focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-slate-50 disabled:text-slate-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                {t('italianLevel')}
-              </label>
-              <select
-                name="italianLevel"
-                required
-                disabled={loading || submitted}
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm transition focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-slate-50 disabled:text-slate-500"
-              >
-                <option value="">{t('select')}</option>
-                {LANGUAGE_LEVELS.map((level) => (
-                  <option key={level} value={level}>
-                    {level.toUpperCase()}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                {t('cv')}
-              </label>
-              <input
-                type="file"
-                name="cvFile"
-                required
-                accept=".pdf"
-                disabled={loading || submitted}
-                className="w-full rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2.5 text-sm text-slate-600 shadow-sm transition focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:opacity-50"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                {t('studyPath')}
-              </label>
-              <input
-                type="file"
-                name="spFile"
-                required
-                accept=".pdf"
-                disabled={loading || submitted}
-                className="w-full rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2.5 text-sm text-slate-600 shadow-sm transition focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:opacity-50"
-              />
-            </div>
-
-            <div className="pt-2 space-y-3">
-              {submitted ? (
+            <Button
+              type="submit"
+              disabled={loading || checkingDocuments}
+              className="min-h-12 w-full cursor-pointer bg-white text-slate-900 hover:bg-slate-100 disabled:cursor-not-allowed"
+            >
+              {loading ? (
                 <>
-                  <button
-                    type="button"
-                    disabled
-                    className="w-full rounded-lg bg-emerald-600 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-white shadow-lg cursor-not-allowed"
-                  >
-                    {t('submitted')}
-                  </button>
-                  <p className="text-center text-sm text-emerald-700 font-medium">
-                    {t('submittedSuccessfully')}
-                  </p>
+                  <LoaderCircle
+                    className="size-5 animate-spin motion-reduce:animate-none"
+                    aria-hidden="true"
+                  />
+                  {t('sending')}
                 </>
               ) : (
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full rounded-lg bg-slate-900 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-white shadow-lg transition hover:bg-slate-800 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-slate-900"
-                >
-                  {loading ? t('sending') : t('submit')}
-                </button>
+                <>
+                  {t('submit')}
+                  <ArrowRight className="size-5" aria-hidden="true" />
+                </>
               )}
+            </Button>
 
-              {error && (
-                <div
-                  role="alert"
-                  className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="mt-0.5 h-4 w-4 shrink-0 text-red-500"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm-.75-9.75a.75.75 0 011.5 0v3.5a.75.75 0 01-1.5 0v-3.5zm.75 6a.75.75 0 100-1.5.75.75 0 000 1.5z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  <div>
-                    <p className="font-medium text-red-700">{t('failed')}</p>
-                    <p className="mt-0.5 text-red-600">
-                      {error} {t('tryAgain')}
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
+            <p className="px-2 text-center text-xs leading-relaxed text-slate-300">
+              {t('privacy')}
+            </p>
           </form>
-          <div className="border-t border-slate-200/70 px-6 py-4 text-[11px] text-slate-500">
-            {t('privacy')}
+        )}
+
+        {process.env.NODE_ENV === 'development' && !submitted && (
+          <div className="mt-6 border-t border-slate-800 pt-4 text-center">
+            <Button
+              asChild
+              variant="link"
+              size="sm"
+              className="cursor-pointer text-slate-400 hover:text-white"
+            >
+              <a href="/recruitment/apply/preview">
+                <FlaskConical className="size-4" aria-hidden="true" />
+                Preview confirmation page
+              </a>
+            </Button>
           </div>
-        </div>
+        )}
       </div>
-    </div>
+    </main>
   );
 }
